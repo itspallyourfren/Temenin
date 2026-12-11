@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Crosshair, Layers, Lock, ShieldAlert, Smartphone } from 'lucide-react';
+import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
 import { ModalFrame } from '../../../components/layout/ModalFrame';
 import { TabletopShell } from '../../../components/layout/TabletopShell';
+import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { TurnAnnounceView } from '../../../components/shared/TurnAnnounceView';
 import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
+import { StageTransition } from '../../../components/ui/StageTransition';
 import { ALL_GUN_CARDS } from '../../../content/decks/gunToYourHead';
 import { useI18n } from '../../../content/i18n';
 import {
@@ -44,10 +47,13 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const locale = useAppStore((s) => s.locale);
   const players = useAppStore((s) => s.players);
   const insanityEnabled = useAppStore((s) => s.insanityEnabled);
+  const lowMotion = useAppStore((s) => s.lowMotion);
+  const graphicsTier = useAppStore((s) => s.graphicsTier);
 
   const [phase, setPhase] = useState<GunPhase>('setup_players');
   const [categories, setCategories] = useState<GunCategory[]>(['friends', 'couples']);
   const [lockedNotice, setLockedNotice] = useState(false);
+  const [shakingCat, setShakingCat] = useState<GunCategory | null>(null);
   const [gunEnabled, setGunEnabled] = useState(true);
   const [rounds, setRounds] = useState(7);
 
@@ -56,13 +62,21 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const [revealStep, setRevealStep] = useState<0 | 1 | 2>(0);
   const [selectedChoice, setSelectedChoice] = useState<'A' | 'B' | null>(null);
   const [triggerModalOpen, setTriggerModalOpen] = useState(false);
+  const [exitModalOpen, setExitModalOpen] = useState(false);
   const [eliminatedName, setEliminatedName] = useState<string>('');
   const [voteLocked, setVoteLocked] = useState(false);
+  const [cardExiting, setCardExiting] = useState(false);
 
   const [isPortrait, setIsPortrait] = useState(
     () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth,
   );
   const [hintDismissed, setHintDismissed] = useState(false);
+
+  const isMatchActive =
+    phase === 'turn_announce' ||
+    phase === 'deck_reveal' ||
+    phase === 'decision' ||
+    phase === 'eliminated';
 
   useEffect(() => {
     const onResize = () => setIsPortrait(window.innerHeight > window.innerWidth);
@@ -70,16 +84,27 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const handleRequestBack = () => {
+    if (isMatchActive) {
+      setExitModalOpen(true);
+    } else {
+      onBack();
+    }
+  };
+
   const handleToggleCat = (cat: GunCategory) => {
     const res = toggleGunCategory(categories, cat);
     if (res.blockedReason === 'requires_extreme') {
-      sfxEngine.playTap();
+      sfxEngine.playBlocked();
+      triggerHaptic('blocked', lowMotion);
       setLockedNotice(true);
+      setShakingCat(cat);
+      window.setTimeout(() => setShakingCat(null), 320);
       return;
     }
     sfxEngine.playTap();
+    triggerHaptic('toggle', lowMotion);
     setLockedNotice(false);
-    // Keep at least one category selected
     if (res.categories.length === 0) return;
     setCategories(res.categories);
   };
@@ -110,37 +135,84 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     setActiveCard(card);
     setRevealStep(0);
     setSelectedChoice(null);
+    setCardExiting(false);
     setPhase('deck_reveal');
   };
 
-  const handleDeckClick = () => {
+  const handleDeckClick = useCallback(() => {
     if (revealStep === 0) {
       sfxEngine.playCardFlip();
+      triggerHaptic('deal', lowMotion);
       scene.triggerDeckDeal('A');
       setRevealStep(1);
     } else if (revealStep === 1) {
       sfxEngine.playCardFlip();
+      triggerHaptic('deal', lowMotion);
       scene.triggerDeckDeal('B');
       setRevealStep(2);
       setPhase('decision');
     }
+  }, [lowMotion, revealStep, scene]);
+
+  const deckClickRef = useRef(handleDeckClick);
+  useEffect(() => {
+    deckClickRef.current = handleDeckClick;
+  }, [handleDeckClick]);
+
+  // Direct 3D clicking on North table Center Deck & Revolver
+  useEffect(() => {
+    if (phase === 'deck_reveal') {
+      scene.setInteractiveProps(['gun_deck']);
+      scene.setPropClickHandler((prop) => {
+        if (prop === 'gun_deck') deckClickRef.current();
+      });
+    } else if (phase === 'decision' && session?.gunEnabled && !triggerModalOpen) {
+      scene.setInteractiveProps(['revolver']);
+      scene.setPropClickHandler((prop) => {
+        if (prop === 'revolver') {
+          sfxEngine.playTap();
+          triggerHaptic('tap', lowMotion);
+          setTriggerModalOpen(true);
+        }
+      });
+    } else {
+      scene.setInteractiveProps([]);
+      scene.setPropClickHandler(null);
+    }
+    return () => {
+      scene.setInteractiveProps([]);
+      scene.setPropClickHandler(null);
+    };
+  }, [lowMotion, phase, scene, session?.gunEnabled, triggerModalOpen]);
+
+  const transitionToNextTurn = (next: GunSessionState) => {
+    const commit = () => {
+      setSession(next);
+      setCardExiting(false);
+      if (next.finished) {
+        setPhase('summary');
+      } else {
+        setPhase('turn_announce');
+      }
+    };
+    if (lowMotion) {
+      commit();
+      return;
+    }
+    setCardExiting(true);
+    window.setTimeout(commit, 150);
   };
 
   const handleGunConfirmChoice = () => {
-    if (!session || !selectedChoice) return;
-    const next = advanceGunTurn(session);
-    setSession(next);
-    if (next.finished) {
-      setPhase('summary');
-    } else {
-      setPhase('turn_announce');
-    }
+    if (!session || !selectedChoice || cardExiting) return;
+    transitionToNextTurn(advanceGunTurn(session));
   };
 
   const handlePullTrigger = () => {
     if (!session) return;
     const victimName = session.players[session.currentPlayerIndex] ?? 'Player';
     sfxEngine.playCylinderSpin();
+    triggerHaptic('revolver', lowMotion);
     window.setTimeout(() => sfxEngine.playTriggerClick(), 180);
     scene.triggerRevolverShot();
 
@@ -162,6 +234,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     if (nextVoterIdx === undefined) return;
 
     sfxEngine.playTap();
+    triggerHaptic('tap', lowMotion);
     const updated = castGunVote(session, nextVoterIdx, choice);
     setSession(updated);
     setVoteLocked(true);
@@ -169,17 +242,13 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   };
 
   const handleAdvanceAfterVotes = () => {
-    if (!session) return;
-    const next = advanceGunTurn(session);
-    setSession(next);
-    if (next.finished) {
-      setPhase('summary');
-    } else {
-      setPhase('turn_announce');
-    }
+    if (!session || cardExiting) return;
+    transitionToNextTurn(advanceGunTurn(session));
   };
 
-  const currentPlayerName = session ? (session.players[session.currentPlayerIndex] ?? 'Player') : '';
+  const currentPlayerName = session
+    ? (session.players[session.currentPlayerIndex] ?? 'Player')
+    : '';
   const nextVoterIndex =
     session && !session.gunEnabled
       ? session.aliveIndices.find((idx) => session.currentVotes[idx] === undefined)
@@ -204,13 +273,15 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     <TabletopShell
       title={dict.games.gunToYourHead.title}
       subtitle={
-        session && phase !== 'setup_players' && phase !== 'setup_rules'
+        session && isMatchActive
           ? `${dict.common.roundOf} ${session.currentRound}/${session.totalRounds}${
-              session.gunEnabled ? ` · ${dict.gun.survivorsLeft}: ${session.aliveIndices.length}` : ''
+              session.gunEnabled
+                ? ` · ${dict.gun.survivorsLeft}: ${session.aliveIndices.length}`
+                : ''
             }`
           : dict.games.gunToYourHead.players
       }
-      onBack={onBack}
+      onBack={handleRequestBack}
       onOpenSettings={onOpenSettings}
       dock={
         phase === 'setup_players' ? (
@@ -218,9 +289,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
             type="button"
             onClick={() => {
               sfxEngine.playTap();
+              triggerHaptic('tap', lowMotion);
               setPhase('setup_rules');
             }}
-            className="tactile-control flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-base"
+            className="tactile-control btn-bouncy flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-base"
           >
             {dict.app.nextTurn}
           </button>
@@ -230,9 +302,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               type="button"
               onClick={() => {
                 sfxEngine.playTap();
+                triggerHaptic('tap', lowMotion);
                 setPhase('setup_players');
               }}
-              className="tactile-control flex h-11 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm font-bold text-[var(--text-primary)] sm:h-12"
+              className="tactile-control btn-bouncy flex h-11 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm font-bold text-[var(--text-primary)] sm:h-12"
             >
               {dict.app.back}
             </button>
@@ -240,41 +313,47 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               type="button"
               onClick={() => {
                 sfxEngine.playConfirmDone();
+                triggerHaptic('confirm', lowMotion);
                 startSession();
               }}
-              className="tactile-control col-span-2 flex h-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-base"
+              className="tactile-control btn-bouncy col-span-2 flex h-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-base"
             >
               {dict.app.startGame}
             </button>
           </div>
         ) : phase === 'decision' && session?.gunEnabled ? (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                sfxEngine.playTap();
-                setTriggerModalOpen(true);
-              }}
-              className="tactile-control flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] px-3 text-xs font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-sm"
-            >
-              <Crosshair className="h-4 w-4 shrink-0" />
-              <span className="truncate">{dict.gun.pullTrigger}</span>
-            </button>
-            <HoldConfirmButton
-              disabled={selectedChoice === null}
-              onConfirm={handleGunConfirmChoice}
-            />
+          <div className="flex flex-col gap-1">
+            {graphicsTier !== '2d' && (
+              <p className="text-center text-[11px] font-semibold text-[var(--text-muted)]">
+                {dict.gun.tapRevolverHint}
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setTriggerModalOpen(true);
+                }}
+                className="tactile-control btn-bouncy flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] px-3 text-xs font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-sm"
+              >
+                <Crosshair className="h-4 w-4 shrink-0" />
+                <span className="truncate">{dict.gun.pullTrigger}</span>
+              </button>
+              <HoldConfirmButton
+                disabled={selectedChoice === null}
+                onConfirm={handleGunConfirmChoice}
+              />
+            </div>
           </div>
         ) : phase === 'decision' && session && !session.gunEnabled ? (
-          <HoldConfirmButton
-            disabled={!canAdvanceVotes}
-            onConfirm={handleAdvanceAfterVotes}
-          />
+          <HoldConfirmButton disabled={!canAdvanceVotes} onConfirm={handleAdvanceAfterVotes} />
         ) : null
       }
     >
       {isPortrait && !hintDismissed && (phase === 'deck_reveal' || phase === 'decision') && (
-        <div className="mb-1.5 flex items-center justify-between gap-2 rounded-[6px] border border-[var(--accent-warm)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)]">
+        <div className="pointer-events-auto mb-1.5 flex items-center justify-between gap-2 rounded-[6px] border border-[var(--accent-warm)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)]">
           <span className="flex items-center gap-1.5">
             <Smartphone className="h-3.5 w-3.5 rotate-90 text-[var(--accent-warm)]" />
             {dict.app.landscapeHint}
@@ -290,20 +369,24 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
       )}
 
       {phase === 'setup_players' && (
-        <div className="tactile-card mx-auto w-full max-w-4xl p-3 sm:p-5">
-          <PaginatedRosterSetup />
-        </div>
+        <StageTransition transitionKey="gun-players" variant="slide" className="pointer-events-auto">
+          <div className="tactile-card mx-auto w-full max-w-4xl p-3 sm:p-5">
+            <PaginatedRosterSetup />
+          </div>
+        </StageTransition>
       )}
 
       {phase === 'setup_rules' && (
-        <div className="tactile-card mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:gap-4 sm:p-5">
-          <div>
-            <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              {dict.gun.categoriesTitle}
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['friends', 'couples', 'politics', 'extreme', 'gooey', 'freaky'] as GunCategory[]).map(
-                (cat) => {
+        <StageTransition transitionKey="gun-rules" variant="slide" className="pointer-events-auto">
+          <div className="tactile-card mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:gap-4 sm:p-5">
+            <div>
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {dict.gun.categoriesTitle}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  ['friends', 'couples', 'politics', 'extreme', 'gooey', 'freaky'] as GunCategory[]
+                ).map((cat) => {
                   const active = categories.includes(cat);
                   const locked =
                     (cat === 'gooey' || cat === 'freaky') && !categories.includes('extreme');
@@ -312,7 +395,9 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                       key={cat}
                       type="button"
                       onClick={() => handleToggleCat(cat)}
-                      className={`tactile-control flex items-center justify-between gap-1.5 border-2 px-3 py-2 text-xs font-bold sm:text-sm ${
+                      className={`tactile-control btn-bouncy flex items-center justify-between gap-1.5 border-2 px-3 py-2 text-xs font-bold sm:text-sm ${
+                        shakingCat === cat ? 'anim-shake' : ''
+                      } ${
                         active
                           ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
                           : locked
@@ -324,125 +409,152 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                       {locked && <Lock className="h-3.5 w-3.5 shrink-0" />}
                     </button>
                   );
-                },
+                })}
+              </div>
+
+              {lockedNotice && (
+                <div className="anim-stage-pop mt-2 flex items-start gap-2 rounded-[6px] border-2 border-[var(--accent-danger)] bg-[var(--bg-subtle)] p-2.5 text-xs font-medium text-[var(--text-primary)]">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-danger)]" />
+                  <span>{dict.gun.lockedNotice}</span>
+                </div>
               )}
             </div>
 
-            {lockedNotice && (
-              <div className="mt-2 flex items-start gap-2 rounded-[6px] border-2 border-[var(--accent-danger)] bg-[var(--bg-subtle)] p-2.5 text-xs font-medium text-[var(--text-primary)]">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-danger)]" />
-                <span>{dict.gun.lockedNotice}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-4">
-            <button
-              type="button"
-              onClick={() => {
-                sfxEngine.playTap();
-                setGunEnabled((v) => !v);
-              }}
-              className={`tactile-control flex items-center justify-between border-2 p-3 text-left sm:col-span-3 ${
-                gunEnabled
-                  ? 'border-[var(--border-ink)] bg-[var(--accent-danger)] text-[var(--text-on-accent)]'
-                  : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-              }`}
-            >
-              <div>
-                <div className="font-display text-sm font-extrabold">
-                  {dict.gun.gunToggleTitle} ·{' '}
-                  {gunEnabled ? dict.gun.gunOnLabel : dict.gun.gunOffLabel}
+            <div className="grid gap-3 sm:grid-cols-4">
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('toggle', lowMotion);
+                  setGunEnabled((v) => !v);
+                }}
+                className={`tactile-control btn-bouncy flex items-center justify-between border-2 p-3 text-left sm:col-span-3 ${
+                  gunEnabled
+                    ? 'border-[var(--border-ink)] bg-[var(--accent-danger)] text-[var(--text-on-accent)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                }`}
+              >
+                <div>
+                  <div className="font-display text-sm font-extrabold">
+                    {dict.gun.gunToggleTitle} ·{' '}
+                    {gunEnabled ? dict.gun.gunOnLabel : dict.gun.gunOffLabel}
+                  </div>
+                  <div className="mt-0.5 text-[11px] opacity-90">{dict.gun.gunToggleDesc}</div>
                 </div>
-                <div className="mt-0.5 text-[11px] opacity-90">{dict.gun.gunToggleDesc}</div>
-              </div>
-              <Crosshair className="h-5 w-5 shrink-0" />
-            </button>
+                <Crosshair className="h-5 w-5 shrink-0" />
+              </button>
 
-            <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {dict.spill.roundsTitle}
-              </p>
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-1">
-                {[5, 7, 10].map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => {
-                      sfxEngine.playTap();
-                      setRounds(r);
-                    }}
-                    className={`tactile-control border-2 py-1 font-mono-num text-xs font-bold ${
-                      rounds === r
-                        ? 'border-[var(--border-ink)] bg-[var(--accent-warm)] text-[var(--text-on-accent)]'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
+              <div>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  {dict.spill.roundsTitle}
+                </p>
+                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-1">
+                  {[5, 7, 10].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        sfxEngine.playTap();
+                        triggerHaptic('toggle', lowMotion);
+                        setRounds(r);
+                      }}
+                      className={`tactile-control btn-bouncy border-2 py-1 font-mono-num text-xs font-bold ${
+                        rounds === r
+                          ? 'border-[var(--border-ink)] bg-[var(--accent-warm)] text-[var(--text-on-accent)]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </StageTransition>
       )}
 
       {phase === 'turn_announce' && session && (
-        <TurnAnnounceView
-          playerName={currentPlayerName}
-          round={session.currentRound}
-          totalRounds={session.totalRounds}
-          subtitle={
-            session.gunEnabled
-              ? `${dict.gun.survivorsLeft}: ${session.aliveIndices.length}`
-              : undefined
-          }
-          onReady={beginTurnDeck}
-        />
+        <StageTransition
+          transitionKey={`gun-turn-${session.currentRound}-${session.currentPlayerIndex}`}
+          variant="pop"
+          className="pointer-events-auto"
+        >
+          <TurnAnnounceView
+            playerName={currentPlayerName}
+            round={session.currentRound}
+            totalRounds={session.totalRounds}
+            subtitle={
+              session.gunEnabled
+                ? `${dict.gun.survivorsLeft}: ${session.aliveIndices.length}`
+                : undefined
+            }
+            onReady={beginTurnDeck}
+          />
+        </StageTransition>
       )}
 
       {(phase === 'deck_reveal' || phase === 'decision') && activeCard && session && (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-2 sm:gap-3">
-          {/* Status bar for Gun OFF voting */}
-          {phase === 'decision' && !session.gunEnabled && (
-            <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold">
-              <span className="truncate text-[var(--accent-primary)]">
-                {nextVoterName
-                  ? `${dict.gun.votePrompt}: ${nextVoterName}`
-                  : dict.gun.voteMinReached}
-              </span>
-              <span className="shrink-0 font-mono-num text-[var(--text-muted)]">
-                {dict.gun.voteCount}: {votesCount}/{session.aliveIndices.length} (min {votesRequired})
-              </span>
-            </div>
-          )}
+        <StageTransition
+          transitionKey={activeCard.id}
+          variant="card"
+          exiting={cardExiting}
+          className="flex min-h-0 flex-1 flex-col justify-center gap-2 sm:gap-3"
+        >
+          {/* Active Turn / Voting Info Bar */}
+          <div className="pointer-events-auto mx-auto flex w-full max-w-4xl items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-1.5 text-xs font-bold">
+            {phase === 'decision' && !session.gunEnabled ? (
+              <>
+                <span className="truncate text-[var(--accent-primary)]">
+                  {nextVoterName
+                    ? `${dict.gun.votePrompt}: ${nextVoterName}`
+                    : dict.gun.voteMinReached}
+                </span>
+                <span className="shrink-0 font-mono-num text-[var(--text-muted)]">
+                  {votesCount}/{session.aliveIndices.length} (min {votesRequired})
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="truncate font-display text-[var(--text-primary)]">
+                  {dict.common.turnOf}: {currentPlayerName}
+                </span>
+                <span className="shrink-0 text-[11px] font-bold uppercase text-[var(--text-muted)]">
+                  {activeCard.tags.map((t) => categoryLabels[t]).join(' · ')}
+                </span>
+              </>
+            )}
+          </div>
 
-          {/* Dual Card Stage + Center Deck */}
+          {/* Dual Card Stage + Center Deck (No LVL!) */}
           <div className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-3">
             {/* Card A */}
             <button
               type="button"
-              disabled={revealStep < 1 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)}
+              disabled={
+                revealStep < 1 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)
+              }
               onClick={() => {
                 if (phase !== 'decision') return;
                 if (session.gunEnabled) {
                   sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
                   setSelectedChoice('A');
                 } else {
                   handleSequentialVote('A');
                 }
               }}
               style={{ containerType: 'size' }}
-              className={`tactile-card flex h-full min-h-[7.5rem] max-h-[18rem] flex-col justify-between p-3.5 text-left transition-transform sm:p-5 ${
+              className={`tactile-card btn-bouncy pointer-events-auto flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between p-3.5 text-left sm:p-5 ${
                 revealStep < 1
                   ? 'opacity-30'
                   : selectedChoice === 'A'
                     ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]'
-                    : 'hover:-translate-y-0.5 hover:border-[var(--accent-primary)]'
+                    : 'hover:border-[var(--accent-primary)]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="tactile-chip border border-[var(--border-ink)] bg-[var(--accent-primary)] px-2 py-0.5 font-display text-[11px] font-extrabold text-[var(--text-on-accent)]">
+                <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent-primary)]">
                   {dict.gun.optionA}
                 </span>
                 {!session.gunEnabled && revealStep >= 2 && (
@@ -454,24 +566,24 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               <p className="fluid-prompt my-auto font-display font-bold text-[var(--text-primary)]">
                 {revealStep >= 1 ? activeCard.optionA[locale] : '???'}
               </p>
-              <span className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
-                {activeCard.tags.join(' · ')}
+              <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                {currentPlayerName}
               </span>
             </button>
 
             {/* Center Deck */}
-            <div className="flex justify-center">
+            <div className="pointer-events-auto flex flex-col items-center justify-center gap-1">
               {phase === 'deck_reveal' ? (
                 <button
                   type="button"
                   onClick={handleDeckClick}
-                  className="tactile-card-accent flex items-center gap-2 bg-[var(--accent-warm)] px-4 py-3 font-display text-xs font-extrabold text-[var(--text-on-accent)] sm:flex-col sm:px-3.5 sm:py-5 sm:text-sm"
+                  className="tactile-card-accent btn-bouncy flex items-center gap-2 bg-[var(--accent-warm)] px-4 py-3 font-display text-xs font-extrabold text-[var(--text-on-accent)] sm:flex-col sm:px-3.5 sm:py-5 sm:text-sm"
                 >
                   <Layers className="h-5 w-5" />
                   <span>{revealStep === 0 ? dict.gun.deckTapFirst : dict.gun.deckTapSecond}</span>
                 </button>
               ) : (
-                <div className="hidden h-12 w-12 items-center justify-center rounded-[8px] border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] font-display text-xs font-extrabold text-[var(--text-muted)] sm:flex">
+                <div className="pointer-events-none hidden h-11 w-11 items-center justify-center rounded-[8px] border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] font-display text-xs font-extrabold text-[var(--text-muted)] sm:flex">
                   VS
                 </div>
               )}
@@ -480,27 +592,30 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
             {/* Card B */}
             <button
               type="button"
-              disabled={revealStep < 2 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)}
+              disabled={
+                revealStep < 2 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)
+              }
               onClick={() => {
                 if (phase !== 'decision') return;
                 if (session.gunEnabled) {
                   sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
                   setSelectedChoice('B');
                 } else {
                   handleSequentialVote('B');
                 }
               }}
               style={{ containerType: 'size' }}
-              className={`tactile-card flex h-full min-h-[7.5rem] max-h-[18rem] flex-col justify-between p-3.5 text-left transition-transform sm:p-5 ${
+              className={`tactile-card btn-bouncy pointer-events-auto flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between p-3.5 text-left sm:p-5 ${
                 revealStep < 2
                   ? 'opacity-30'
                   : selectedChoice === 'B'
                     ? 'border-[var(--accent-secondary)] ring-2 ring-[var(--accent-secondary)]'
-                    : 'hover:-translate-y-0.5 hover:border-[var(--accent-secondary)]'
+                    : 'hover:border-[var(--accent-secondary)]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="tactile-chip border border-[var(--border-ink)] bg-[var(--accent-secondary)] px-2 py-0.5 font-display text-[11px] font-extrabold text-[var(--text-on-accent)]">
+                <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent-secondary)]">
                   {dict.gun.optionB}
                 </span>
                 {!session.gunEnabled && revealStep >= 2 && (
@@ -512,16 +627,20 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               <p className="fluid-prompt my-auto font-display font-bold text-[var(--text-primary)]">
                 {revealStep >= 2 ? activeCard.optionB[locale] : '???'}
               </p>
-              <span className="text-[10px] font-bold uppercase text-[var(--text-muted)]">
-                LVL {activeCard.intensity}/5
+              <span className="text-[11px] font-bold text-[var(--text-muted)]">
+                {activeCard.tags.map((t) => categoryLabels[t]).join(' · ')}
               </span>
             </button>
           </div>
-        </div>
+        </StageTransition>
       )}
 
       {phase === 'eliminated' && session && (
-        <div className="anim-card-in mx-auto w-full max-w-md text-center">
+        <StageTransition
+          transitionKey={`elim-${eliminatedName}`}
+          variant="pop"
+          className="pointer-events-auto mx-auto w-full max-w-md text-center"
+        >
           <div className="tactile-card border-[var(--accent-danger)] p-6">
             <Crosshair className="mx-auto h-10 w-10 text-[var(--accent-danger)]" />
             <h2 className="mt-3 font-display text-2xl font-extrabold text-[var(--text-primary)]">
@@ -534,29 +653,32 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               type="button"
               onClick={() => {
                 sfxEngine.playTap();
+                triggerHaptic('tap', lowMotion);
                 setPhase('turn_announce');
               }}
-              className="tactile-control mt-5 h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] font-bold text-[var(--text-on-accent)]"
+              className="tactile-control btn-bouncy mt-5 h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] font-bold text-[var(--text-on-accent)]"
             >
               {dict.app.nextTurn}
             </button>
           </div>
-        </div>
+        </StageTransition>
       )}
 
       {phase === 'summary' && session && (
-        <RoundSummaryView
-          title={session.endedBySurvivor ? dict.gun.survivorTitle : dict.common.summaryTitle}
-          subtitle={
-            session.endedBySurvivor
-              ? `${session.players[session.aliveIndices[0] ?? 0]} — ${dict.gun.survivorDesc}`
-              : undefined
-          }
-          roundsPlayed={session.currentRound}
-          playersCount={session.players.length}
-          onPlayAgain={startSession}
-          onBackToMenu={onBack}
-        />
+        <StageTransition transitionKey="gun-summary" variant="pop" className="pointer-events-auto">
+          <RoundSummaryView
+            title={session.endedBySurvivor ? dict.gun.survivorTitle : dict.common.summaryTitle}
+            subtitle={
+              session.endedBySurvivor
+                ? `${session.players[session.aliveIndices[0] ?? 0]} — ${dict.gun.survivorDesc}`
+                : undefined
+            }
+            roundsPlayed={session.currentRound}
+            playersCount={session.players.length}
+            onPlayAgain={startSession}
+            onBackToMenu={onBack}
+          />
+        </StageTransition>
       )}
 
       {triggerModalOpen && (
@@ -575,22 +697,33 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                 type="button"
                 onClick={() => {
                   sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
                   setTriggerModalOpen(false);
                 }}
-                className="tactile-control border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs font-bold text-[var(--text-primary)]"
+                className="tactile-control btn-bouncy border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs font-bold text-[var(--text-primary)]"
               >
                 {dict.gun.triggerConfirmNo}
               </button>
               <button
                 type="button"
                 onClick={handlePullTrigger}
-                className="tactile-control border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] px-3 py-2.5 text-xs font-bold text-[var(--text-on-accent)]"
+                className="tactile-control btn-bouncy border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] px-3 py-2.5 text-xs font-bold text-[var(--text-on-accent)]"
               >
                 {dict.gun.triggerConfirmYes}
               </button>
             </div>
           </div>
         </ModalFrame>
+      )}
+
+      {exitModalOpen && (
+        <ExitGameConfirmModal
+          onStay={() => setExitModalOpen(false)}
+          onConfirmExit={() => {
+            setExitModalOpen(false);
+            onBack();
+          }}
+        />
       )}
     </TabletopShell>
   );

@@ -15,6 +15,14 @@ export interface I18nDictionary {
     nextTurn: string;
     playAgain: string;
     backToMenu: string;
+    playNow: string;
+    swipeHint: string;
+  };
+  exitGuard: {
+    title: string;
+    body: string;
+    stayBtn: string;
+    leaveBtn: string;
   };
   games: {
     spillOrThrill: { title: 'Spill or Thrill'; sub: string; players: string };
@@ -118,10 +126,12 @@ export interface I18nDictionary {
     houseRulesTitle: string;
     houseRulesList: string[];
     choosePrompt: string;
+    setupLegend: string;
     truthLabel: string;
     dareLabel: string;
     rollingLabel: string;
     rollAction: string;
+    tapDieHint: string;
   };
   gun: {
     categoriesTitle: string;
@@ -139,6 +149,7 @@ export interface I18nDictionary {
     deckTapHint: string;
     deckTapFirst: string;
     deckTapSecond: string;
+    tapRevolverHint: string;
     optionA: string;
     optionB: string;
     pullTrigger: string;
@@ -171,6 +182,7 @@ export interface I18nDictionary {
       random: { label: string; desc: string };
     };
     groupTableLabel: string;
+    tapDeckHint: string;
     promptTypes: {
       choice: string;
       ranking: string;
@@ -200,6 +212,14 @@ export const idDict: I18nDictionary = {
     nextTurn: 'Lanjut',
     playAgain: 'Main Lagi',
     backToMenu: 'Menu Utama',
+    playNow: 'Duduk & Main',
+    swipeHint: 'Geser kiri / kanan untuk pilih meja',
+  },
+  exitGuard: {
+    title: 'Keluar dari Permainan?',
+    body: 'Progres putaran saat ini akan hilang dan kamu akan kembali ke meja bartender.',
+    stayBtn: 'Lanjut Main',
+    leaveBtn: 'Ya, Keluar',
   },
   games: {
     spillOrThrill: {
@@ -338,10 +358,12 @@ export const idDict: I18nDictionary = {
       'Semua cerita di meja berhenti di meja (aturan tongkrongan aman).',
     ],
     choosePrompt: 'Pilih kartu untuk giliran ini:',
-    truthLabel: 'TRUTH · JUJUR',
-    dareLabel: 'DARE · BERANI',
+    setupLegend: 'Spill = Truth · Thrill = Dare',
+    truthLabel: 'SPILL',
+    dareLabel: 'THRILL',
     rollingLabel: 'Mengundi takdir...',
-    rollAction: 'Lempar / Putar!',
+    rollAction: 'Lempar Dadu S/T',
+    tapDieHint: 'Ketuk dadu S/T di meja 3D atau tekan tombol di bawah',
   },
   gun: {
     categoriesTitle: 'Pilih Kategori Dilema',
@@ -357,9 +379,10 @@ export const idDict: I18nDictionary = {
     gunToggleDesc: 'Pemain boleh tarik pelatuk untuk keluar permainan tanpa menjawab.',
     gunOnLabel: 'Gun Aktif (Eliminasi)',
     gunOffLabel: 'Tanpa Gun (Voting Grup)',
-    deckTapHint: 'Ketuk dek kartu di tengah untuk membuka pilihan',
+    deckTapHint: 'Ketuk dek 3D di tengah meja untuk membuka pilihan',
     deckTapFirst: 'Buka Kartu A (1/2)',
     deckTapSecond: 'Buka Kartu B (2/2)',
+    tapRevolverHint: 'Ketuk pistol 3D di meja atau tombol untuk tarik pelatuk',
     optionA: 'PILIHAN A',
     optionB: 'PILIHAN B',
     pullTrigger: 'Tarik Pelatuk (Keluar)',
@@ -393,6 +416,7 @@ export const idDict: I18nDictionary = {
       random: { label: 'Random', desc: 'Pertanyaan absurd & kocak untuk canda tawa remaja+' },
     },
     groupTableLabel: 'Diskusi Meja Bersama',
+    tapDeckHint: 'Ketuk dek 3D di meja untuk tarik kartu baru',
     promptTypes: {
       choice: 'Pilihan',
       ranking: 'Urutkan',

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { sfxEngine } from '../../audio/sfxEngine';
 
@@ -28,12 +29,12 @@ export function ModalFrame({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-5"
+      className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           sfxEngine.playTap();
@@ -53,7 +54,7 @@ export function ModalFrame({
               onClose();
             }}
             aria-label={closeLabel}
-            className="tactile-control flex h-8 w-8 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+            className="tactile-control btn-bouncy flex h-8 w-8 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -62,4 +63,9 @@ export function ModalFrame({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modal, document.body);
+  }
+  return modal;
 }

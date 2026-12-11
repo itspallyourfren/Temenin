@@ -46,7 +46,7 @@ export function TurnAnnounceView({
             sfxEngine.playTap();
             onReady();
           }}
-          className="tactile-control mt-5 flex h-11 w-full items-center justify-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--text-on-accent)] sm:text-base"
+          className="tactile-control btn-bouncy mt-5 flex h-11 w-full items-center justify-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-5 text-sm font-bold text-[var(--text-on-accent)] sm:text-base"
         >
           <UserCheck className="h-4 w-4" />
           <span>{dict.common.readyBtn}</span>

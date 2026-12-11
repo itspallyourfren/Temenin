@@ -61,7 +61,7 @@ export function RoundSummaryView({
               sfxEngine.playTap();
               onBackToMenu();
             }}
-            className="tactile-control flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm font-bold text-[var(--text-primary)]"
+            className="tactile-control btn-bouncy flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm font-bold text-[var(--text-primary)]"
           >
             <Home className="h-4 w-4" />
             <span>{dict.app.backToMenu}</span>
@@ -72,7 +72,7 @@ export function RoundSummaryView({
               sfxEngine.playTap();
               onPlayAgain();
             }}
-            className="tactile-control flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-3 text-sm font-bold text-[var(--text-on-accent)]"
+            className="tactile-control btn-bouncy flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-3 text-sm font-bold text-[var(--text-on-accent)]"
           >
             <RotateCcw className="h-4 w-4" />
             <span>{dict.app.playAgain}</span>

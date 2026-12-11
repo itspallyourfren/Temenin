@@ -1,11 +1,48 @@
 @keyframes cardDealIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.97);
+    transform: translate3d(26px, 10px, 0) scale(0.95);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cardSwapOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-28px, -6px, 0) scale(0.95);
+  }
+}
+
+@keyframes stageSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes stagePopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -20,12 +57,59 @@
   }
 }
 
+@keyframes tactileShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  45% { transform: translate3d(5px, 0, 0); }
+  70% { transform: translate3d(-3px, 0, 0); }
+  88% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes confirmPop {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
 .anim-card-in {
   animation: cardDealIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.anim-card-out {
+  animation: cardSwapOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.anim-stage-slide {
+  animation: stageSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-stage-pop {
+  animation: stagePopIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .anim-modal-in {
   animation: modalReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-shake {
+  animation: tactileShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.anim-confirm-pop {
+  animation: confirmPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-bouncy {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.btn-bouncy:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.btn-bouncy:active:not(:disabled) {
+  transform: translate3d(1px, 1.5px, 0) scale(0.97);
+  box-shadow: 0px 0px 0px rgba(43, 34, 29, 0.16);
 }
 
 .cb-pattern-hatch {

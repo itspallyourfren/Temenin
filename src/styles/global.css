@@ -77,7 +77,21 @@
   }
 }
 
+.carousel-card-frame {
+  width: 158px;
+}
+
+@media (min-width: 640px) {
+  .carousel-card-frame {
+    width: 206px;
+  }
+}
+
 @media (max-height: 500px) {
+  .carousel-card-frame {
+    width: 106px;
+  }
+
   .menu-cards-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }

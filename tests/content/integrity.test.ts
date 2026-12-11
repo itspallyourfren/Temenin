@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_GUN_CARDS } from '../../src/content/decks/gunToYourHead';
 import { ALL_SPILL_CARDS } from '../../src/content/decks/spillOrThrill';
 import { ALL_TALKATIVE_CARDS } from '../../src/content/decks/talkative';
+import { VECTOR_CARD_ART } from '../../src/components/illustrations/cardPaths';
 import { enDict } from '../../src/content/i18n/en';
 import { idDict } from '../../src/content/i18n/id';
 
@@ -67,9 +68,10 @@ describe('Content & Asset Integrity Audit', () => {
     expect(idKeys).toEqual(enKeys);
   });
 
-  it('ships all 5 zero-texture Blender .glb models under 250 KB total', () => {
+  it('ships all zero-texture Blender .glb models under 250 KB total and 7 inline SVG tarot card backs', () => {
     const modelsDir = path.resolve(process.cwd(), 'public/models');
     const expected = [
+      'lounge_room.glb',
       'lounge_table.glb',
       'revolver_prop.glb',
       'fate_die.glb',
@@ -84,5 +86,19 @@ describe('Content & Asset Integrity Audit', () => {
       totalBytes += fs.statSync(fullPath).size;
     }
     expect(totalBytes).toBeLessThan(250 * 1024);
+
+    const expectedGames = [
+      'spill_or_thrill',
+      'gun_to_your_head',
+      'talkative',
+      'quest_me',
+      'undercover',
+      'werewolf',
+      'charades',
+    ];
+    for (const gid of expectedGames) {
+      expect(VECTOR_CARD_ART[gid]?.ink.length).toBeGreaterThan(200);
+      expect(VECTOR_CARD_ART[gid]?.accent.length).toBeGreaterThan(200);
+    }
   });
 });

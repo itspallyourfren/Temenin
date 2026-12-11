@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfxEngine } from '../audio/sfxEngine';
 import { CreditsModal } from '../features/credits/CreditsModal';
-import { GAME_REGISTRY, type ActiveGameId } from '../features/games/registry';
 import { GunToYourHeadGame } from '../features/games/gun-to-your-head/GunToYourHeadGame';
+import { GAME_REGISTRY, type ActiveGameId, type GameId } from '../features/games/registry';
 import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
 import { TalkativeGame } from '../features/games/talkative/TalkativeGame';
 import { MainMenuScreen } from '../features/menu/MainMenuScreen';
@@ -44,7 +44,7 @@ export function App() {
     sfxEngine.setEnabled(sfxEnabled);
   }, [locale, theme, colorBlind, readability, lowMotion, sfxEnabled]);
 
-  // Mount Three.js Cozy Dusk Lounge once
+  // Mount Three.js Cozy Dusk Multi-Table Lounge once
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -56,7 +56,7 @@ export function App() {
     };
   }, []);
 
-  // Sync Three.js state with store & active view
+  // Sync Three.js state with store
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
@@ -75,9 +75,12 @@ export function App() {
       pov = GAME_REGISTRY.find((g) => g.id === activeGame)?.pov ?? 'menu';
     }
     engine.setPov(pov);
+    if (!activeGame) {
+      engine.setInteractiveProps([]);
+      engine.setPropClickHandler(null);
+    }
   }, [activeGame, settingsOpen, creditsOpen]);
 
-  // PWA install prompt listener
   useEffect(() => {
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -92,7 +95,11 @@ export function App() {
       triggerDieRoll: (r) => engineRef.current?.triggerDieRoll(r),
       triggerCardSpin: (r) => engineRef.current?.triggerCardSpin(r),
       triggerDeckDeal: (s) => engineRef.current?.triggerDeckDeal(s),
+      triggerTalkCardDraw: () => engineRef.current?.triggerTalkCardDraw(),
       triggerRevolverShot: () => engineRef.current?.triggerRevolverShot(),
+      setCarouselGlance: (g: GameId) => engineRef.current?.setCarouselGlance(g),
+      setInteractiveProps: (props) => engineRef.current?.setInteractiveProps(props),
+      setPropClickHandler: (h) => engineRef.current?.setPropClickHandler(h),
     }),
     [],
   );
@@ -105,17 +112,18 @@ export function App() {
 
   return (
     <div className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[var(--bg-canvas)]">
-      {/* 3D Dusk Lounge Backdrop */}
+      {/* 3D Dusk Multi-Table Lounge Backdrop */}
       <div
         ref={canvasHostRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
+        className="fixed inset-0 z-0"
       />
 
       {/* Active Screen */}
       {!activeGame && (
         <MainMenuScreen
           onSelectGame={setActiveGame}
+          onFocusGameChange={sceneTriggers.setCarouselGlance}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenCredits={() => setCreditsOpen(true)}
           canInstallPwa={installPrompt !== null}
@@ -143,6 +151,7 @@ export function App() {
         <TalkativeGame
           onBack={() => setActiveGame(null)}
           onOpenSettings={() => setSettingsOpen(true)}
+          scene={sceneTriggers}
         />
       )}
 
