@@ -53,20 +53,38 @@
   line-height: 1.15;
 }
 
-.tactile-card {
-  background-color: var(--bg-surface);
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+@layer components {
+  .tactile-card {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .tactile-card-accent {
+    border: 2px solid var(--border-ink);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .tactile-control {
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-control);
+  }
+
+  .tactile-chip {
+    border-radius: var(--radius-chip);
+  }
 }
 
-.tactile-control {
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-control);
-}
+@media (max-height: 500px) {
+  .menu-cards-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
 
-.tactile-chip {
-  border-radius: var(--radius-chip);
+  .short-landscape-hide {
+    display: none !important;
+  }
 }
 
 /* Focus ring strictly accessible */

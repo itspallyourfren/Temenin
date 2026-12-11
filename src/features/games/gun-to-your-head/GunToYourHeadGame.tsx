@@ -465,7 +465,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                 <button
                   type="button"
                   onClick={handleDeckClick}
-                  className="tactile-card flex items-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-warm)] px-4 py-3 font-display text-xs font-extrabold text-[var(--text-on-accent)] sm:flex-col sm:px-3.5 sm:py-5 sm:text-sm"
+                  className="tactile-card-accent flex items-center gap-2 bg-[var(--accent-warm)] px-4 py-3 font-display text-xs font-extrabold text-[var(--text-on-accent)] sm:flex-col sm:px-3.5 sm:py-5 sm:text-sm"
                 >
                   <Layers className="h-5 w-5" />
                   <span>{revealStep === 0 ? dict.gun.deckTapFirst : dict.gun.deckTapSecond}</span>

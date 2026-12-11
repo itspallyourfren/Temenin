@@ -119,9 +119,9 @@ export function MainMenuScreen({
         </div>
       }
     >
-      <div className="flex h-full flex-col justify-between gap-2 py-1 sm:justify-end sm:gap-4 sm:pb-3">
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 py-1 sm:gap-3 sm:pb-2">
         {/* Hero Header */}
-        <div className="mx-auto w-full max-w-2xl text-center">
+        <div className="short-landscape-hide mx-auto w-full max-w-2xl text-center">
           <p className="inline-block rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)] sm:text-xs">
             {dict.app.tagline}
           </p>
@@ -129,12 +129,12 @@ export function MainMenuScreen({
 
         {/* 4 Card Modes Grid */}
         <div className="w-full">
-          <div className="mb-1.5 flex items-center justify-between">
+          <div className="short-landscape-hide mb-1 flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {dict.app.cardModesLabel}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          <div className="menu-cards-grid grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             {cardModes.map((game) => {
               const info = dict.games[game.i18nKey];
               const isSoon = game.status === 'coming_soon';
@@ -150,7 +150,7 @@ export function MainMenuScreen({
                       onSelectGame(game.id as ActiveGameId);
                     }
                   }}
-                  className={`tactile-card group flex flex-col justify-between p-3 text-left transition-transform active:translate-y-0.5 sm:p-4 ${
+                  className={`tactile-card group flex flex-col justify-between p-2.5 text-left transition-transform active:translate-y-0.5 sm:p-4 [@media(max-height:500px)]:p-2.5 ${
                     isSoon
                       ? 'opacity-85 hover:border-[var(--accent-warm)]'
                       : 'hover:-translate-y-0.5 hover:border-[var(--accent-primary)]'

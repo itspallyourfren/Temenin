@@ -220,7 +220,7 @@ export function TalkativeGame({ onBack, onOpenSettings }: TalkativeGameProps) {
             <button
               type="button"
               onClick={() => startSession('group')}
-              className="tactile-card flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--accent-secondary)] p-4 text-left text-[var(--text-on-accent)] transition-transform hover:-translate-y-0.5"
+              className="tactile-card-accent flex flex-col justify-between bg-[var(--accent-secondary)] p-4 text-left text-[var(--text-on-accent)] transition-transform hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
@@ -235,7 +235,7 @@ export function TalkativeGame({ onBack, onOpenSettings }: TalkativeGameProps) {
                 sfxEngine.playTap();
                 setPhase('setup_roster');
               }}
-              className="tactile-card flex flex-col justify-between border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] p-4 text-left text-[var(--text-on-accent)] transition-transform hover:-translate-y-0.5"
+              className="tactile-card-accent flex flex-col justify-between bg-[var(--accent-primary)] p-4 text-left text-[var(--text-on-accent)] transition-transform hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-2">
                 <UserCheck className="h-5 w-5" />

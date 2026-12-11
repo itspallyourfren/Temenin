@@ -355,7 +355,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
                 <button
                   type="button"
                   onClick={() => handlePickKind('truth')}
-                  className="tactile-card flex flex-col items-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] p-5 text-[var(--text-on-accent)] transition-transform active:translate-y-0.5"
+                  className="tactile-card-accent flex flex-col items-center gap-2 bg-[var(--accent-primary)] p-5 text-[var(--text-on-accent)] transition-transform active:translate-y-0.5"
                 >
                   <MessageCircle className="h-7 w-7" />
                   <span className="font-display text-lg font-extrabold">{dict.spill.truthLabel}</span>
@@ -363,7 +363,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
                 <button
                   type="button"
                   onClick={() => handlePickKind('dare')}
-                  className="tactile-card flex flex-col items-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-secondary)] p-5 text-[var(--text-on-accent)] transition-transform active:translate-y-0.5"
+                  className="tactile-card-accent flex flex-col items-center gap-2 bg-[var(--accent-secondary)] p-5 text-[var(--text-on-accent)] transition-transform active:translate-y-0.5"
                 >
                   <Flame className="h-7 w-7" />
                   <span className="font-display text-lg font-extrabold">{dict.spill.dareLabel}</span>
