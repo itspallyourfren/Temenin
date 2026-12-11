@@ -1,0 +1,16 @@
+#!/bin/sh
+# Hard guard: block any push to main unless explicitly overridden by user
+if [ "${ALLOW_MAIN_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|main)
+      echo "BLOCKED: Direct push to 'main' is forbidden by Temenin governance rules." >&2
+      echo "Work on 'development' branch only. User must explicitly authorize main release." >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0

@@ -1,0 +1,24 @@
+# Dependencies & build
+node_modules/
+dist/
+dev-dist/
+.pnpm-store/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.log
+*.local
+
+# Test & coverage
+coverage/
+.vitest/
+
+# Blender backup files
+assets/blender/*.blend1
+assets/blender/*.blend2
