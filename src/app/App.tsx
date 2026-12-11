@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfxEngine } from '../audio/sfxEngine';
 import { CreditsModal } from '../features/credits/CreditsModal';
 import { GAME_REGISTRY, type ActiveGameId } from '../features/games/registry';
+import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
 import { MainMenuScreen } from '../features/menu/MainMenuScreen';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import type { CameraPovId } from '../scene/povConfig';
+import type { SceneTriggers } from '../scene/sceneTriggers';
 import { ThreeTabletopEngine } from '../scene/ThreeTabletopEngine';
 import { useAppStore } from '../store/useAppStore';
 
@@ -83,6 +85,16 @@ export function App() {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
+  const sceneTriggers = useMemo<SceneTriggers>(
+    () => ({
+      triggerDieRoll: (r) => engineRef.current?.triggerDieRoll(r),
+      triggerCardSpin: (r) => engineRef.current?.triggerCardSpin(r),
+      triggerDeckDeal: (s) => engineRef.current?.triggerDeckDeal(s),
+      triggerRevolverShot: () => engineRef.current?.triggerRevolverShot(),
+    }),
+    [],
+  );
+
   const handleInstallPwa = async () => {
     if (!installPrompt) return;
     await installPrompt.prompt();
@@ -109,7 +121,15 @@ export function App() {
         />
       )}
 
-      {activeGame && (
+      {activeGame === 'spill_or_thrill' && (
+        <SpillOrThrillGame
+          onBack={() => setActiveGame(null)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          scene={sceneTriggers}
+        />
+      )}
+
+      {activeGame && activeGame !== 'spill_or_thrill' && (
         <div className="relative z-10 flex h-full items-center justify-center p-4">
           <div className="tactile-card p-6 text-center">
             <p className="font-display text-lg font-bold">{activeGame}</p>

@@ -12,12 +12,12 @@ interface PaginatedRosterSetupProps {
   metaMode?: 'none' | 'romance' | 'family';
 }
 
-function getPageSizeForViewport(): number {
+function getPageSizeForViewport(hasMeta: boolean): number {
   if (typeof window === 'undefined') return 12;
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (w >= 1024 && h >= 660) return 20;
-  if (h < 520) return 8;
+  if (h < 520) return hasMeta ? 6 : 8;
   if (w < 640) return 6;
   return 12;
 }
@@ -29,14 +29,15 @@ export function PaginatedRosterSetup({ metaMode = 'none' }: PaginatedRosterSetup
   const updatePlayer = useAppStore((s) => s.updatePlayer);
   const shufflePlayers = useAppStore((s) => s.shufflePlayers);
 
-  const [pageSize, setPageSize] = useState<number>(getPageSizeForViewport);
+  const hasMeta = metaMode !== 'none';
+  const [pageSize, setPageSize] = useState<number>(() => getPageSizeForViewport(hasMeta));
   const [page, setPage] = useState(0);
 
   useEffect(() => {
-    const onResize = () => setPageSize(getPageSizeForViewport());
+    const onResize = () => setPageSize(getPageSizeForViewport(hasMeta));
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [hasMeta]);
 
   const totalPages = Math.max(1, Math.ceil(players.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
