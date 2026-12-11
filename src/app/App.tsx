@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react';
+import { sfxEngine } from '../audio/sfxEngine';
+import { CreditsModal } from '../features/credits/CreditsModal';
+import { GAME_REGISTRY, type ActiveGameId } from '../features/games/registry';
+import { MainMenuScreen } from '../features/menu/MainMenuScreen';
+import { SettingsModal } from '../features/settings/SettingsModal';
+import type { CameraPovId } from '../scene/povConfig';
+import { ThreeTabletopEngine } from '../scene/ThreeTabletopEngine';
+import { useAppStore } from '../store/useAppStore';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+export function App() {
+  const canvasHostRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<ThreeTabletopEngine | null>(null);
+
+  const locale = useAppStore((s) => s.locale);
+  const theme = useAppStore((s) => s.theme);
+  const colorBlind = useAppStore((s) => s.colorBlind);
+  const readability = useAppStore((s) => s.readability);
+  const lowMotion = useAppStore((s) => s.lowMotion);
+  const graphicsTier = useAppStore((s) => s.graphicsTier);
+  const sfxEnabled = useAppStore((s) => s.sfxEnabled);
+
+  const [activeGame, setActiveGame] = useState<ActiveGameId | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  // Sync DOM attributes for tokens.css & accessibility
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = locale;
+    root.dataset.theme = theme;
+    root.dataset.colorblind = String(colorBlind);
+    root.dataset.readability = readability;
+    root.dataset.lowMotion = String(lowMotion);
+    sfxEngine.setEnabled(sfxEnabled);
+  }, [locale, theme, colorBlind, readability, lowMotion, sfxEnabled]);
+
+  // Mount Three.js Cozy Dusk Lounge once
+  useEffect(() => {
+    const host = canvasHostRef.current;
+    if (!host) return;
+    const engine = new ThreeTabletopEngine(host);
+    engineRef.current = engine;
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  // Sync Three.js state with store & active view
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    engine.syncTheme(theme, colorBlind);
+    engine.setLowMotion(lowMotion);
+    engine.setGraphicsTier(graphicsTier);
+  }, [theme, colorBlind, lowMotion, graphicsTier]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    let pov: CameraPovId = 'menu';
+    if (settingsOpen || creditsOpen) {
+      pov = 'modal';
+    } else if (activeGame) {
+      pov = GAME_REGISTRY.find((g) => g.id === activeGame)?.pov ?? 'menu';
+    }
+    engine.setPov(pov);
+  }, [activeGame, settingsOpen, creditsOpen]);
+
+  // PWA install prompt listener
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  };
+
+  return (
+    <div className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[var(--bg-canvas)]">
+      {/* 3D Dusk Lounge Backdrop */}
+      <div
+        ref={canvasHostRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      />
+
+      {/* Active Screen */}
+      {!activeGame && (
+        <MainMenuScreen
+          onSelectGame={setActiveGame}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenCredits={() => setCreditsOpen(true)}
+          canInstallPwa={installPrompt !== null}
+          onInstallPwa={() => void handleInstallPwa()}
+        />
+      )}
+
+      {activeGame && (
+        <div className="relative z-10 flex h-full items-center justify-center p-4">
+          <div className="tactile-card p-6 text-center">
+            <p className="font-display text-lg font-bold">{activeGame}</p>
+            <button
+              type="button"
+              onClick={() => setActiveGame(null)}
+              className="tactile-control mt-3 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-accent)]"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      )}
+
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {creditsOpen && <CreditsModal onClose={() => setCreditsOpen(false)} />}
+    </div>
+  );
+}

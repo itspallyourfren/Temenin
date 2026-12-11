@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode }) => {
-  const base = process.env.VITE_BASE_PATH ?? (mode === 'production' ? '/Temenin/' : '/');
+  const base = mode === 'production' ? '/Temenin/' : '/';
 
   return {
     base,
@@ -53,9 +53,12 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       rollupOptions: {
         output: {
-          manualChunks: {
-            three: ['three'],
-            react: ['react', 'react-dom', 'zustand'],
+          manualChunks(id) {
+            if (id.includes('node_modules/three')) return 'three';
+            if (id.includes('node_modules/react') || id.includes('node_modules/zustand')) {
+              return 'react';
+            }
+            return undefined;
           },
         },
       },
