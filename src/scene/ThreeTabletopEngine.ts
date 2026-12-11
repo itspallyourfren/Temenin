@@ -14,12 +14,13 @@ import {
 } from './proceduralProps';
 import type { InteractivePropId } from './sceneTriggers';
 
-// Dedicated separate table positions in the 16m x 14m multi-zone lounge room
-const TABLE_SPILL_POS = new THREE.Vector3(-5.0, 0.795, -0.8);
-const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -4.48);
-const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -3.92);
-const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.32, -3.45);
-const TABLE_TALK_DECK_POS = new THREE.Vector3(5.0, 0.795, -0.8);
+// Dedicated separate table positions in the 14.4m x 12.4m multi-zone lounge room
+const TABLE_SPILL_POS = new THREE.Vector3(-4.0, 0.795, -0.4);
+const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -3.48);
+const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -2.94);
+const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.32, -2.48);
+const TABLE_TALK_DECK_POS = new THREE.Vector3(4.0, 0.795, -0.4);
+const GUN_DEAL_LANDING_Z = -3.38;
 
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -61,16 +62,19 @@ export class ThreeTabletopEngine {
   private lowMotion = false;
   private theme: ThemeMode = 'light';
 
+  private hemiLight: THREE.HemisphereLight | null = null;
+  private sunLight: THREE.DirectionalLight | null = null;
+
   // Smooth timed Bezier camera walk state
-  private camPos = new THREE.Vector3(0, 2.05, 6.15);
-  private camTarget = new THREE.Vector3(0, 0.95, -1.2);
-  private camFromPos = new THREE.Vector3(0, 2.05, 6.15);
-  private camMidPos = new THREE.Vector3(0, 2.25, 3.0);
-  private camToPos = new THREE.Vector3(0, 2.05, 6.15);
-  private camFromTarget = new THREE.Vector3(0, 0.95, -1.2);
-  private camToTarget = new THREE.Vector3(0, 0.95, -1.2);
-  private camFromFov = 48;
-  private camToFov = 48;
+  private camPos = new THREE.Vector3(0, 2.2, 5.55);
+  private camTarget = new THREE.Vector3(0, 0.9, -1.6);
+  private camFromPos = new THREE.Vector3(0, 2.2, 5.55);
+  private camMidPos = new THREE.Vector3(0, 2.4, 2.5);
+  private camToPos = new THREE.Vector3(0, 2.2, 5.55);
+  private camFromTarget = new THREE.Vector3(0, 0.9, -1.6);
+  private camToTarget = new THREE.Vector3(0, 0.9, -1.6);
+  private camFromFov = 52;
+  private camToFov = 52;
   private camTweenElapsed = 1;
   private camTweenDuration = 1;
 
@@ -139,12 +143,12 @@ export class ThreeTabletopEngine {
   }
 
   private setupLights(): void {
-    const hemi = new THREE.HemisphereLight(0xfff1dc, 0x4b3b32, 1.25);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x4b3b32, 1.25);
+    this.scene.add(this.hemiLight);
 
-    const sun = new THREE.DirectionalLight(0xffcf99, 1.55);
-    sun.position.set(5.5, 6.2, 4.0);
-    this.scene.add(sun);
+    this.sunLight = new THREE.DirectionalLight(0xffcf99, 1.55);
+    this.sunLight.position.set(5.5, 6.2, 4.0);
+    this.scene.add(this.sunLight);
 
     const fill = new THREE.DirectionalLight(0xa3bac7, 0.48);
     fill.position.set(-5.2, 3.2, 4.0);
@@ -154,7 +158,7 @@ export class ThreeTabletopEngine {
   private setupPropMounts(): void {
     // Fallback room geometry while lounge_room.glb loads
     const fallbackRoom = buildProceduralLoungeTable(this.mats);
-    fallbackRoom.position.set(0, 0.78, -4.4);
+    fallbackRoom.position.set(0, 0.78, -3.4);
     this.roomGroup.add(fallbackRoom);
     this.scene.add(this.roomGroup);
 
@@ -267,8 +271,8 @@ export class ThreeTabletopEngine {
           }
         },
         undefined,
-        () => {
-          // Keep procedural fallback seamlessly if .glb is absent
+        (err) => {
+          console.error(`[Temenin 3D] Failed to load ${file}:`, err);
         },
       );
     };
@@ -306,10 +310,16 @@ export class ThreeTabletopEngine {
   private syncSceneBackground(): void {
     const bgHex = this.theme === 'light' ? 0xf5ece2 : 0x1e1917;
     this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.Fog(bgHex, 12.5, 28);
+    this.scene.fog = new THREE.Fog(bgHex, 14.5, 30);
     this.outlineMat.color.setHex(this.theme === 'light' ? 0x2b221d : 0xf2e9df);
     this.outlineHoverMat.color.setHex(this.theme === 'light' ? 0xa84a35 : 0xdc937b);
     this.smokeMat.color.setHex(this.theme === 'light' ? 0xe6d9c8 : 0xbfb1a4);
+    if (this.hemiLight) {
+      this.hemiLight.intensity = this.theme === 'light' ? 1.25 : 0.72;
+    }
+    if (this.sunLight) {
+      this.sunLight.intensity = this.theme === 'light' ? 1.55 : 0.92;
+    }
   }
 
   public syncTheme(theme: ThemeMode, colorBlind: boolean): void {
@@ -474,7 +484,7 @@ export class ThreeTabletopEngine {
     if (slot === 'A') {
       this.dealADealt = true;
       if (this.lowMotion) {
-        this.dealCardA.position.set(-0.62, TABLE_GUN_DECK_POS.y + 0.025, -4.38);
+        this.dealCardA.position.set(-0.62, TABLE_GUN_DECK_POS.y + 0.025, GUN_DEAL_LANDING_Z);
         this.dealCardA.rotation.set(0, 0.14, Math.PI);
       } else {
         this.dealATime = 0;
@@ -482,7 +492,7 @@ export class ThreeTabletopEngine {
     } else if (slot === 'B') {
       this.dealBDealt = true;
       if (this.lowMotion) {
-        this.dealCardB.position.set(0.62, TABLE_GUN_DECK_POS.y + 0.025, -4.38);
+        this.dealCardB.position.set(0.62, TABLE_GUN_DECK_POS.y + 0.025, GUN_DEAL_LANDING_Z);
         this.dealCardB.rotation.set(0, -0.14, -Math.PI);
       } else {
         this.dealBTime = 0;
@@ -721,7 +731,7 @@ export class ThreeTabletopEngine {
       this.dealCardA.position.set(
         THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.x, -0.62, u),
         TABLE_GUN_DECK_POS.y + 0.17 * (1 - u) + 0.025 * u + Math.sin(t * Math.PI) * 0.34,
-        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, -4.38, u),
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, GUN_DEAL_LANDING_Z, u),
       );
       this.dealCardA.rotation.set(0, u * 0.14, u * Math.PI);
       if (t >= 1) this.dealATime = -1;
@@ -734,7 +744,7 @@ export class ThreeTabletopEngine {
       this.dealCardB.position.set(
         THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.x, 0.62, u),
         TABLE_GUN_DECK_POS.y + 0.16 * (1 - u) + 0.025 * u + Math.sin(t * Math.PI) * 0.34,
-        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, -4.38, u),
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, GUN_DEAL_LANDING_Z, u),
       );
       this.dealCardB.rotation.set(0, -u * 0.14, -u * Math.PI);
       if (t >= 1) this.dealBTime = -1;

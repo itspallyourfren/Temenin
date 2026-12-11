@@ -83,7 +83,18 @@ describe('Content & Asset Integrity Audit', () => {
     for (const file of expected) {
       const fullPath = path.join(modelsDir, file);
       expect(fs.existsSync(fullPath)).toBe(true);
-      totalBytes += fs.statSync(fullPath).size;
+      const buf = fs.readFileSync(fullPath);
+      totalBytes += buf.byteLength;
+
+      // Verify valid GLB header with zero Draco/required extensions and zero raster textures
+      expect(buf.subarray(0, 4).toString('ascii')).toBe('glTF');
+      const jsonLen = buf.readUInt32LE(12);
+      const gltfJson = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as {
+        extensionsRequired?: string[];
+        images?: unknown[];
+      };
+      expect(gltfJson.extensionsRequired ?? []).toEqual([]);
+      expect(gltfJson.images ?? []).toEqual([]);
     }
     expect(totalBytes).toBeLessThan(250 * 1024);
 

@@ -214,7 +214,7 @@ export function MainMenuScreen({
         </div>
 
         {/* Clean Info Caption below Card Back */}
-        <div className="short-landscape-hide flex max-w-md flex-col items-center text-center">
+        <div className="short-landscape-hide flex max-w-md flex-col items-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-3 py-1 text-center shadow-sm">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
             <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span className="font-mono-num">{activeInfo.players}</span>
