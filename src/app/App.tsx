@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfxEngine } from '../audio/sfxEngine';
 import { CreditsModal } from '../features/credits/CreditsModal';
 import { GAME_REGISTRY, type ActiveGameId } from '../features/games/registry';
+import { GunToYourHeadGame } from '../features/games/gun-to-your-head/GunToYourHeadGame';
 import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
 import { MainMenuScreen } from '../features/menu/MainMenuScreen';
 import { SettingsModal } from '../features/settings/SettingsModal';
@@ -129,7 +130,15 @@ export function App() {
         />
       )}
 
-      {activeGame && activeGame !== 'spill_or_thrill' && (
+      {activeGame === 'gun_to_your_head' && (
+        <GunToYourHeadGame
+          onBack={() => setActiveGame(null)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          scene={sceneTriggers}
+        />
+      )}
+
+      {activeGame === 'talkative' && (
         <div className="relative z-10 flex h-full items-center justify-center p-4">
           <div className="tactile-card p-6 text-center">
             <p className="font-display text-lg font-bold">{activeGame}</p>
