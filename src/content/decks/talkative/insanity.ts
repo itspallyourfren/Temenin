@@ -1,0 +1,48 @@
+import type { TalkativeCard, TalkativePromptType } from '../../../engine/talkative';
+
+const pack = (rows: Array<[TalkativePromptType, [string, string]]>): TalkativeCard[] =>
+  rows.map(([promptType, [id, en]], idx) => ({
+    id: `tlk-ins-${idx + 1}`,
+    mode: 'insanity',
+    promptType,
+    isInsanity: true,
+    text: { id, en },
+  }));
+
+export const talkInsanityCards: TalkativeCard[] = pack([
+  ['open', ['Rahasia apa yang kalau terbongkar malam ini bisa mengubah cara semua orang di meja melihatmu?', 'What secret, if exposed tonight, would completely change how everyone here sees you?']],
+  ['pointing', ['Jujur tanpa filter: siapa di meja ini yang paling mungkin mengkhianati lingkaran demi uang besar?', 'Unfiltered honesty: who at this table would sell out the group first for life-changing money?']],
+  ['open', ['Apa hal paling gelap atau paling kejam yang pernah kamu harapkan terjadi pada seseorang?', 'What is the darkest or cruelest thing you ever secretly wished on someone?']],
+  ['open', ['Ceritakan momen di mana kamu sadar bahwa dirimu sendiri adalah "villain" di cerita hidup orang lain.', 'Tell us about a moment you realized YOU were the villain in someone else’s story.']],
+  ['choice', ['Jika seluruh riwayat chat pribadimu dibuka 5 menit untuk satu orang di sini, siapa yang paling aman kamu pilih?', 'If one person here got 5 minutes in your private DMs, who is the safest pick?']],
+  ['open', ['Kebohongan terbesar apa yang kamu yakini orang terdekatmu masih percaya sampai detik ini?', 'What massive lie do the people closest to you still believe to this second?']],
+  ['pointing', ['Siapa di sini yang menurutmu sedang menyembunyikan masalah besar di balik tawanya malam ini?', 'Who here do you suspect is hiding a heavy secret behind their smile tonight?']],
+  ['open', ['Pernah melakukan sesuatu yang secara moral salah tapi kamu tidak menyesalinya sama sekali?', 'Have you ever done something morally wrong and felt zero remorse afterward?']],
+  ['fill_blank', ['Lengkapi tanpa sensor: "Hal yang paling aku benci dari diriku saat lagi sendirian adalah..."', 'Finish unfiltered: "The thing I despise most about myself when alone is..."']],
+  ['open', ['Jika malam ini adalah pengakuan dosa bebas konsekuensi, apa satu hal yang ingin kamu lepaskan?', 'If tonight were a zero-consequence confessional, what one truth would you drop?']],
+  ['open', ['Siapa orang terakhir yang kamu manfaatkan kebaikannya demi keuntunganmu sendiri?', 'Who is the last person whose kindness you took advantage of for your own gain?']],
+  ['choice', ['Lebih rela semua temanmu tahu isi folder tersembunyi HP-mu, atau orang tuamu tahu semua malam terliarmu?', 'Friends see your hidden phone folder, or parents learn about your wildest nights?']],
+  ['open', ['Apa fantasi atau skenario liar yang paling sering kamu bayangkan tapi terlalu gila untuk diwujudkan?', 'What wild scenario or fantasy crosses your mind often that is too chaotic to ever act on?']],
+  ['pointing', ['Siapa di meja ini yang menurutmu paling jago memanipulasi emosi orang lain?', 'Who at this table is sharpest at subtly manipulating people’s emotions?']],
+  ['open', ['Pernah pura-pura mencintai atau peduli pada seseorang hanya karena kesepian atau gengsi?', 'Ever faked loving or caring for someone purely out of loneliness or ego?']],
+  ['open', ['Apa pendapat paling jujur tapi kejam yang kamu simpan tentang pilihan hidup seseorang di sekitarmu?', 'What brutally honest, harsh opinion do you hold about someone’s life choices around you?']],
+  ['ranking', ['Urutkan 3 orang di meja ini dari yang paling polos hingga yang paling berbahaya kalau lagi marah.', 'Rank 3 people at this table from most innocent to most dangerous when pushed too far.']],
+  ['open', ['Kapan terakhir kali kamu merasa iri sampai benar-benar berharap orang itu tersandung?', 'When was the last time envy made you genuinely hope someone would stumble?']],
+  ['fill_blank', ['Lengkapi: "Jika tidak ada hukum dan karma selama 1 jam, orang pertama yang aku datangi adalah..."', 'Finish: "With zero laws or karma for 1 hour, the first person I would confront is..."']],
+  ['open', ['Apa kejadian paling kacau di masa lalumu yang membuatmu bersyukur tidak ada kamera waktu itu?', 'What chaotic past incident makes you thank goodness nobody was filming back then?']],
+  ['choice', ['Menghapus satu orang dari hidupmu secara permanen dengan tombol, atau hidup selamanya menanggung rasa bersalah padanya?', 'Erase one person from your life with a button, or carry guilt toward them forever?']],
+  ['open', ['Pernah diam-diam merusak peluang atau hubungan orang lain agar kamu yang diuntungkan?', 'Ever quietly sabotaged someone else’s chance or relationship to benefit yourself?']],
+  ['pointing', ['Siapa di sini yang menurutmu paling mudah berubah menjadi orang asing jika kalian bertengkar hebat?', 'Who here could cut everyone off and become a total stranger overnight?']],
+  ['open', ['Apa standar ganda paling munafik yang kamu sadari masih sering kamu lakukan?', 'What hypocritical double standard do you catch yourself practicing?']],
+  ['open', ['Jika semua orang di ruangan ini membaca pikiranmu 10 menit terakhir, siapa yang paling tersinggung?', 'If everyone read your thoughts for the past 10 minutes, who would be most offended?']],
+  ['fill_blank', ['Lengkapi: "Satu hal gila yang hampir aku lakukan waktu lagi putus asa adalah..."', 'Complete: "One reckless thing I nearly did at rock bottom was..."']],
+  ['open', ['Berapa harga paling realistis di mana kamu bersedia mengorbankan prinsipmu sendiri?', 'Realistically, what price or offer would actually make you bend your core principles?']],
+  ['choice', ['Tahu persis siapa di sekitarmu yang bermuka dua sekarang, atau tetap hidup bahagia tanpa pernah tahu?', 'Know immediately who around you is two-faced, or stay blissfully ignorant?']],
+  ['open', ['Apa hal paling memalukan secara emosional yang pernah kamu lakukan demi mengejar seseorang?', 'What is the most humiliating thing you ever did chasing someone who didn’t want you?']],
+  ['pointing', ['Siapa di meja ini yang punya potensi terbesar memimpin sekte atau gerakan aneh?', 'Who at this table has the highest potential to accidentally start a cult?']],
+  ['open', ['Pernah tertawa di situasi yang seharusnya sangat serius atau menyedihkan? Ceritain!', 'Ever burst out laughing in a deadly serious or tragic situation? Spill it!']],
+  ['open', ['Apa ketakutan paling gelap tentang menjadi tua dan dilupakan oleh semua orang di sini?', 'What is your darkest fear about growing old and being forgotten by everyone here?']],
+  ['ranking', ['Urutkan mana yang paling cepat menghancurkan meja ini: membongkar chat grup rahasia, membuka saldo, atau membuka daftar blokir.', 'Rank what would blow up this table fastest: leaking secret group chats, bank balances, or blocklists.']],
+  ['open', ['Satu kalimat paling jujur yang ingin kamu ucapkan ke dunia tanpa peduli ada yang membencinya.', 'One unfiltered truth you want to say out loud regardless of who hates it.']],
+  ['open', ['Jika ini malam terakhir kalian bicara tanpa filter, pertanyaan apa yang ingin kamu lempar ke meja?', 'If tonight were the last unfiltered conversation you all had, what question would you ask the table?']],
+]);

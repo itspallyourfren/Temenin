@@ -4,6 +4,7 @@ import { CreditsModal } from '../features/credits/CreditsModal';
 import { GAME_REGISTRY, type ActiveGameId } from '../features/games/registry';
 import { GunToYourHeadGame } from '../features/games/gun-to-your-head/GunToYourHeadGame';
 import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
+import { TalkativeGame } from '../features/games/talkative/TalkativeGame';
 import { MainMenuScreen } from '../features/menu/MainMenuScreen';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import type { CameraPovId } from '../scene/povConfig';
@@ -139,18 +140,10 @@ export function App() {
       )}
 
       {activeGame === 'talkative' && (
-        <div className="relative z-10 flex h-full items-center justify-center p-4">
-          <div className="tactile-card p-6 text-center">
-            <p className="font-display text-lg font-bold">{activeGame}</p>
-            <button
-              type="button"
-              onClick={() => setActiveGame(null)}
-              className="tactile-control mt-3 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--text-on-accent)]"
-            >
-              Back
-            </button>
-          </div>
-        </div>
+        <TalkativeGame
+          onBack={() => setActiveGame(null)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
       )}
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
