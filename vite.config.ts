@@ -44,6 +44,9 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
+          clientsClaim: true,
+          skipWaiting: true,
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,woff2,glb,svg,png,webmanifest}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },

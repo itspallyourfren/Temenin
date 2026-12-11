@@ -7,6 +7,7 @@ export interface SceneTriggers {
   triggerCardSpin: (result: 'truth' | 'dare') => void;
   triggerDeckDeal: (slot: 'A' | 'B' | 'reset') => void;
   triggerTalkCardDraw: () => void;
+  setRevolverAimed: (aimed: boolean) => void;
   triggerRevolverShot: () => void;
   setCarouselGlance: (gameId: GameId) => void;
   setInteractiveProps: (props: InteractivePropId[]) => void;

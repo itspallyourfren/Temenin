@@ -123,7 +123,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     window.setTimeout(() => {
       setIsRolling(false);
       handlePickKind(rolledKind);
-    }, 820);
+    }, 1150);
   }, [handlePickKind, isRolling, lowMotion, rollStyle, scene, session]);
 
   const rollRef = useRef(handleSystemRoll);

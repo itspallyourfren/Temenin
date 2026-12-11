@@ -185,6 +185,12 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     };
   }, [lowMotion, phase, scene, session?.gunEnabled, triggerModalOpen]);
 
+  // Lift & aim the 3D Revolver whenever the Pull-the-Trigger modal is open
+  useEffect(() => {
+    scene.setRevolverAimed(triggerModalOpen);
+    return () => scene.setRevolverAimed(false);
+  }, [scene, triggerModalOpen]);
+
   const transitionToNextTurn = (next: GunSessionState) => {
     const commit = () => {
       setSession(next);
@@ -213,18 +219,26 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     const victimName = session.players[session.currentPlayerIndex] ?? 'Player';
     sfxEngine.playCylinderSpin();
     triggerHaptic('revolver', lowMotion);
-    window.setTimeout(() => sfxEngine.playTriggerClick(), 180);
+    window.setTimeout(() => sfxEngine.playTriggerClick(), 380);
     scene.triggerRevolverShot();
 
     const next = pullGunTrigger(session);
     setTriggerModalOpen(false);
-    setSession(next);
     setEliminatedName(victimName);
 
-    if (next.finished) {
-      setPhase('summary');
+    const finalize = () => {
+      setSession(next);
+      if (next.finished) {
+        setPhase('summary');
+      } else {
+        setPhase('eliminated');
+      }
+    };
+
+    if (lowMotion) {
+      finalize();
     } else {
-      setPhase('eliminated');
+      window.setTimeout(finalize, 680);
     }
   };
 

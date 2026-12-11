@@ -96,6 +96,7 @@ export function App() {
       triggerCardSpin: (r) => engineRef.current?.triggerCardSpin(r),
       triggerDeckDeal: (s) => engineRef.current?.triggerDeckDeal(s),
       triggerTalkCardDraw: () => engineRef.current?.triggerTalkCardDraw(),
+      setRevolverAimed: (aimed) => engineRef.current?.setRevolverAimed(aimed),
       triggerRevolverShot: () => engineRef.current?.triggerRevolverShot(),
       setCarouselGlance: (g: GameId) => engineRef.current?.setCarouselGlance(g),
       setInteractiveProps: (props) => engineRef.current?.setInteractiveProps(props),

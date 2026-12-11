@@ -14,10 +14,17 @@ import {
 } from './proceduralProps';
 import type { InteractivePropId } from './sceneTriggers';
 
-const TABLE_SPILL_POS = new THREE.Vector3(-2.6, 0.795, -0.6);
-const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -1.96);
-const TABLE_GUN_REVOLVER_POS = new THREE.Vector3(0.0, 0.795, -1.5);
-const TABLE_TALK_DECK_POS = new THREE.Vector3(2.6, 0.795, -0.6);
+// Dedicated separate table positions in the 16m x 14m multi-zone lounge room
+const TABLE_SPILL_POS = new THREE.Vector3(-5.0, 0.795, -0.8);
+const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -4.48);
+const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -3.92);
+const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.32, -3.45);
+const TABLE_TALK_DECK_POS = new THREE.Vector3(5.0, 0.795, -0.8);
+
+const easeInOutCubic = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 
 export class ThreeTabletopEngine {
   private container: HTMLElement;
@@ -31,12 +38,18 @@ export class ThreeTabletopEngine {
 
   private roomGroup = new THREE.Group();
   private dieGroup = new THREE.Group();
+  private spillSpinCard: THREE.Mesh;
   private gunDeckGroup = new THREE.Group();
+  private dealCardA: THREE.Mesh;
+  private dealCardB: THREE.Mesh;
   private revolverGroup = new THREE.Group();
+  private smokeRings: THREE.Mesh[] = [];
   private talkDeckGroup = new THREE.Group();
+  private talkDrawCard: THREE.Mesh;
 
   private outlineMat: THREE.LineBasicMaterial;
   private outlineHoverMat: THREE.LineBasicMaterial;
+  private smokeMat: THREE.MeshBasicMaterial;
   private propOutlines = new Map<InteractivePropId, THREE.LineSegments[]>();
   private interactiveProps = new Set<InteractivePropId>();
   private hoveredProp: InteractivePropId | null = null;
@@ -48,28 +61,43 @@ export class ThreeTabletopEngine {
   private lowMotion = false;
   private theme: ThemeMode = 'light';
 
-  private camPos = new THREE.Vector3(0, 1.85, 3.85);
-  private camTarget = new THREE.Vector3(0, 0.95, -0.8);
-  private targetPos = new THREE.Vector3(0, 1.85, 3.85);
-  private targetLook = new THREE.Vector3(0, 0.95, -0.8);
-  private targetFov = 46;
+  // Smooth timed Bezier camera walk state
+  private camPos = new THREE.Vector3(0, 2.05, 6.15);
+  private camTarget = new THREE.Vector3(0, 0.95, -1.2);
+  private camFromPos = new THREE.Vector3(0, 2.05, 6.15);
+  private camMidPos = new THREE.Vector3(0, 2.25, 3.0);
+  private camToPos = new THREE.Vector3(0, 2.05, 6.15);
+  private camFromTarget = new THREE.Vector3(0, 0.95, -1.2);
+  private camToTarget = new THREE.Vector3(0, 0.95, -1.2);
+  private camFromFov = 48;
+  private camToFov = 48;
+  private camTweenElapsed = 1;
+  private camTweenDuration = 1;
 
   private rafId: number | null = null;
   private isPaused = false;
   private disposed = false;
   private clock = new THREE.Clock();
 
-  // Prop animation timers
+  // Expressive physical prop animation states
   private dieAnimTime = -1;
   private dieResult: 'truth' | 'dare' = 'truth';
-  private cardSpinTime = -1;
+  private spillSpinTime = -1;
+  private dealATime = -1;
+  private dealBTime = -1;
+  private dealADealt = false;
+  private dealBDealt = false;
   private talkDrawTime = -1;
-  private revolverAnimTime = -1;
+
+  // Revolver lift/aim + recoil + smoke rings state
+  private revolverAimed = false;
+  private revolverAimBlend = 0; // 0 = resting on brass tray, 1 = lifted upright aimed
+  private revolverShotTime = -1;
 
   constructor(container: HTMLElement) {
     this.container = container;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 45);
+    this.camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 60);
     this.mats = createMaterialBank();
     this.outlineMat = new THREE.LineBasicMaterial({
       color: 0x2b221d,
@@ -81,11 +109,26 @@ export class ThreeTabletopEngine {
       transparent: true,
       opacity: 0.98,
     });
+    this.smokeMat = new THREE.MeshBasicMaterial({
+      color: 0xeae0d3,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+
+    // Dedicated animated card meshes (zero textures, warm ivory cardstock)
+    const cardGeo = new THREE.BoxGeometry(0.46, 0.016, 0.66);
+    this.spillSpinCard = new THREE.Mesh(cardGeo, this.mats.primaryAccent);
+    this.spillSpinCard.visible = false;
+
+    this.dealCardA = new THREE.Mesh(cardGeo, this.mats.cardIvory);
+    this.dealCardB = new THREE.Mesh(cardGeo, this.mats.cardIvory);
+    this.talkDrawCard = new THREE.Mesh(cardGeo, this.mats.cardIvory);
 
     this.setupLights();
     this.setupPropMounts();
     this.initRenderer();
-    this.applyCameraTarget(true);
+    this.startCameraTransition(true);
     this.loadGlbAssets();
 
     window.addEventListener('resize', this.handleResize);
@@ -96,48 +139,70 @@ export class ThreeTabletopEngine {
   }
 
   private setupLights(): void {
-    const hemi = new THREE.HemisphereLight(0xfff1dc, 0x4b3b32, 1.2);
+    const hemi = new THREE.HemisphereLight(0xfff1dc, 0x4b3b32, 1.25);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffcf99, 1.5);
-    sun.position.set(4.5, 5.2, 3.0);
+    const sun = new THREE.DirectionalLight(0xffcf99, 1.55);
+    sun.position.set(5.5, 6.2, 4.0);
     this.scene.add(sun);
 
     const fill = new THREE.DirectionalLight(0xa3bac7, 0.48);
-    fill.position.set(-4.2, 2.8, 3.5);
+    fill.position.set(-5.2, 3.2, 4.0);
     this.scene.add(fill);
   }
 
   private setupPropMounts(): void {
     // Fallback room geometry while lounge_room.glb loads
     const fallbackRoom = buildProceduralLoungeTable(this.mats);
-    fallbackRoom.position.set(0, 0.78, -1.9);
+    fallbackRoom.position.set(0, 0.78, -4.4);
     this.roomGroup.add(fallbackRoom);
     this.scene.add(this.roomGroup);
 
-    // Table 1 (West): Spill or Thrill Fate Die
+    // Zone 1 (Far West): Spill or Thrill Table — S/T Fate Die + Spin Card
     this.dieGroup.position.copy(TABLE_SPILL_POS);
     this.dieGroup.userData.propId = 'die';
     this.dieGroup.add(buildProceduralFateDie(this.mats));
     this.scene.add(this.dieGroup);
 
-    // Table 2 (North): Gun to Your Head Deck + Revolver
+    this.spillSpinCard.position.set(TABLE_SPILL_POS.x, TABLE_SPILL_POS.y + 0.35, TABLE_SPILL_POS.z);
+    this.scene.add(this.spillSpinCard);
+
+    // Zone 2 (Far North): Gun to Your Head Table — Center Deck + Deal Cards A/B + Revolver
     this.gunDeckGroup.position.copy(TABLE_GUN_DECK_POS);
     this.gunDeckGroup.userData.propId = 'gun_deck';
     this.gunDeckGroup.add(buildProceduralCardDeck(this.mats));
     this.scene.add(this.gunDeckGroup);
 
-    this.revolverGroup.position.copy(TABLE_GUN_REVOLVER_POS);
-    this.revolverGroup.rotation.y = -0.25;
+    this.dealCardA.position.set(TABLE_GUN_DECK_POS.x, TABLE_GUN_DECK_POS.y + 0.17, TABLE_GUN_DECK_POS.z);
+    this.dealCardB.position.set(TABLE_GUN_DECK_POS.x, TABLE_GUN_DECK_POS.y + 0.16, TABLE_GUN_DECK_POS.z);
+    this.scene.add(this.dealCardA, this.dealCardB);
+
+    this.revolverGroup.position.copy(TABLE_GUN_REVOLVER_REST);
+    this.revolverGroup.rotation.set(0, -0.22, 0);
     this.revolverGroup.userData.propId = 'revolver';
     this.revolverGroup.add(buildProceduralRevolver(this.mats));
     this.scene.add(this.revolverGroup);
 
-    // Table 3 (East): Talkative Deck
+    // Stylized low-poly smoke rings (pure geometry, zero raster textures)
+    for (let i = 0; i < 2; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 8, 18), this.smokeMat);
+      ring.visible = false;
+      this.smokeRings.push(ring);
+      this.scene.add(ring);
+    }
+
+    // Zone 3 (Far East): Talkative Table — Center Deck + Draw Card
     this.talkDeckGroup.position.copy(TABLE_TALK_DECK_POS);
     this.talkDeckGroup.userData.propId = 'talk_deck';
     this.talkDeckGroup.add(buildProceduralCardDeck(this.mats));
     this.scene.add(this.talkDeckGroup);
+
+    this.talkDrawCard.position.set(
+      TABLE_TALK_DECK_POS.x,
+      TABLE_TALK_DECK_POS.y + 0.17,
+      TABLE_TALK_DECK_POS.z,
+    );
+    this.scene.add(this.talkDrawCard);
 
     this.rebuildOutlines('die', this.dieGroup);
     this.rebuildOutlines('gun_deck', this.gunDeckGroup);
@@ -158,9 +223,9 @@ export class ThreeTabletopEngine {
       child.userData.propId = propId;
       const edges = new THREE.EdgesGeometry(child.geometry, 26);
       const line = new THREE.LineSegments(edges, this.outlineMat);
-      line.scale.setScalar(1.015);
+      line.scale.setScalar(1.016);
       line.visible = this.interactiveProps.has(propId);
-      line.raycast = () => {}; // Never block mesh raycast
+      line.raycast = () => {};
       child.add(line);
       lines.push(line);
     });
@@ -189,11 +254,7 @@ export class ThreeTabletopEngine {
 
   private loadGlbAssets(): void {
     const base = import.meta.env.BASE_URL || '/';
-    const loadMount = (
-      file: string,
-      mount: THREE.Group,
-      propId?: InteractivePropId,
-    ) => {
+    const loadMount = (file: string, mount: THREE.Group, propId?: InteractivePropId) => {
       this.loader.load(
         `${base}models/${file}`,
         (gltf) => {
@@ -245,9 +306,10 @@ export class ThreeTabletopEngine {
   private syncSceneBackground(): void {
     const bgHex = this.theme === 'light' ? 0xf5ece2 : 0x1e1917;
     this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.Fog(bgHex, 8.5, 19);
+    this.scene.fog = new THREE.Fog(bgHex, 12.5, 28);
     this.outlineMat.color.setHex(this.theme === 'light' ? 0x2b221d : 0xf2e9df);
     this.outlineHoverMat.color.setHex(this.theme === 'light' ? 0xa84a35 : 0xdc937b);
+    this.smokeMat.color.setHex(this.theme === 'light' ? 0xe6d9c8 : 0xbfb1a4);
   }
 
   public syncTheme(theme: ThemeMode, colorBlind: boolean): void {
@@ -259,7 +321,7 @@ export class ThreeTabletopEngine {
   public setLowMotion(lowMotion: boolean): void {
     this.lowMotion = lowMotion;
     if (lowMotion) {
-      this.applyCameraTarget(true);
+      this.startCameraTransition(true);
     }
   }
 
@@ -278,14 +340,16 @@ export class ThreeTabletopEngine {
   }
 
   public setPov(pov: CameraPovId): void {
+    if (this.currentPov === pov) return;
     this.currentPov = pov;
-    this.applyCameraTarget(this.lowMotion);
+    this.startCameraTransition(this.lowMotion, 1.15);
   }
 
   public setCarouselGlance(gameId: GameId): void {
+    if (this.glanceGameId === gameId) return;
     this.glanceGameId = gameId;
     if (this.currentPov === 'menu') {
-      this.applyCameraTarget(this.lowMotion);
+      this.startCameraTransition(this.lowMotion, 0.5);
     }
   }
 
@@ -308,69 +372,169 @@ export class ThreeTabletopEngine {
     this.onPropClick = handler;
   }
 
-  private applyCameraTarget(snap: boolean): void {
+  private startCameraTransition(snap: boolean, duration = 1.1): void {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
     const isPortrait = h > w;
     const pose = isPortrait
       ? POV_STATIONS[this.currentPov].portrait
       : POV_STATIONS[this.currentPov].landscape;
-    this.targetPos.set(...pose.position);
 
-    if (this.currentPov === 'menu') {
-      const glance = CAROUSEL_GLANCE_TARGETS[this.glanceGameId] ?? pose.target;
-      this.targetLook.set(...glance);
-    } else {
-      this.targetLook.set(...pose.target);
-    }
-
-    this.targetFov = pose.fov;
+    const destPos = new THREE.Vector3(...pose.position);
+    const destLook =
+      this.currentPov === 'menu'
+        ? new THREE.Vector3(...(CAROUSEL_GLANCE_TARGETS[this.glanceGameId] ?? pose.target))
+        : new THREE.Vector3(...pose.target);
 
     if (snap) {
-      this.camPos.copy(this.targetPos);
-      this.camTarget.copy(this.targetLook);
-      this.camera.fov = this.targetFov;
+      this.camPos.copy(destPos);
+      this.camTarget.copy(destLook);
+      this.camFromPos.copy(destPos);
+      this.camMidPos.copy(destPos);
+      this.camToPos.copy(destPos);
+      this.camFromTarget.copy(destLook);
+      this.camToTarget.copy(destLook);
+      this.camFromFov = pose.fov;
+      this.camToFov = pose.fov;
+      this.camTweenElapsed = 1;
+      this.camTweenDuration = 1;
+
+      this.camera.fov = pose.fov;
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(this.camTarget);
       this.camera.updateProjectionMatrix();
+      return;
     }
+
+    this.camFromPos.copy(this.camPos);
+    this.camToPos.copy(destPos);
+    // Curved walkway Bezier waypoint through center lounge with subtle walking height lift
+    this.camMidPos.copy(this.camFromPos).lerp(this.camToPos, 0.5);
+    const dist = this.camFromPos.distanceTo(this.camToPos);
+    if (dist > 1.5) {
+      this.camMidPos.y += Math.min(0.65, dist * 0.08);
+      this.camMidPos.z += 0.45;
+    }
+
+    this.camFromTarget.copy(this.camTarget);
+    this.camToTarget.copy(destLook);
+    this.camFromFov = this.camera.fov;
+    this.camToFov = pose.fov;
+    this.camTweenElapsed = 0;
+    this.camTweenDuration = Math.max(0.25, duration);
   }
 
   public triggerDieRoll(result: 'truth' | 'dare'): void {
     this.dieResult = result;
+    this.spillSpinCard.visible = false;
     this.dieAnimTime = this.lowMotion ? -1 : 0;
     const dieMesh = this.dieGroup.getObjectByName('FateDie_Mesh');
     if (dieMesh && this.lowMotion) {
-      // Snap S (+Y up) for truth/spill or T (-Y up) for dare/thrill
+      dieMesh.position.set(0, 0.26, 0);
       dieMesh.rotation.set(result === 'truth' ? 0 : Math.PI, 0, 0);
     }
   }
 
-  public triggerCardSpin(_result: 'truth' | 'dare'): void {
-    this.cardSpinTime = this.lowMotion ? -1 : 0;
-  }
-
-  public triggerTalkCardDraw(): void {
-    this.talkDrawTime = this.lowMotion ? -1 : 0;
+  public triggerCardSpin(result: 'truth' | 'dare'): void {
+    this.spillSpinCard.material =
+      result === 'truth' ? this.mats.primaryAccent : this.mats.secondaryAccent;
+    this.spillSpinCard.visible = true;
+    this.spillSpinTime = this.lowMotion ? -1 : 0;
+    if (this.lowMotion) {
+      this.spillSpinCard.position.set(
+        TABLE_SPILL_POS.x,
+        TABLE_SPILL_POS.y + 0.36,
+        TABLE_SPILL_POS.z,
+      );
+      this.spillSpinCard.rotation.set(0.15, 0, 0);
+    }
   }
 
   public triggerDeckDeal(slot: 'A' | 'B' | 'reset'): void {
-    const card = this.gunDeckGroup.getObjectByName('Single_Card');
-    if (!card) return;
     if (slot === 'reset') {
-      card.position.set(0, 0.175, 0);
-      card.rotation.set(0, 0, 0);
-    } else if (slot === 'A') {
-      card.position.set(-0.52, 0.19, 0.06);
-      card.rotation.set(0, 0.12, 0);
-    } else {
-      card.position.set(0.52, 0.19, 0.06);
-      card.rotation.set(0, -0.12, 0);
+      this.dealADealt = false;
+      this.dealBDealt = false;
+      this.dealATime = -1;
+      this.dealBTime = -1;
+      this.dealCardA.position.set(
+        TABLE_GUN_DECK_POS.x,
+        TABLE_GUN_DECK_POS.y + 0.17,
+        TABLE_GUN_DECK_POS.z,
+      );
+      this.dealCardA.rotation.set(0, 0, 0);
+      this.dealCardB.position.set(
+        TABLE_GUN_DECK_POS.x,
+        TABLE_GUN_DECK_POS.y + 0.16,
+        TABLE_GUN_DECK_POS.z,
+      );
+      this.dealCardB.rotation.set(0, 0, 0);
+      return;
+    }
+
+    if (slot === 'A') {
+      this.dealADealt = true;
+      if (this.lowMotion) {
+        this.dealCardA.position.set(-0.62, TABLE_GUN_DECK_POS.y + 0.025, -4.38);
+        this.dealCardA.rotation.set(0, 0.14, Math.PI);
+      } else {
+        this.dealATime = 0;
+      }
+    } else if (slot === 'B') {
+      this.dealBDealt = true;
+      if (this.lowMotion) {
+        this.dealCardB.position.set(0.62, TABLE_GUN_DECK_POS.y + 0.025, -4.38);
+        this.dealCardB.rotation.set(0, -0.14, -Math.PI);
+      } else {
+        this.dealBTime = 0;
+      }
+    }
+  }
+
+  public triggerTalkCardDraw(): void {
+    if (this.lowMotion) {
+      this.talkDrawCard.position.set(
+        TABLE_TALK_DECK_POS.x + 0.45,
+        TABLE_TALK_DECK_POS.y + 0.025,
+        TABLE_TALK_DECK_POS.z + 0.08,
+      );
+      this.talkDrawCard.rotation.set(0, 0.18, Math.PI);
+      return;
+    }
+    this.talkDrawTime = 0;
+  }
+
+  public setRevolverAimed(aimed: boolean): void {
+    this.revolverAimed = aimed;
+    if (this.lowMotion) {
+      this.revolverAimBlend = aimed ? 1 : 0;
+      this.applyRevolverPose(this.revolverAimBlend, 0);
     }
   }
 
   public triggerRevolverShot(): void {
-    this.revolverAnimTime = this.lowMotion ? -1 : 0;
+    this.revolverAimed = false;
+    this.revolverShotTime = this.lowMotion ? -1 : 0;
+    if (this.lowMotion) {
+      this.revolverAimBlend = 0;
+      this.applyRevolverPose(0, 0);
+    }
+  }
+
+  private applyRevolverPose(blend: number, recoil: number): void {
+    const t = easeOutCubic(blend);
+    this.revolverGroup.position.lerpVectors(TABLE_GUN_REVOLVER_REST, TABLE_GUN_REVOLVER_AIM, t);
+    this.revolverGroup.position.z += recoil * 0.14;
+    this.revolverGroup.position.y += recoil * 0.08;
+
+    // Smoothly tilt revolver upright & angled dramatically when lifted off brass tray
+    this.revolverGroup.rotation.x = t * 0.22 + recoil * 0.42;
+    this.revolverGroup.rotation.y = -0.22 + t * 0.85;
+    this.revolverGroup.rotation.z = t * 0.16 + recoil * 0.25;
+
+    const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
+    if (hammer && this.revolverShotTime < 0) {
+      hammer.rotation.z = -t * 0.48;
+    }
   }
 
   private hitTestProp(clientX: number, clientY: number): InteractivePropId | null {
@@ -450,7 +614,7 @@ export class ThreeTabletopEngine {
     if (w <= 0 || h <= 0) return;
 
     this.camera.aspect = w / h;
-    this.applyCameraTarget(this.lowMotion);
+    this.startCameraTransition(true);
     this.camera.updateProjectionMatrix();
 
     if (this.renderer) {
@@ -482,71 +646,171 @@ export class ThreeTabletopEngine {
   }
 
   private updateAnimations(dt: number): void {
-    if (!this.lowMotion) {
-      const lerpAlpha = 1 - Math.exp(-4.8 * dt);
-      this.camPos.lerp(this.targetPos, lerpAlpha);
-      this.camTarget.lerp(this.targetLook, lerpAlpha);
-      this.camera.fov += (this.targetFov - this.camera.fov) * lerpAlpha;
+    // 1. Timed Quadratic Bezier Camera Walk across Lounge Room
+    if (!this.lowMotion && this.camTweenElapsed < this.camTweenDuration) {
+      this.camTweenElapsed = Math.min(this.camTweenElapsed + dt, this.camTweenDuration);
+      const rawT = this.camTweenElapsed / this.camTweenDuration;
+      const u = easeInOutCubic(rawT);
+      const inv = 1 - u;
+
+      // Quadratic Bezier: B(u) = (1-u)^2*P0 + 2(1-u)u*P1 + u^2*P2
+      this.camPos.set(
+        inv * inv * this.camFromPos.x + 2 * inv * u * this.camMidPos.x + u * u * this.camToPos.x,
+        inv * inv * this.camFromPos.y + 2 * inv * u * this.camMidPos.y + u * u * this.camToPos.y,
+        inv * inv * this.camFromPos.z + 2 * inv * u * this.camMidPos.z + u * u * this.camToPos.z,
+      );
+      this.camTarget.lerpVectors(this.camFromTarget, this.camToTarget, u);
+      this.camera.fov = this.camFromFov + (this.camToFov - this.camFromFov) * u;
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(this.camTarget);
       this.camera.updateProjectionMatrix();
     }
 
-    // Subtle pulse opacity on active interactive outlines
+    // 2. Subtle outline pulse on clickable props
     if (this.interactiveProps.size > 0 && !this.lowMotion) {
       this.outlineMat.opacity = 0.55 + Math.sin(this.clock.elapsedTime * 3.4) * 0.25;
     }
 
-    // Fate Die S/T bounce & settle
+    // 3. Spill or Thrill — Physical 3D S/T Fate Die Toss, Multi-Bounce & Settle
     if (this.dieAnimTime >= 0) {
       this.dieAnimTime += dt;
-      const t = Math.min(this.dieAnimTime / 0.9, 1);
+      const dur = 1.15;
+      const t = Math.min(this.dieAnimTime / dur, 1);
       const dieMesh = this.dieGroup.getObjectByName('FateDie_Mesh') ?? this.dieGroup.children[0];
       if (dieMesh) {
-        dieMesh.position.y = 0.26 + Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t) * 0.52;
-        if (t < 0.92) {
-          dieMesh.rotation.x += dt * 15 * (1 - t);
-          dieMesh.rotation.y += dt * 11 * (1 - t);
+        // Lateral toss arc across felt mat, settling back to center
+        const lateral = Math.sin(t * Math.PI) * 0.28 * (1 - t);
+        const bounce = Math.abs(Math.sin(t * Math.PI * 3.5)) * Math.pow(1 - t, 1.35) * 0.68;
+        dieMesh.position.set(lateral, 0.26 + bounce, -lateral * 0.6);
+
+        if (t < 0.85) {
+          const spinSpeed = (1 - t / 0.85) * 18 + 3;
+          dieMesh.rotation.x += dt * spinSpeed;
+          dieMesh.rotation.y += dt * (spinSpeed * 0.78);
+          dieMesh.rotation.z += dt * (spinSpeed * 0.45);
         } else {
-          dieMesh.rotation.set(this.dieResult === 'truth' ? 0 : Math.PI, 0, 0);
+          // Smooth settle onto exact winning face (S up = 0, T up = PI)
+          const settleT = easeOutCubic((t - 0.85) / 0.15);
+          const targetX = this.dieResult === 'truth' ? 0 : Math.PI;
+          dieMesh.rotation.x += (targetX - dieMesh.rotation.x) * settleT;
+          dieMesh.rotation.z *= 1 - settleT;
         }
       }
       if (t >= 1) this.dieAnimTime = -1;
     }
 
-    // Horizontal Card Spin (Spill or Thrill)
-    if (this.cardSpinTime >= 0) {
-      this.cardSpinTime += dt;
-      const t = Math.min(this.cardSpinTime / 0.8, 1);
-      const dieMesh = this.dieGroup.getObjectByName('FateDie_Mesh') ?? this.dieGroup.children[0];
-      if (dieMesh) {
-        dieMesh.position.y = 0.26 + Math.sin(t * Math.PI) * 0.32;
-        dieMesh.rotation.y = t * Math.PI * 4;
-      }
-      if (t >= 1) this.cardSpinTime = -1;
+    // 4. Spill or Thrill — Horizontal Spinning Card
+    if (this.spillSpinTime >= 0) {
+      this.spillSpinTime += dt;
+      const t = Math.min(this.spillSpinTime / 0.88, 1);
+      const u = easeOutCubic(t);
+      this.spillSpinCard.position.set(
+        TABLE_SPILL_POS.x,
+        TABLE_SPILL_POS.y + 0.32 + Math.sin(t * Math.PI) * 0.28,
+        TABLE_SPILL_POS.z,
+      );
+      this.spillSpinCard.rotation.set(0.18, u * Math.PI * 6, 0);
+      if (t >= 1) this.spillSpinTime = -1;
     }
 
-    // Talkative Deck draw lift
+    // 5. Gun to Your Head — Parabolic 180-Flip Deal Card A & B
+    if (this.dealATime >= 0 && this.dealADealt) {
+      this.dealATime += dt;
+      const t = Math.min(this.dealATime / 0.44, 1);
+      const u = easeOutCubic(t);
+      this.dealCardA.position.set(
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.x, -0.62, u),
+        TABLE_GUN_DECK_POS.y + 0.17 * (1 - u) + 0.025 * u + Math.sin(t * Math.PI) * 0.34,
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, -4.38, u),
+      );
+      this.dealCardA.rotation.set(0, u * 0.14, u * Math.PI);
+      if (t >= 1) this.dealATime = -1;
+    }
+
+    if (this.dealBTime >= 0 && this.dealBDealt) {
+      this.dealBTime += dt;
+      const t = Math.min(this.dealBTime / 0.44, 1);
+      const u = easeOutCubic(t);
+      this.dealCardB.position.set(
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.x, 0.62, u),
+        TABLE_GUN_DECK_POS.y + 0.16 * (1 - u) + 0.025 * u + Math.sin(t * Math.PI) * 0.34,
+        THREE.MathUtils.lerp(TABLE_GUN_DECK_POS.z, -4.38, u),
+      );
+      this.dealCardB.rotation.set(0, -u * 0.14, -u * Math.PI);
+      if (t >= 1) this.dealBTime = -1;
+    }
+
+    // 6. Talkative — Graceful Card Draw & Flip Arc
     if (this.talkDrawTime >= 0) {
       this.talkDrawTime += dt;
-      const t = Math.min(this.talkDrawTime / 0.45, 1);
-      const card = this.talkDeckGroup.getObjectByName('Single_Card');
-      if (card) {
-        card.position.y = 0.175 + Math.sin(t * Math.PI) * 0.24;
-        card.rotation.y = Math.sin(t * Math.PI) * 0.45;
-      }
+      const t = Math.min(this.talkDrawTime / 0.54, 1);
+      const u = easeOutCubic(t);
+      this.talkDrawCard.position.set(
+        THREE.MathUtils.lerp(TABLE_TALK_DECK_POS.x, TABLE_TALK_DECK_POS.x + 0.45, u),
+        TABLE_TALK_DECK_POS.y + 0.17 * (1 - u) + 0.025 * u + Math.sin(t * Math.PI) * 0.38,
+        THREE.MathUtils.lerp(TABLE_TALK_DECK_POS.z, TABLE_TALK_DECK_POS.z + 0.08, u),
+      );
+      this.talkDrawCard.rotation.set(0, u * 0.18, u * Math.PI);
       if (t >= 1) this.talkDrawTime = -1;
     }
 
-    // Revolver cylinder spin + hammer drop
-    if (this.revolverAnimTime >= 0) {
-      this.revolverAnimTime += dt;
-      const t = Math.min(this.revolverAnimTime / 0.75, 1);
-      const cyl = this.revolverGroup.getObjectByName('Revolver_Cylinder');
-      const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
-      if (cyl) cyl.rotation.x = t * Math.PI * 3;
-      if (hammer) hammer.rotation.z = t < 0.7 ? -0.45 * (t / 0.7) : 0.15;
-      if (t >= 1) this.revolverAnimTime = -1;
+    // 7. Gun to Your Head — Revolver Pickup/Aim & Trigger Shot + Low-Poly Smoke Rings
+    if (!this.lowMotion) {
+      const targetBlend = this.revolverAimed || this.revolverShotTime >= 0 ? 1 : 0;
+      if (Math.abs(this.revolverAimBlend - targetBlend) > 0.001) {
+        const speed = targetBlend > this.revolverAimBlend ? 4.2 : 3.2;
+        this.revolverAimBlend = THREE.MathUtils.clamp(
+          this.revolverAimBlend + Math.sign(targetBlend - this.revolverAimBlend) * dt * speed,
+          0,
+          1,
+        );
+      }
+
+      let recoil = 0;
+      if (this.revolverShotTime >= 0) {
+        this.revolverShotTime += dt;
+        const t = Math.min(this.revolverShotTime / 1.05, 1);
+        const cyl = this.revolverGroup.getObjectByName('Revolver_Cylinder');
+        const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
+        const trigger = this.revolverGroup.getObjectByName('Revolver_Trigger');
+
+        if (cyl) cyl.rotation.x = easeOutCubic(Math.min(t / 0.45, 1)) * Math.PI * 4;
+        if (trigger) trigger.rotation.z = t > 0.35 && t < 0.65 ? -0.35 : 0;
+        if (hammer) hammer.rotation.z = t < 0.42 ? -0.52 : 0.18;
+
+        // Sharp recoil kick right after hammer falls at t = 0.42
+        if (t >= 0.42) {
+          const rt = (t - 0.42) / 0.58;
+          recoil = Math.sin(Math.min(rt * 3.5, Math.PI)) * (1 - rt);
+
+          // Expanding soft dusk smoke rings from muzzle
+          this.smokeMat.opacity = Math.max(0, (1 - rt) * 0.65);
+          this.smokeRings.forEach((ring, i) => {
+            ring.visible = rt < 0.95;
+            const ringScale = 1 + rt * (4.2 + i * 1.8);
+            ring.scale.setScalar(ringScale);
+            ring.position.set(
+              this.revolverGroup.position.x + 0.32 + rt * (0.25 + i * 0.14),
+              this.revolverGroup.position.y + 0.18 + rt * 0.16,
+              this.revolverGroup.position.z - rt * 0.15,
+            );
+            ring.rotation.y = Math.PI / 2;
+          });
+        }
+
+        if (t >= 1) {
+          this.revolverShotTime = -1;
+          this.smokeRings.forEach((r) => {
+            r.visible = false;
+          });
+        }
+      }
+
+      this.applyRevolverPose(this.revolverAimBlend, recoil);
+      // Gentle alive hover sway while aimed
+      if (this.revolverAimed && this.revolverShotTime < 0 && this.revolverAimBlend > 0.8) {
+        this.revolverGroup.position.y += Math.sin(this.clock.elapsedTime * 2.6) * 0.012;
+      }
     }
   }
 
