@@ -14,42 +14,44 @@ export interface PovStation {
 }
 
 /**
- * Spacious 4-zone Cozy Dusk Multi-Table Lounge camera stations (14.4m x 12.4m room):
- * - menu: Bartender Counter (South, z=+4.0) looking across the room at all 3 separate tables
- * - spill: West Alcove (-4.0, 0.785, -0.4) — Spill or Thrill octagonal table (S/T Fate Die)
- * - gun: North Alcove (0.0, 0.785, -3.4) — Gun to Your Head duel table (Deck + Revolver)
- * - talkative: East Alcove (+4.0, 0.785, -0.4) — Talkative café table (Center Deck)
- * - modal: Soft elevated lounge pull-back inside the south wall
+ * Spacious 7-table Cozy Dusk Boardgame Lounge camera stations (18.4m x 15.6m room):
+ * - menu: Bartender Counter (South, z=+4.8) looking across the grand room at all 7 decorated tables
+ * - spill: West Front (-5.2, 0.785, +0.6) — Spill or Thrill octagonal table (6-sided S/T Die)
+ * - gun: Center Mid (0.0, 0.785, -2.2) — Gun to Your Head duel table (Deck + Revolver)
+ * - talkative: East Front (+5.2, 0.785, +0.6) — Talkative café table (Center Deck)
+ * - Coming Soon tables visible & glanced from Main Menu:
+ *   Quest Me (-6.0, -4.4), Undercover (-2.5, -6.2), Werewolf (+2.5, -6.2), Charades (+6.0, -4.4)
+ * - modal: Soft elevated lounge pull-back inside the south wall (z=+7.2)
  */
 export const POV_STATIONS: Record<CameraPovId, PovStation> = {
   menu: {
-    landscape: { position: [0, 2.2, 5.55], target: [0, 0.9, -1.6], fov: 52 },
-    portrait: { position: [0, 2.4, 5.85], target: [0, 0.9, -1.4], fov: 60 },
+    landscape: { position: [0, 2.5, 6.45], target: [0, 0.9, -2.2], fov: 54 },
+    portrait: { position: [0, 2.7, 6.75], target: [0, 0.9, -1.8], fov: 62 },
   },
   spill: {
-    landscape: { position: [-4.0, 2.05, 1.3], target: [-4.0, 0.88, -0.4], fov: 38 },
-    portrait: { position: [-4.0, 2.5, 1.75], target: [-4.0, 0.92, -0.4], fov: 48 },
+    landscape: { position: [-5.2, 2.05, 2.3], target: [-5.2, 0.88, 0.6], fov: 38 },
+    portrait: { position: [-5.2, 2.5, 2.75], target: [-5.2, 0.92, 0.6], fov: 48 },
   },
   gun: {
-    landscape: { position: [0.0, 2.08, -1.55], target: [0.0, 0.88, -3.32], fov: 40 },
-    portrait: { position: [0.0, 2.55, -1.15], target: [0.0, 0.9, -3.28], fov: 50 },
+    landscape: { position: [0.0, 2.08, -0.35], target: [0.0, 0.88, -2.12], fov: 40 },
+    portrait: { position: [0.0, 2.55, 0.05], target: [0.0, 0.9, -2.08], fov: 50 },
   },
   talkative: {
-    landscape: { position: [4.0, 2.05, 1.3], target: [4.0, 0.88, -0.4], fov: 38 },
-    portrait: { position: [4.0, 2.5, 1.75], target: [4.0, 0.92, -0.4], fov: 48 },
+    landscape: { position: [5.2, 2.05, 2.3], target: [5.2, 0.88, 0.6], fov: 38 },
+    portrait: { position: [5.2, 2.5, 2.75], target: [5.2, 0.92, 0.6], fov: 48 },
   },
   modal: {
-    landscape: { position: [0, 2.75, 5.75], target: [0, 0.9, -1.5], fov: 54 },
-    portrait: { position: [0, 3.05, 5.9], target: [0, 0.9, -1.4], fov: 62 },
+    landscape: { position: [0, 2.95, 6.7], target: [0, 0.9, -2.0], fov: 56 },
+    portrait: { position: [0, 3.2, 6.85], target: [0, 0.9, -1.8], fov: 64 },
   },
 };
 
 export const CAROUSEL_GLANCE_TARGETS: Record<GameId, [number, number, number]> = {
-  spill_or_thrill: [-3.2, 0.9, -0.4],
-  gun_to_your_head: [0.0, 0.9, -3.4],
-  talkative: [3.2, 0.9, -0.4],
-  quest_me: [-3.0, 0.95, -3.6],
-  undercover: [3.0, 0.95, -3.6],
-  werewolf: [-2.0, 0.95, -3.8],
-  charades: [2.0, 0.95, -3.8],
+  spill_or_thrill: [-4.6, 0.9, 0.6],
+  gun_to_your_head: [0.0, 0.9, -2.2],
+  talkative: [4.6, 0.9, 0.6],
+  quest_me: [-5.6, 0.95, -4.4],
+  undercover: [-2.5, 0.95, -6.2],
+  werewolf: [2.5, 0.95, -6.2],
+  charades: [5.6, 0.95, -4.4],
 };

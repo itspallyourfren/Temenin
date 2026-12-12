@@ -15,20 +15,21 @@ export interface SceneMaterialBank {
 
 export function createMaterialBank(): SceneMaterialBank {
   return {
-    woodDark: new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.78, metalness: 0.05 }),
-    woodWarm: new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.72, metalness: 0.04 }),
-    felt: new THREE.MeshStandardMaterial({ color: 0x35635a, roughness: 0.94, metalness: 0.0 }),
-    cardIvory: new THREE.MeshStandardMaterial({ color: 0xfcf8f2, roughness: 0.65, metalness: 0.02 }),
-    primaryAccent: new THREE.MeshStandardMaterial({ color: 0xa84a35, roughness: 0.58, metalness: 0.05 }),
-    secondaryAccent: new THREE.MeshStandardMaterial({ color: 0x35635a, roughness: 0.58, metalness: 0.05 }),
-    metalSlate: new THREE.MeshStandardMaterial({ color: 0x464b52, roughness: 0.42, metalness: 0.68 }),
-    brassMatte: new THREE.MeshStandardMaterial({ color: 0xb68d4c, roughness: 0.38, metalness: 0.62 }),
-    ceramic: new THREE.MeshStandardMaterial({ color: 0xe6d6c3, roughness: 0.55, metalness: 0.05 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.78, metalness: 0.05, flatShading: true }),
+    woodWarm: new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.72, metalness: 0.04, flatShading: true }),
+    felt: new THREE.MeshStandardMaterial({ color: 0x35635a, roughness: 0.94, metalness: 0.0, flatShading: true }),
+    cardIvory: new THREE.MeshStandardMaterial({ color: 0xfcf8f2, roughness: 0.65, metalness: 0.02, flatShading: true }),
+    primaryAccent: new THREE.MeshStandardMaterial({ color: 0xa84a35, roughness: 0.58, metalness: 0.05, flatShading: true }),
+    secondaryAccent: new THREE.MeshStandardMaterial({ color: 0x35635a, roughness: 0.58, metalness: 0.05, flatShading: true }),
+    metalSlate: new THREE.MeshStandardMaterial({ color: 0x464b52, roughness: 0.42, metalness: 0.68, flatShading: true }),
+    brassMatte: new THREE.MeshStandardMaterial({ color: 0xb68d4c, roughness: 0.38, metalness: 0.62, flatShading: true }),
+    ceramic: new THREE.MeshStandardMaterial({ color: 0xe6d6c3, roughness: 0.55, metalness: 0.05, flatShading: true }),
     lampGlow: new THREE.MeshStandardMaterial({
       color: 0xf2cfa0,
       emissive: 0xd99b52,
       emissiveIntensity: 0.35,
       roughness: 0.6,
+      flatShading: true,
     }),
   };
 }

@@ -14,13 +14,13 @@ import {
 } from './proceduralProps';
 import type { InteractivePropId } from './sceneTriggers';
 
-// Dedicated separate table positions in the 14.4m x 12.4m multi-zone lounge room
-const TABLE_SPILL_POS = new THREE.Vector3(-4.0, 0.795, -0.4);
-const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -3.48);
-const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -2.94);
-const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.48, -2.35);
-const TABLE_TALK_DECK_POS = new THREE.Vector3(4.0, 0.795, -0.4);
-const GUN_DEAL_LANDING_Z = -3.38;
+// Dedicated separate table positions in the 18.4m x 15.6m 7-table grand lounge room
+const TABLE_SPILL_POS = new THREE.Vector3(-5.2, 0.795, 0.6);
+const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -2.28);
+const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -1.74);
+const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.48, -1.15);
+const TABLE_TALK_DECK_POS = new THREE.Vector3(5.2, 0.795, 0.6);
+const GUN_DEAL_LANDING_Z = -2.18;
 
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -66,15 +66,15 @@ export class ThreeTabletopEngine {
   private sunLight: THREE.DirectionalLight | null = null;
 
   // Smooth timed Bezier camera walk state
-  private camPos = new THREE.Vector3(0, 2.2, 5.55);
-  private camTarget = new THREE.Vector3(0, 0.9, -1.6);
-  private camFromPos = new THREE.Vector3(0, 2.2, 5.55);
-  private camMidPos = new THREE.Vector3(0, 2.4, 2.5);
-  private camToPos = new THREE.Vector3(0, 2.2, 5.55);
-  private camFromTarget = new THREE.Vector3(0, 0.9, -1.6);
-  private camToTarget = new THREE.Vector3(0, 0.9, -1.6);
-  private camFromFov = 52;
-  private camToFov = 52;
+  private camPos = new THREE.Vector3(0, 2.5, 6.45);
+  private camTarget = new THREE.Vector3(0, 0.9, -2.2);
+  private camFromPos = new THREE.Vector3(0, 2.5, 6.45);
+  private camMidPos = new THREE.Vector3(0, 2.65, 2.8);
+  private camToPos = new THREE.Vector3(0, 2.5, 6.45);
+  private camFromTarget = new THREE.Vector3(0, 0.9, -2.2);
+  private camToTarget = new THREE.Vector3(0, 0.9, -2.2);
+  private camFromFov = 54;
+  private camToFov = 54;
   private camTweenElapsed = 1;
   private camTweenDuration = 1;
 
@@ -158,7 +158,7 @@ export class ThreeTabletopEngine {
   private setupPropMounts(): void {
     // Fallback room geometry while lounge_room.glb loads
     const fallbackRoom = buildProceduralLoungeTable(this.mats);
-    fallbackRoom.position.set(0, 0.78, -3.4);
+    fallbackRoom.position.set(0, 0.78, -2.2);
     this.roomGroup.add(fallbackRoom);
     this.scene.add(this.roomGroup);
 
@@ -290,6 +290,9 @@ export class ThreeTabletopEngine {
   private rebindThemeMaterials(root: THREE.Object3D): void {
     root.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
+      if (!child.geometry.getAttribute('normal')) {
+        child.geometry.computeVertexNormals();
+      }
       const applyMat = (mat: THREE.Material): THREE.Material => {
         const name = (mat.name || child.name || '').toLowerCase();
         if (name.includes('primary') || name.includes('accent_a')) return this.mats.primaryAccent;
@@ -299,6 +302,9 @@ export class ThreeTabletopEngine {
         if (name.includes('brass')) return this.mats.brassMatte;
         if (name.includes('slate') || name.includes('metal')) return this.mats.metalSlate;
         if (name.includes('lamp')) return this.mats.lampGlow;
+        if (mat instanceof THREE.MeshStandardMaterial) {
+          mat.flatShading = true;
+        }
         return mat;
       };
 
@@ -313,7 +319,7 @@ export class ThreeTabletopEngine {
   private syncSceneBackground(): void {
     const bgHex = this.theme === 'light' ? 0xf5ece2 : 0x1e1917;
     this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.Fog(bgHex, 14.5, 30);
+    this.scene.fog = new THREE.Fog(bgHex, 19.0, 40);
     this.outlineMat.color.setHex(this.theme === 'light' ? 0x2b221d : 0xf2e9df);
     this.outlineHoverMat.color.setHex(this.theme === 'light' ? 0xa84a35 : 0xdc937b);
     this.smokeMat.color.setHex(this.theme === 'light' ? 0xe6d9c8 : 0xbfb1a4);
