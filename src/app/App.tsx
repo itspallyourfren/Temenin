@@ -5,6 +5,8 @@ import { GunToYourHeadGame } from '../features/games/gun-to-your-head/GunToYourH
 import { GAME_REGISTRY, type ActiveGameId, type GameId } from '../features/games/registry';
 import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
 import { TalkativeGame } from '../features/games/talkative/TalkativeGame';
+import { UndercoverGame } from '../features/games/undercover/UndercoverGame';
+import { WerewolfGame } from '../features/games/werewolf/WerewolfGame';
 import { MainMenuScreen } from '../features/menu/MainMenuScreen';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import type { CameraPovId } from '../scene/povConfig';
@@ -162,6 +164,20 @@ export function App() {
           onBack={() => handleExitGame('talkative')}
           onOpenSettings={() => setSettingsOpen(true)}
           scene={sceneTriggers}
+        />
+      )}
+
+      {activeGame === 'undercover' && (
+        <UndercoverGame
+          onBack={() => handleExitGame('undercover')}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {activeGame === 'werewolf' && (
+        <WerewolfGame
+          onBack={() => handleExitGame('werewolf')}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
 

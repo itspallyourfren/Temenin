@@ -1,6 +1,13 @@
 import type { GameId } from '../features/games/registry';
 
-export type CameraPovId = 'menu' | 'spill' | 'gun' | 'talkative' | 'modal';
+export type CameraPovId =
+  | 'menu'
+  | 'spill'
+  | 'gun'
+  | 'talkative'
+  | 'undercover'
+  | 'werewolf'
+  | 'modal';
 
 export interface CameraPose {
   position: [number, number, number];
@@ -39,6 +46,14 @@ export const POV_STATIONS: Record<CameraPovId, PovStation> = {
   talkative: {
     landscape: { position: [5.2, 2.05, 2.3], target: [5.2, 0.88, 0.6], fov: 38 },
     portrait: { position: [5.2, 2.5, 2.75], target: [5.2, 0.92, 0.6], fov: 48 },
+  },
+  undercover: {
+    landscape: { position: [-2.5, 2.08, -4.35], target: [-2.5, 0.88, -6.15], fov: 40 },
+    portrait: { position: [-2.5, 2.55, -3.95], target: [-2.5, 0.9, -6.1], fov: 50 },
+  },
+  werewolf: {
+    landscape: { position: [2.5, 2.12, -4.3], target: [2.5, 0.88, -6.18], fov: 40 },
+    portrait: { position: [2.5, 2.6, -3.9], target: [2.5, 0.9, -6.15], fov: 50 },
   },
   modal: {
     landscape: { position: [0, 2.95, 6.7], target: [0, 0.9, -2.0], fov: 56 },

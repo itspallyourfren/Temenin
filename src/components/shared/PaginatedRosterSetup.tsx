@@ -10,6 +10,8 @@ import {
 
 interface PaginatedRosterSetupProps {
   metaMode?: 'none' | 'romance' | 'family';
+  minPlayers?: number;
+  maxPlayers?: number;
 }
 
 function getPageSizeForViewport(hasMeta: boolean): number {
@@ -22,12 +24,24 @@ function getPageSizeForViewport(hasMeta: boolean): number {
   return 12;
 }
 
-export function PaginatedRosterSetup({ metaMode = 'none' }: PaginatedRosterSetupProps) {
+export function PaginatedRosterSetup({
+  metaMode = 'none',
+  minPlayers = 2,
+  maxPlayers = 20,
+}: PaginatedRosterSetupProps) {
   const dict = useI18n();
   const players = useAppStore((s) => s.players);
   const setPlayerCount = useAppStore((s) => s.setPlayerCount);
   const updatePlayer = useAppStore((s) => s.updatePlayer);
   const shufflePlayers = useAppStore((s) => s.shufflePlayers);
+
+  useEffect(() => {
+    if (players.length < minPlayers) {
+      setPlayerCount(minPlayers);
+    } else if (players.length > maxPlayers) {
+      setPlayerCount(maxPlayers);
+    }
+  }, [maxPlayers, minPlayers, players.length, setPlayerCount]);
 
   const hasMeta = metaMode !== 'none';
   const [pageSize, setPageSize] = useState<number>(() => getPageSizeForViewport(hasMeta));
@@ -56,10 +70,10 @@ export function PaginatedRosterSetup({ metaMode = 'none' }: PaginatedRosterSetup
             <button
               type="button"
               aria-label="Decrease players"
-              disabled={players.length <= 2}
+              disabled={players.length <= minPlayers}
               onClick={() => {
                 sfxEngine.playTap();
-                setPlayerCount(players.length - 1);
+                setPlayerCount(Math.max(minPlayers, players.length - 1));
               }}
               className="tactile-control flex h-8 w-8 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-40"
             >
@@ -71,10 +85,10 @@ export function PaginatedRosterSetup({ metaMode = 'none' }: PaginatedRosterSetup
             <button
               type="button"
               aria-label="Increase players"
-              disabled={players.length >= 20}
+              disabled={players.length >= maxPlayers}
               onClick={() => {
                 sfxEngine.playTap();
-                setPlayerCount(players.length + 1);
+                setPlayerCount(Math.min(maxPlayers, players.length + 1));
               }}
               className="tactile-control flex h-8 w-8 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-40"
             >

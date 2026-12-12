@@ -1,7 +1,12 @@
 import type { CameraPovId } from '../../scene/povConfig';
 
-export type ActiveGameId = 'spill_or_thrill' | 'gun_to_your_head' | 'talkative';
-export type ComingSoonGameId = 'quest_me' | 'undercover' | 'werewolf' | 'charades';
+export type ActiveGameId =
+  | 'spill_or_thrill'
+  | 'gun_to_your_head'
+  | 'talkative'
+  | 'undercover'
+  | 'werewolf';
+export type ComingSoonGameId = 'quest_me' | 'charades';
 export type GameId = ActiveGameId | ComingSoonGameId;
 
 export interface GameDefinition {
@@ -51,15 +56,15 @@ export const GAME_REGISTRY: GameDefinition[] = [
   {
     id: 'undercover',
     category: 'party',
-    status: 'coming_soon',
-    pov: 'menu',
+    status: 'active',
+    pov: 'undercover',
     i18nKey: 'undercover',
   },
   {
     id: 'werewolf',
     category: 'party',
-    status: 'coming_soon',
-    pov: 'menu',
+    status: 'active',
+    pov: 'werewolf',
     i18nKey: 'werewolf',
   },
   {

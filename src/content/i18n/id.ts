@@ -190,6 +190,107 @@ export interface I18nDictionary {
       open: string;
     };
   };
+  curtain: {
+    passTo: string;
+    holdToPeek: string;
+    releaseToHide: string;
+    peekFirstHint: string;
+    confirmPass: string;
+    confirmStart: string;
+  };
+  undercover: {
+    undercoverCount: string;
+    mrWhiteLabel: string;
+    mrWhiteDesc: string;
+    topicLabel: string;
+    topics: {
+      all: string;
+      food: string;
+      daily: string;
+      entertainment: string;
+      places: string;
+      nature: string;
+    };
+    yourSecretWord: string;
+    mrWhiteCardTitle: string;
+    mrWhiteCardDesc: string;
+    speakingOrderLabel: string;
+    voteTitle: string;
+    voteConfirmBtn: string;
+    elimTitle: string;
+    roleCitizen: string;
+    roleUndercover: string;
+    roleMrWhite: string;
+    mrWhiteGuessTitle: string;
+    mrWhiteGuessDesc: string;
+    mrWhiteGuessPlaceholder: string;
+    mrWhiteGuessSubmit: string;
+    winCitizens: string;
+    winInfiltrators: string;
+    winMrWhite: string;
+    citizenWordLabel: string;
+    undercoverWordLabel: string;
+    nextRoundBtn: string;
+  };
+  werewolf: {
+    playStyleTitle: string;
+    moderatorStyle: string;
+    moderatorStyleDesc: string;
+    passStyle: string;
+    passStyleDesc: string;
+    rolesTitle: string;
+    resetPreset: string;
+    totalMismatch: string;
+    nightLabel: string;
+    dayLabel: string;
+    yourRole: string;
+    fellowWolves: string;
+    roles: Record<
+      'villager' | 'hunter' | 'werewolf' | 'vigilante' | 'guard' | 'seer' | 'terrorist' | 'sorcerer',
+      { name: string; desc: string }
+    >;
+    modNightIntro: string;
+    modWakePrompt: string;
+    modTargetNone: string;
+    modSeerResultWolf: string;
+    modSeerResultSafe: string;
+    modNextStep: string;
+    modFinishNight: string;
+    passQuietNight: string;
+    passQuietNightDesc: string;
+    passSelectTarget: string;
+    passSkipAction: string;
+    passSeeResult: string;
+    dawnTitle: string;
+    dawnPeaceful: string;
+    dawnKilled: string;
+    dawnRevived: string;
+    causeWolf: string;
+    causeVigilante: string;
+    causeBlast: string;
+    causeSorcererLink: string;
+    causeHunter: string;
+    causeVote: string;
+    hunterTitle: string;
+    hunterDesc: string;
+    hunterShootBtn: string;
+    dayVoteTitle: string;
+    daySkipVote: string;
+    dayConfirmVote: string;
+    terroristBoomTitle: string;
+    terroristBoomDesc: string;
+    winVillage: string;
+    winWerewolves: string;
+    winTerrorist: string;
+    winDraw: string;
+    toDayBtn: string;
+    toNightBtn: string;
+    aliveTag: string;
+    deadTag: string;
+    bulletsLeft: string;
+    reviveLeft: string;
+    noDeadYet: string;
+  };
 }
 
 export const idDict: I18nDictionary = {
@@ -241,12 +342,12 @@ export const idDict: I18nDictionary = {
     undercover: {
       title: 'Undercover',
       sub: 'Cari siapa yang dapat kata beda sendiri',
-      players: '3–12 Orang · Segera',
+      players: '3–12 Orang',
     },
     werewolf: {
       title: 'Werewolf',
       sub: 'Tebak siapa serigalanya di balik malam',
-      players: '5–15 Orang · Segera',
+      players: '5–15 Orang',
     },
     charades: {
       title: 'Charades',
@@ -420,5 +521,112 @@ export const idDict: I18nDictionary = {
       fill_blank: 'Lengkapi',
       open: 'Terbuka',
     },
+  },
+  curtain: {
+    passTo: 'Oper HP ke',
+    holdToPeek: 'Tahan untuk Baca',
+    releaseToHide: 'Lepas jari kalau udah selesai biar aman',
+    peekFirstHint: 'Intip dulu sebentar sebelum lanjut',
+    confirmPass: 'Tahan, Oper ke Berikutnya',
+    confirmStart: 'Tahan, Mulai Diskusi',
+  },
+  undercover: {
+    undercoverCount: 'Jumlah Undercover',
+    mrWhiteLabel: 'Pakai Mr. White',
+    mrWhiteDesc: '1 orang tanpa kata sama sekali, harus nyamar dan nebak',
+    topicLabel: 'Topik Kata',
+    topics: {
+      all: 'Campuran',
+      food: 'Makanan',
+      daily: 'Sehari-hari',
+      entertainment: 'Hiburan',
+      places: 'Tempat',
+      nature: 'Alam',
+    },
+    yourSecretWord: 'Kata Rahasiamu',
+    mrWhiteCardTitle: 'Kamu Mr. White!',
+    mrWhiteCardDesc: 'Kamu nggak dapat kata. Dengerin clue yang lain biar nggak ketahuan!',
+    speakingOrderLabel: 'Urutan Ngasih Clue',
+    voteTitle: 'Pilih 1 Orang yang Dicurigai',
+    voteConfirmBtn: 'Tahan untuk Eliminasi',
+    elimTitle: 'Hasil Voting',
+    roleCitizen: 'Warga',
+    roleUndercover: 'Undercover',
+    roleMrWhite: 'Mr. White',
+    mrWhiteGuessTitle: 'Kesempatan Terakhir Mr. White!',
+    mrWhiteGuessDesc: 'Tebak Kata Warga dengan tepat biar langsung menang sendiri.',
+    mrWhiteGuessPlaceholder: 'Ketik tebakan kata warga...',
+    mrWhiteGuessSubmit: 'Kunci Tebakan',
+    winCitizens: 'Warga Menang!',
+    winInfiltrators: 'Penyusup Menang!',
+    winMrWhite: 'Mr. White Menang Solo!',
+    citizenWordLabel: 'Kata Warga',
+    undercoverWordLabel: 'Kata Undercover',
+    nextRoundBtn: 'Lanjut Putaran Berikutnya',
+  },
+  werewolf: {
+    playStyleTitle: 'Cara Main Malam Hari',
+    moderatorStyle: 'Pakai Moderator',
+    moderatorStyleDesc: '1 orang pegang HP buat mandu malam. Lebih cepat buat ramean!',
+    passStyle: 'Oper HP (Tanpa Moderator)',
+    passStyleDesc: 'Semua ikut main, HP dioper lewat tirai gelap tiap malam.',
+    rolesTitle: 'Atur Susunan Peran',
+    resetPreset: 'Pakai Saran',
+    totalMismatch: 'Total peran harus pas dengan jumlah pemain',
+    nightLabel: 'Malam',
+    dayLabel: 'Siang',
+    yourRole: 'Peran Rahasiamu',
+    fellowWolves: 'Rekan Werewolf',
+    roles: {
+      villager: { name: 'Villager', desc: 'Warga biasa. Cari serigala lewat debat siang.' },
+      hunter: { name: 'Hunter', desc: 'Kalau mati, langsung bisa bawa 1 orang ikut gugur.' },
+      werewolf: { name: 'Werewolf', desc: 'Bangun tiap malam buat ngincer 1 mangsa.' },
+      vigilante: { name: 'Vigilante', desc: 'Warga bersenjata. Punya 1 peluru malam untuk nembak.' },
+      guard: { name: 'Guard', desc: 'Melindungi 1 orang tiap malam (nggak boleh sama 2x beruntun).' },
+      seer: { name: 'Seer', desc: 'Tiap malam bisa nerawang 1 orang: Werewolf atau bukan.' },
+      terrorist: { name: 'Terrorist', desc: 'Kena voting siang langsung menang! Kalau dibunuh, pembunuhnya ikut meledak.' },
+      sorcerer: { name: 'Sorcerer', desc: 'Bisa hidupin 1 pemain gugur. Kalau Sorcerer mati, yang dihidupin ikut mati.' },
+    },
+    modNightIntro: 'Suruh semua tutup mata, lalu jalankan urutan malam ini.',
+    modWakePrompt: 'Bangunkan',
+    modTargetNone: 'Lewati / Nggak Ada Aksi',
+    modSeerResultWolf: 'Hasil Terawangan: WEREWOLF',
+    modSeerResultSafe: 'Hasil Terawangan: BUKAN Werewolf',
+    modNextStep: 'Lanjut Peran Berikutnya',
+    modFinishNight: 'Selesaikan Malam, Masuk Fajar',
+    passQuietNight: 'Malam Tenang',
+    passQuietNightDesc: 'Nggak ada aksi malam buat kamu. Pura-pura mikir sebentar biar nggak ketebak!',
+    passSelectTarget: 'Pilih Target',
+    passSkipAction: 'Simpan / Lewati Malam Ini',
+    passSeeResult: 'Lihat Hasil Terawangan',
+    dawnTitle: 'Kabar Fajar',
+    dawnPeaceful: 'Malam tadi aman, nggak ada yang gugur!',
+    dawnKilled: 'gugur',
+    dawnRevived: 'hidup kembali lewat sihir Sorcerer!',
+    causeWolf: 'diserang Werewolf',
+    causeVigilante: 'ditembak Vigilante',
+    causeBlast: 'ikut meledak kena Terrorist',
+    causeSorcererLink: 'ikut gugur karena ikatan Sorcerer',
+    causeHunter: 'ditembak balasan Hunter',
+    causeVote: 'tereliminasi lewat voting',
+    hunterTitle: 'Tembakan Terakhir Hunter!',
+    hunterDesc: 'Sebelum gugur, pilih 1 orang yang masih hidup buat ikut dibawa.',
+    hunterShootBtn: 'Tahan untuk Tembak',
+    dayVoteTitle: 'Debat Siang & Voting',
+    daySkipVote: 'Lewati Voting (Seri)',
+    dayConfirmVote: 'Tahan untuk Eliminasi',
+    terroristBoomTitle: 'BOOM! Terrorist Kena Voting!',
+    terroristBoomDesc: 'Satu desa terkecoh. Terrorist meledak dan langsung menang!',
+    winVillage: 'Desa Menang!',
+    winWerewolves: 'Werewolf Menang!',
+    winTerrorist: 'Terrorist Menang Solo!',
+    winDraw: 'Saling Habis (Seri)!',
+    toDayBtn: 'Masuk Debat Siang',
+    toNightBtn: 'Masuk Malam Berikutnya',
+    aliveTag: 'Hidup',
+    deadTag: 'Gugur',
+    bulletsLeft: 'Sisa Peluru',
+    reviveLeft: 'Sihir Bangkit Tersedia',
+    noDeadYet: 'Belum ada pemain yang gugur malam ini.',
   },
 };
