@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   const base = process.env.VITE_BASE_PATH || (mode === 'production' ? '/Temenin/' : '/');
   const siteUrl = (
     process.env.VITE_SITE_URL ||
-    (base === '/' ? 'https://temenin-dev.pages.dev/' : 'https://itspallyourfren.github.io/Temenin/')
+    (base === '/' ? 'https://temenin.pages.dev/' : 'https://itspallyourfren.github.io/Temenin/')
   ).replace(/\/?$/, '/');
 
   return {
