@@ -215,6 +215,14 @@ export interface I18nDictionary {
     mrWhiteCardTitle: string;
     mrWhiteCardDesc: string;
     speakingOrderLabel: string;
+    confirmStartClues: string;
+    clueTurnBadge: string;
+    clueTurnPrompt: string;
+    cluePeekLabel: string;
+    cluePeekRelease: string;
+    clueMrWhitePeek: string;
+    clueNextBtn: string;
+    clueToVoteBtn: string;
     voteTitle: string;
     voteSubtitle: string;
     voteConfirmBtn: string;
@@ -570,6 +578,14 @@ export const idDict: I18nDictionary = {
     mrWhiteCardTitle: 'Kamu Mr. White!',
     mrWhiteCardDesc: 'Kamu nggak dapat kata. Dengerin clue yang lain biar nggak ketahuan!',
     speakingOrderLabel: 'Urutan Ngasih Clue',
+    confirmStartClues: 'Tahan, Mulai Giliran Clue',
+    clueTurnBadge: 'Giliran Ngasih Clue',
+    clueTurnPrompt: 'Jelasin 1 kalimat atau kata kunci tentang katamu tanpa nyebut katanya langsung.',
+    cluePeekLabel: 'Tahan untuk Intip Katamu',
+    cluePeekRelease: 'Lepas jari untuk menutup',
+    clueMrWhitePeek: 'Kamu Mr. White — tanpa kata!',
+    clueNextBtn: 'Tahan, Giliran Berikutnya',
+    clueToVoteBtn: 'Tahan, Masuk Waktunya Voting',
     voteTitle: 'Waktunya Voting',
     voteSubtitle: 'Diskusi bareng, lalu pilih 1 orang yang paling mencurigakan.',
     voteConfirmBtn: 'Tahan untuk Eliminasi',

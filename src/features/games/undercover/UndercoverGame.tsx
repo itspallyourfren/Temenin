@@ -4,8 +4,10 @@ import {
   ArrowLeft,
   Ban,
   Check,
+  Eye,
   EyeOff,
   HelpCircle,
+  MessageSquareQuote,
   Minus,
   Plus,
   Scale,
@@ -52,6 +54,7 @@ type UndercoverPhase =
   | 'setup_players'
   | 'setup_rules'
   | 'reveal_pass'
+  | 'clue_turn'
   | 'discuss_vote'
   | 'secret_vote_pass'
   | 'vote_tally'
@@ -65,6 +68,7 @@ interface SavedUndercoverState {
   mrWhiteEnabled: boolean;
   topic: UndercoverTopic;
   revealIndex: number;
+  clueTurnIdx?: number;
   usedPairIds: string[];
   voterStepIdx?: number;
   ballots?: Record<number, number | null>;
@@ -97,6 +101,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
   );
   const [topic, setTopic] = useState<UndercoverTopic>(() => savedInit?.topic ?? 'all');
   const [revealIndex, setRevealIndex] = useState<number>(() => savedInit?.revealIndex ?? 0);
+  const [clueTurnIdx, setClueTurnIdx] = useState<number>(() => savedInit?.clueTurnIdx ?? 0);
   const [usedPairIds, setUsedPairIds] = useState<string[]>(() => savedInit?.usedPairIds ?? []);
   const [session, setSession] = useState<UndercoverSessionState | null>(
     () => savedInit?.session ?? null,
@@ -110,6 +115,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
   );
 
   const [selectedVoteIndex, setSelectedVoteIndex] = useState<number | null>(null);
+  const [peekingClueKey, setPeekingClueKey] = useState<string | null>(null);
   const [perPlayerConfirmOpen, setPerPlayerConfirmOpen] = useState(false);
   const [voteUnlockedKey, setVoteUnlockedKey] = useState<string | null>(null);
   /** undefined = not chosen yet, null = explicit abstain, number = chosen player index */
@@ -130,6 +136,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
       mrWhiteEnabled: effectiveMrWhite,
       topic,
       revealIndex,
+      clueTurnIdx,
       usedPairIds,
       voterStepIdx,
       ballots,
@@ -142,6 +149,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
     effectiveMrWhite,
     topic,
     revealIndex,
+    clueTurnIdx,
     usedPairIds,
     voterStepIdx,
     ballots,
@@ -151,6 +159,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
 
   const isMatchActive =
     phase === 'reveal_pass' ||
+    phase === 'clue_turn' ||
     phase === 'discuss_vote' ||
     phase === 'secret_vote_pass' ||
     phase === 'vote_tally' ||
@@ -178,6 +187,8 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
     setSession(next);
     setUsedPairIds((prev) => [...prev.slice(-60), next.pairId]);
     setRevealIndex(0);
+    setClueTurnIdx(0);
+    setPeekingClueKey(null);
     setVoterStepIdx(0);
     setBallots({});
     setLastTally(null);
@@ -250,6 +261,11 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
 
   const revealPlayer = session?.players[revealIndex];
   const alivePlayers = session ? session.players.filter((p) => p.alive) : [];
+  const clueSpeakerIndex = session?.speakingOrder[clueTurnIdx];
+  const currentClueSpeaker =
+    session && clueSpeakerIndex !== undefined ? session.players[clueSpeakerIndex] : undefined;
+  const clueTurnKey = session ? `uc-clue-${session.round}-${clueTurnIdx}` : 'none';
+  const isPeekingClue = peekingClueKey === clueTurnKey;
   const currentVoter = alivePlayers[voterStepIdx];
   const voteTurnKey = session ? `uc-sv-${session.round}-${voterStepIdx}` : 'none';
   const isVoteUnlocked = voteUnlockedKey === voteTurnKey;
@@ -307,6 +323,23 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
               {dict.app.startGame}
             </button>
           </div>
+        ) : phase === 'clue_turn' && session && currentClueSpeaker ? (
+          <HoldConfirmButton
+            label={
+              clueTurnIdx + 1 < session.speakingOrder.length
+                ? dict.undercover.clueNextBtn
+                : dict.undercover.clueToVoteBtn
+            }
+            onConfirm={() => {
+              setPeekingClueKey(null);
+              if (clueTurnIdx + 1 < session.speakingOrder.length) {
+                setClueTurnIdx(clueTurnIdx + 1);
+              } else {
+                setSelectedVoteIndex(null);
+                setPhase('discuss_vote');
+              }
+            }}
+          />
         ) : phase === 'discuss_vote' ? (
           <HoldConfirmButton
             disabled={selectedVoteIndex === null}
@@ -438,7 +471,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
           confirmLabel={
             revealIndex + 1 < session.players.length
               ? dict.curtain.confirmPass
-              : dict.curtain.confirmStart
+              : dict.undercover.confirmStartClues
           }
           secretContent={
             revealPlayer.role === 'mr_white' ? (
@@ -466,35 +499,145 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
             if (revealIndex + 1 < session.players.length) {
               setRevealIndex(revealIndex + 1);
             } else {
-              setPhase('discuss_vote');
+              setClueTurnIdx(0);
+              setPeekingClueKey(null);
+              setPhase('clue_turn');
             }
           }}
         />
       )}
 
-      {/* Step 4A: Waktunya Voting (Direct Group Consensus + Optional Per-Player Secret Voting) */}
+      {/* Step 3B: Per-Player Clue Turn (Putaran Penjelasan) */}
+      {phase === 'clue_turn' && session && currentClueSpeaker && (
+        <StageTransition
+          transitionKey={clueTurnKey}
+          variant="card"
+          className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-3"
+        >
+          {/* Speaking Order Progress Strip */}
+          <div className="tactile-card flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 text-xs">
+            <span className="mr-1 font-extrabold uppercase tracking-wider text-[var(--accent-warm)]">
+              {dict.undercover.speakingOrderLabel}:
+            </span>
+            {session.speakingOrder.map((idx, pos) => {
+              const isCurrent = pos === clueTurnIdx;
+              const isDone = pos < clueTurnIdx;
+              return (
+                <span
+                  key={idx}
+                  className={`tactile-chip flex items-center gap-1 border px-2 py-0.5 font-bold ${
+                    isCurrent
+                      ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+                      : isDone
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-muted)] opacity-65'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isDone ? (
+                    <Check className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <span className="font-mono-num opacity-80">{pos + 1}.</span>
+                  )}
+                  <span>{session.players[idx]?.name}</span>
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Focused Active Speaker Card */}
+          <div className="tactile-card flex flex-col items-center gap-4 p-5 text-center sm:p-7">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--accent-primary)]">
+                <MessageSquareQuote className="h-4 w-4" />
+                {dict.undercover.clueTurnBadge}
+              </span>
+              <span className="tactile-chip border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono-num text-xs font-extrabold text-[var(--text-muted)]">
+                {clueTurnIdx + 1}/{session.speakingOrder.length}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center gap-1.5">
+              <h2 className="font-display text-3xl font-extrabold text-[var(--text-primary)] sm:text-4xl">
+                {currentClueSpeaker.name}
+              </h2>
+              <p className="max-w-md text-sm font-medium leading-relaxed text-[var(--text-muted)]">
+                {dict.undercover.clueTurnPrompt}
+              </p>
+            </div>
+
+            {/* Anti-Peek Small Card (Press & Hold to Peek Secret Word) */}
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={dict.undercover.cluePeekLabel}
+              onPointerDown={() => {
+                if (!isPeekingClue) {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                }
+                setPeekingClueKey(clueTurnKey);
+              }}
+              onPointerUp={() => setPeekingClueKey(null)}
+              onPointerLeave={() => setPeekingClueKey(null)}
+              onPointerCancel={() => setPeekingClueKey(null)}
+              onContextMenu={(e) => e.preventDefault()}
+              onKeyDown={(e) => {
+                if ((e.key === ' ' || e.key === 'Enter') && !isPeekingClue) {
+                  e.preventDefault();
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setPeekingClueKey(clueTurnKey);
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  setPeekingClueKey(null);
+                }
+              }}
+              className={`flex min-h-[5.5rem] w-full max-w-sm cursor-pointer flex-col items-center justify-center rounded-[8px] border-2 px-4 py-3 select-none transition-colors ${
+                isPeekingClue
+                  ? 'border-[var(--border-ink)] bg-[#1F1A18] text-[#FCF8F2]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+              }`}
+            >
+              {isPeekingClue ? (
+                <div
+                  data-testid="clue-secret-revealed"
+                  className="flex flex-col items-center gap-1"
+                >
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#DC937B]">
+                    <Eye className="h-3.5 w-3.5" />
+                    {dict.undercover.yourSecretWord}
+                  </span>
+                  <span className="font-display text-xl font-extrabold text-[#FCF8F2] sm:text-2xl">
+                    {currentClueSpeaker.role === 'mr_white'
+                      ? dict.undercover.clueMrWhitePeek
+                      : currentClueSpeaker.word?.[locale]}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#BFB1A4]">
+                    {dict.undercover.cluePeekRelease}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <EyeOff className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                  <span className="text-xs font-extrabold sm:text-sm">
+                    {dict.undercover.cluePeekLabel}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </StageTransition>
+      )}
+
+      {/* Step 4A: Waktunya Voting (Clean — without duplicate Clue Order strip) */}
       {phase === 'discuss_vote' && session && (
         <StageTransition
           transitionKey={`uc-vote-${session.round}`}
           variant="card"
           className="pointer-events-auto mx-auto flex w-full max-w-4xl flex-col gap-2.5"
         >
-          {/* Compact Speaking Order Strip */}
-          <div className="tactile-card flex flex-wrap items-center gap-1.5 px-3 py-2 text-xs">
-            <span className="mr-1 font-extrabold uppercase tracking-wider text-[var(--accent-warm)]">
-              {dict.undercover.speakingOrderLabel}:
-            </span>
-            {session.speakingOrder.map((idx, pos) => (
-              <span
-                key={idx}
-                className="tactile-chip border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-0.5 font-bold text-[var(--text-primary)]"
-              >
-                <span className="mr-1 font-mono-num text-[var(--text-muted)]">{pos + 1}.</span>
-                {session.players[idx]?.name}
-              </span>
-            ))}
-          </div>
-
           {/* Main "Waktunya Voting" Card */}
           <div className="tactile-card flex flex-col gap-3 p-3.5 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-strong)] pb-3">
@@ -795,7 +938,9 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
                   triggerHaptic('tap', lowMotion);
                   setSession(advanceUndercoverRound(session));
                   setLastTally(null);
-                  setPhase('discuss_vote');
+                  setClueTurnIdx(0);
+                  setPeekingClueKey(null);
+                  setPhase('clue_turn');
                 }}
                 className="tactile-control btn-bouncy mt-1 flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-extrabold text-[var(--text-on-accent)]"
               >
@@ -889,7 +1034,9 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
                 sfxEngine.playTap();
                 triggerHaptic('tap', lowMotion);
                 setSession(advanceUndercoverRound(session));
-                setPhase('discuss_vote');
+                setClueTurnIdx(0);
+                setPeekingClueKey(null);
+                setPhase('clue_turn');
               }}
               className="tactile-control btn-bouncy mt-2 flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-extrabold text-[var(--text-on-accent)]"
             >

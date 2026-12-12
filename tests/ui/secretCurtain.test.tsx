@@ -75,7 +75,7 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('UndercoverGame runs dark-curtain reveal (with exit button) into Waktunya Voting and supports confirmed per-player secret voting with abstain/draw', () => {
+  it('UndercoverGame runs reveal curtain -> per-player clue turns with hold-to-peek small card -> Waktunya Voting -> draw loops back to clue turns', () => {
     render(<UndercoverGame onBack={vi.fn()} onOpenSettings={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
@@ -99,8 +99,31 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
       });
     }
 
+    // Arrives at Clue Turn phase (Putaran Penjelasan)
+    expect(screen.getByText(/Giliran Ngasih Clue/i)).toBeTruthy();
+
+    // Small card hides secret word until held and vanishes on release
+    const miniPeek = screen.getByRole('button', { name: /Tahan untuk Intip Katamu/i });
+    expect(screen.queryByTestId('clue-secret-revealed')).toBeNull();
+    fireEvent.pointerDown(miniPeek);
+    expect(screen.getByTestId('clue-secret-revealed')).toBeTruthy();
+    fireEvent.pointerUp(miniPeek);
+    expect(screen.queryByTestId('clue-secret-revealed')).toBeNull();
+
+    // Advance through all 5 speakers using anti-misclick hold button
+    for (let i = 0; i < 5; i++) {
+      const nextSpeakerBtn = screen.getByRole('button', {
+        name: i < 4 ? /Tahan, Giliran Berikutnya/i : /Tahan, Masuk Waktunya Voting/i,
+      });
+      fireEvent.pointerDown(nextSpeakerBtn);
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+    }
+
+    // Arrives at clean Waktunya Voting screen (no duplicate clue-order strip)
     expect(screen.getByText(/Waktunya Voting/i)).toBeTruthy();
-    expect(screen.getByText(/Urutan Ngasih Clue/i)).toBeTruthy();
+    expect(screen.queryByText(/Urutan Ngasih Clue/i)).toBeNull();
 
     // Open per-player voting confirmation popup
     fireEvent.click(screen.getByRole('button', { name: /Voting Per Pemain/i }));
@@ -125,9 +148,10 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
       });
     }
 
+    // Draw -> Next Round returns to Clue Turn (Putaran 2)!
     expect(screen.getByText(/Hasil Seri/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Lanjut Putaran Berikutnya/i }));
-    expect(screen.getByText(/Waktunya Voting/i)).toBeTruthy();
+    expect(screen.getByText(/Giliran Ngasih Clue/i)).toBeTruthy();
   });
 
   it('WerewolfGame auto-decrements Villager when toggling special roles and keeps Werewolf >= 1', () => {
