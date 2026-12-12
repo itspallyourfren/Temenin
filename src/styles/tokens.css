@@ -67,14 +67,17 @@
   --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-[data-readability="standard"] {
+:root[data-readability="standard"] {
+  font-size: 16px;
   --text-scale: 1;
 }
 
-[data-readability="large"] {
-  --text-scale: 1.15;
+:root[data-readability="large"] {
+  font-size: 18px;
+  --text-scale: 1.125;
 }
 
-[data-readability="xlarge"] {
-  --text-scale: 1.3;
+:root[data-readability="xlarge"] {
+  font-size: 20px;
+  --text-scale: 1.25;
 }

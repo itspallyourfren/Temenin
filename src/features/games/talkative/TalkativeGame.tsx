@@ -30,6 +30,7 @@ import {
   type TalkativeSessionState,
 } from '../../../engine/talkative';
 import type { SceneTriggers } from '../../../scene/sceneTriggers';
+import { loadSavedGameState, saveGameState } from '../../../store/gamePersistence';
 import { resolvePlayerNames, useAppStore } from '../../../store/useAppStore';
 
 interface TalkativeGameProps {
@@ -40,6 +41,14 @@ interface TalkativeGameProps {
 
 type TalkPhase = 'setup_mode' | 'setup_style' | 'setup_roster' | 'play' | 'summary';
 
+interface SavedTalkativeState {
+  phase: TalkPhase;
+  mode: TalkativeMode;
+  rounds: number;
+  session: TalkativeSessionState | null;
+  activeCard: TalkativeCard | null;
+}
+
 export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGameProps) {
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
@@ -48,14 +57,32 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
   const lowMotion = useAppStore((s) => s.lowMotion);
   const graphicsTier = useAppStore((s) => s.graphicsTier);
 
-  const [phase, setPhase] = useState<TalkPhase>('setup_mode');
-  const [mode, setMode] = useState<TalkativeMode>('default');
-  const [rounds, setRounds] = useState(7);
+  const [savedInit] = useState<SavedTalkativeState | null>(() =>
+    loadSavedGameState<SavedTalkativeState>('talkative'),
+  );
+
+  const [phase, setPhase] = useState<TalkPhase>(() => savedInit?.phase ?? 'setup_mode');
+  const [mode, setMode] = useState<TalkativeMode>(() => savedInit?.mode ?? 'default');
+  const [rounds, setRounds] = useState(() => savedInit?.rounds ?? 7);
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
-  const [session, setSession] = useState<TalkativeSessionState | null>(null);
-  const [activeCard, setActiveCard] = useState<TalkativeCard | null>(null);
+  const [session, setSession] = useState<TalkativeSessionState | null>(
+    () => savedInit?.session ?? null,
+  );
+  const [activeCard, setActiveCard] = useState<TalkativeCard | null>(
+    () => savedInit?.activeCard ?? null,
+  );
   const [cardExiting, setCardExiting] = useState(false);
+
+  useEffect(() => {
+    saveGameState<SavedTalkativeState>('talkative', {
+      phase,
+      mode,
+      rounds,
+      session,
+      activeCard,
+    });
+  }, [phase, mode, rounds, session, activeCard]);
 
   const handleRequestBack = () => {
     if (phase === 'play') {

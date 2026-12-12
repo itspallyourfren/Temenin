@@ -9,10 +9,8 @@ import { useI18n } from '../../content/i18n';
 import {
   useAppStore,
   type ConfirmMode,
-  type GraphicsTier,
   type Locale,
   type ReadabilityScale,
-  type ThemeMode,
 } from '../../store/useAppStore';
 
 interface SettingsModalProps {
@@ -77,23 +75,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             />
           </section>
 
-          {/* Theme */}
-          <section className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              {dict.settings.theme}
-            </span>
-            <SegmentedSlider<ThemeMode>
-              ariaLabel={dict.settings.theme}
-              value={state.theme}
-              onChange={(v) => state.setTheme(v)}
-              options={[
-                { value: 'light', label: dict.settings.themeLight },
-                { value: 'dark', label: dict.settings.themeDark },
-              ]}
-            />
-          </section>
-
-          {/* Readability */}
+          {/* Text Size */}
           <section className="flex flex-col gap-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {dict.settings.readability}
@@ -106,23 +88,6 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 { value: 'standard', label: dict.settings.readabilityStandard },
                 { value: 'large', label: dict.settings.readabilityLarge },
                 { value: 'xlarge', label: dict.settings.readabilityXLarge },
-              ]}
-            />
-          </section>
-
-          {/* Graphics Tier */}
-          <section className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              {dict.settings.graphicsTier}
-            </span>
-            <SegmentedSlider<GraphicsTier>
-              ariaLabel={dict.settings.graphicsTier}
-              value={state.graphicsTier}
-              onChange={(v) => state.setGraphicsTier(v)}
-              options={[
-                { value: 'full', label: dict.settings.graphicsFull },
-                { value: 'lite', label: dict.settings.graphicsLite },
-                { value: '2d', label: dict.settings.graphics2d },
               ]}
             />
           </section>
@@ -145,6 +110,22 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
 
           {/* Sliding Switches */}
           <div className="flex flex-col gap-3 border-t-2 border-[var(--border-strong)] pt-3">
+            <section className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-bold text-[var(--text-primary)]">
+                  {dict.settings.lowGraphics}
+                </div>
+                <div className="text-xs text-[var(--text-muted)]">
+                  {dict.settings.lowGraphicsHint}
+                </div>
+              </div>
+              <TactileSwitch
+                ariaLabel={dict.settings.lowGraphics}
+                checked={state.graphicsTier === '2d'}
+                onChange={(isLow) => state.setGraphicsTier(isLow ? '2d' : 'lite')}
+              />
+            </section>
+
             <section className="flex items-center justify-between gap-3">
               <span className="text-sm font-bold text-[var(--text-primary)]">
                 {dict.settings.colorBlind}

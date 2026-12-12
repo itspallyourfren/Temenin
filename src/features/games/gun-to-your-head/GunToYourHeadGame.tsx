@@ -29,6 +29,7 @@ import {
   type GunSessionState,
 } from '../../../engine/gunToYourHead';
 import type { SceneTriggers } from '../../../scene/sceneTriggers';
+import { loadSavedGameState, saveGameState } from '../../../store/gamePersistence';
 import { resolvePlayerNames, useAppStore } from '../../../store/useAppStore';
 
 interface GunToYourHeadGameProps {
@@ -43,8 +44,34 @@ type GunPhase =
   | 'turn_announce'
   | 'deck_reveal'
   | 'decision'
+  | 'firing'
   | 'eliminated'
   | 'summary';
+
+interface SavedGunState {
+  phase: GunPhase;
+  categories: GunOptionalCategory[];
+  gunEnabled: boolean;
+  rounds: number;
+  session: GunSessionState | null;
+  activeCard: GunCard | null;
+  revealStep: 0 | 1 | 2;
+  selectedChoice: 'A' | 'B' | null;
+  eliminatedName: string;
+}
+
+function RevolverGlyph({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 22" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M33 6.5H16.5L14 5H10.5L9.5 7.5H7.5C6.5 7.5 6 8.3 6.2 9.2L7 12.2L4.2 19.2C3.9 19.9 4.4 20.5 5.1 20.5H8.8C9.4 20.5 9.9 20.1 10.1 19.5L12.1 13.8H16.2L17.4 11.4H22.2V9.4H33V6.5Z"
+        fill="currentColor"
+      />
+      <rect x="13.5" y="7.2" width="6.2" height="3.8" rx="0.8" stroke="var(--bg-surface)" strokeWidth="1.2" />
+      <path d="M13 13.6C13.4 15.2 14.8 15.8 16 15.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHeadGameProps) {
   const dict = useI18n();
@@ -52,24 +79,64 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const players = useAppStore((s) => s.players);
   const insanityEnabled = useAppStore((s) => s.insanityEnabled);
   const lowMotion = useAppStore((s) => s.lowMotion);
-  const graphicsTier = useAppStore((s) => s.graphicsTier);
 
-  const [phase, setPhase] = useState<GunPhase>('setup_players');
-  const [categories, setCategories] = useState<GunOptionalCategory[]>([]);
+  const [savedInit] = useState<SavedGunState | null>(() =>
+    loadSavedGameState<SavedGunState>('gun_to_your_head'),
+  );
+
+  const [phase, setPhase] = useState<GunPhase>(() => {
+    const p = savedInit?.phase ?? 'setup_players';
+    return p === 'firing' ? 'decision' : p;
+  });
+  const [categories, setCategories] = useState<GunOptionalCategory[]>(
+    () => savedInit?.categories ?? [],
+  );
   const [lockedNotice, setLockedNotice] = useState(false);
   const [shakingCat, setShakingCat] = useState<GunOptionalCategory | null>(null);
-  const [gunEnabled, setGunEnabled] = useState(true);
-  const [rounds, setRounds] = useState(7);
+  const [gunEnabled, setGunEnabled] = useState(() => savedInit?.gunEnabled ?? true);
+  const [rounds, setRounds] = useState(() => savedInit?.rounds ?? 7);
 
-  const [session, setSession] = useState<GunSessionState | null>(null);
-  const [activeCard, setActiveCard] = useState<GunCard | null>(null);
-  const [revealStep, setRevealStep] = useState<0 | 1 | 2>(0);
-  const [selectedChoice, setSelectedChoice] = useState<'A' | 'B' | null>(null);
+  const [session, setSession] = useState<GunSessionState | null>(
+    () => savedInit?.session ?? null,
+  );
+  const [activeCard, setActiveCard] = useState<GunCard | null>(
+    () => savedInit?.activeCard ?? null,
+  );
+  const [revealStep, setRevealStep] = useState<0 | 1 | 2>(() => savedInit?.revealStep ?? 0);
+  const [selectedChoice, setSelectedChoice] = useState<'A' | 'B' | null>(
+    () => savedInit?.selectedChoice ?? null,
+  );
   const [triggerModalOpen, setTriggerModalOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
-  const [eliminatedName, setEliminatedName] = useState<string>('');
+  const [eliminatedName, setEliminatedName] = useState<string>(
+    () => savedInit?.eliminatedName ?? '',
+  );
   const [voteLocked, setVoteLocked] = useState(false);
   const [cardExiting, setCardExiting] = useState(false);
+
+  useEffect(() => {
+    saveGameState<SavedGunState>('gun_to_your_head', {
+      phase: phase === 'firing' ? 'decision' : phase,
+      categories,
+      gunEnabled,
+      rounds,
+      session,
+      activeCard,
+      revealStep,
+      selectedChoice,
+      eliminatedName,
+    });
+  }, [
+    phase,
+    categories,
+    gunEnabled,
+    rounds,
+    session,
+    activeCard,
+    revealStep,
+    selectedChoice,
+    eliminatedName,
+  ]);
 
   const [isPortrait, setIsPortrait] = useState(
     () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth,
@@ -80,6 +147,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     phase === 'turn_announce' ||
     phase === 'deck_reveal' ||
     phase === 'decision' ||
+    phase === 'firing' ||
     phase === 'eliminated';
 
   useEffect(() => {
@@ -230,7 +298,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     const victimName = session.players[session.currentPlayerIndex] ?? 'Player';
     sfxEngine.playCylinderSpin();
     triggerHaptic('revolver', lowMotion);
-    window.setTimeout(() => sfxEngine.playTriggerClick(), 380);
+    window.setTimeout(() => sfxEngine.playTriggerClick(), 480);
     scene.triggerRevolverShot();
 
     const next = pullGunTrigger(session);
@@ -249,7 +317,9 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     if (lowMotion) {
       finalize();
     } else {
-      window.setTimeout(finalize, 680);
+      // Clear cards & UI immediately so the full 3D revolver animation aimed at the player shines!
+      setPhase('firing');
+      window.setTimeout(finalize, 1350);
     }
   };
 
@@ -375,31 +445,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
             </button>
           </div>
         ) : phase === 'decision' && session?.gunEnabled ? (
-          <div className="flex flex-col gap-1">
-            {graphicsTier !== '2d' && (
-              <p className="text-center text-[11px] font-semibold text-[var(--text-muted)]">
-                {dict.gun.tapRevolverHint}
-              </p>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  sfxEngine.playTap();
-                  triggerHaptic('tap', lowMotion);
-                  setTriggerModalOpen(true);
-                }}
-                className="tactile-control btn-bouncy flex h-11 items-center justify-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] px-3 text-xs font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-sm"
-              >
-                <Crosshair className="h-4 w-4 shrink-0" />
-                <span className="truncate">{dict.gun.pullTrigger}</span>
-              </button>
-              <HoldConfirmButton
-                disabled={selectedChoice === null}
-                onConfirm={handleGunConfirmChoice}
-              />
-            </div>
-          </div>
+          <HoldConfirmButton
+            disabled={selectedChoice === null}
+            onConfirm={handleGunConfirmChoice}
+          />
         ) : phase === 'decision' && session && !session.gunEnabled ? (
           <HoldConfirmButton disabled={!canAdvanceVotes} onConfirm={handleAdvanceAfterVotes} />
         ) : null
@@ -721,6 +770,24 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               </span>
             </button>
           </div>
+
+          {/* Dedicated Tactile Revolver Trigger Plate positioned directly on the table stage */}
+          {phase === 'decision' && session.gunEnabled && (
+            <div className="pointer-events-auto flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setTriggerModalOpen(true);
+                }}
+                className="tactile-card-accent btn-bouncy group flex items-center gap-2.5 bg-[var(--accent-danger)] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-on-accent)] sm:px-6 sm:py-3 sm:text-sm"
+              >
+                <RevolverGlyph className="h-5 w-8 shrink-0 transition-transform group-hover:-rotate-6" />
+                <span>{dict.gun.pullTrigger}</span>
+              </button>
+            </div>
+          )}
         </StageTransition>
       )}
 

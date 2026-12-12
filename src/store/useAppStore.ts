@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { ActiveGameId } from '../features/games/registry';
 
 export type Locale = 'id' | 'en';
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light';
 export type ReadabilityScale = 'standard' | 'large' | 'xlarge';
-export type GraphicsTier = 'full' | 'lite' | '2d';
+export type GraphicsTier = 'lite' | '2d';
 export type ConfirmMode = 'hold' | 'double_tap';
 
 export type RomanceStatus = 'taken' | 'single_with_ex' | 'single_no_ex';
@@ -30,10 +31,11 @@ export interface SettingsState {
 }
 
 interface AppStoreState extends SettingsState {
+  activeGame: ActiveGameId | null;
   players: PlayerEntry[];
+  setActiveGame: (game: ActiveGameId | null) => void;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
-  setTheme: (theme: ThemeMode) => void;
   setColorBlind: (enabled: boolean) => void;
   setReadability: (scale: ReadabilityScale) => void;
   setLowMotion: (enabled: boolean) => void;
@@ -65,20 +67,21 @@ const createDefaultPlayers = (count: number): PlayerEntry[] =>
 export const useAppStore = create<AppStoreState>()(
   persist(
     (set) => ({
+      activeGame: null,
       locale: 'id',
       theme: 'light',
       colorBlind: false,
       readability: 'standard',
       lowMotion: detectReducedMotion(),
-      graphicsTier: 'full',
+      graphicsTier: 'lite',
       confirmMode: 'hold',
       sfxEnabled: true,
       insanityEnabled: false,
       players: createDefaultPlayers(4),
 
+      setActiveGame: (activeGame) => set({ activeGame }),
       setLocale: (locale) => set({ locale }),
       toggleLocale: () => set((s) => ({ locale: s.locale === 'id' ? 'en' : 'id' })),
-      setTheme: (theme) => set({ theme }),
       setColorBlind: (colorBlind) => set({ colorBlind }),
       setReadability: (readability) => set({ readability }),
       setLowMotion: (lowMotion) => set({ lowMotion }),
@@ -127,8 +130,9 @@ export const useAppStore = create<AppStoreState>()(
       name: 'temenin:settings:v1',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
+        activeGame: state.activeGame,
+        players: state.players,
         locale: state.locale,
-        theme: state.theme,
         colorBlind: state.colorBlind,
         readability: state.readability,
         lowMotion: state.lowMotion,
@@ -137,6 +141,18 @@ export const useAppStore = create<AppStoreState>()(
         sfxEnabled: state.sfxEnabled,
         insanityEnabled: state.insanityEnabled,
       }),
+      merge: (persisted, current) => {
+        const raw = (persisted ?? {}) as Partial<AppStoreState> & {
+          graphicsTier?: string;
+        };
+        const normalizedGraphics: GraphicsTier = raw.graphicsTier === '2d' ? '2d' : 'lite';
+        return {
+          ...current,
+          ...raw,
+          theme: 'light',
+          graphicsTier: normalizedGraphics,
+        };
+      },
     },
   ),
 );

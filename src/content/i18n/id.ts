@@ -59,9 +59,6 @@ export interface I18nDictionary {
   settings: {
     title: string;
     language: string;
-    theme: string;
-    themeLight: string;
-    themeDark: string;
     colorBlind: string;
     readability: string;
     readabilityStandard: string;
@@ -69,10 +66,8 @@ export interface I18nDictionary {
     readabilityXLarge: string;
     lowMotion: string;
     lowMotionHint: string;
-    graphicsTier: string;
-    graphicsFull: string;
-    graphicsLite: string;
-    graphics2d: string;
+    lowGraphics: string;
+    lowGraphicsHint: string;
     confirmMode: string;
     confirmHold: string;
     confirmDoubleTap: string;
@@ -227,7 +222,7 @@ export const idDict: I18nDictionary = {
   games: {
     spillOrThrill: {
       title: 'Spill or Thrill',
-      sub: 'Jujur atau berani dengan dadu & spin 3D',
+      sub: 'Jujur atau berani dengan lempar dadu 3D',
       players: '2–20 Pemain',
     },
     gunToYourHead: {
@@ -287,27 +282,22 @@ export const idDict: I18nDictionary = {
   settings: {
     title: 'Pengaturan',
     language: 'Bahasa',
-    theme: 'Suasana Meja',
-    themeLight: 'Senja Hangat',
-    themeDark: 'Senja Malam',
     colorBlind: 'Mode Ramah Buta Warna',
-    readability: 'Ukuran Teks (Readability)',
+    readability: 'Ukuran Teks',
     readabilityStandard: 'Standar',
     readabilityLarge: 'Besar',
     readabilityXLarge: 'Ekstra',
-    lowMotion: 'Low Motion (Kurangi Gerak)',
+    lowMotion: 'Kurangi Gerak',
     lowMotionHint: 'Matikan ayunan kamera 3D, pantulan dadu, dan getaran.',
-    graphicsTier: 'Kualitas Grafis',
-    graphicsFull: '3D Penuh',
-    graphicsLite: '3D Ringan',
-    graphics2d: '2D Taktil',
+    lowGraphics: 'Grafis Rendah',
+    lowGraphicsHint: 'Ganti meja 3D ke tampilan 2D ringan.',
     confirmMode: 'Anti-Salah-Klik',
-    confirmHold: 'Tahan 0.6d',
-    confirmDoubleTap: '2x Klik',
-    sfx: 'Suara Taktil (Web Audio)',
-    insanityMode: 'Mode Insanity (18+)',
+    confirmHold: 'Tahan',
+    confirmDoubleTap: 'Klik 2x',
+    sfx: 'Suara Taktil',
+    insanityMode: 'Mode Insanity',
     insanityDesc: 'Membuka kartu ekstrem tanpa batas di semua permainan.',
-    insanityGateTitle: 'Konfirmasi Mode Insanity (18+)',
+    insanityGateTitle: 'Konfirmasi Mode Insanity',
     insanityGateBody:
       'Mode Insanity memunculkan pertanyaan dan tantangan dewasa/ekstrem tanpa sensor batas. Pastikan semua pemain di meja sudah cukup umur dan sepakat.',
     insanityGateConfirm: 'Saya Paham & Aktifkan',
@@ -336,37 +326,37 @@ export const idDict: I18nDictionary = {
     playersCount: 'Jumlah Pemain',
   },
   spill: {
-    choiceModeTitle: 'Cara Menentukan Kartu',
+    choiceModeTitle: 'Cara Menentukan',
     selfChoose: 'Pilih Sendiri',
-    selfChooseDesc: 'Pemain bebas memilih Truth atau Dare (+ saran House Rules)',
-    systemRoll: 'Diacak Sistem (3D)',
-    systemRollDesc: 'Sistem mengundi Truth atau Dare lewat Dadu D20 / Spin',
+    selfChooseDesc: '',
+    systemRoll: 'Acak',
+    systemRollDesc: '',
     rollStyleTitle: 'Gaya Undian 3D',
-    rollDie: 'Dadu D20',
+    rollDie: 'Dadu S/T',
     rollSpin: 'Spin Kartu',
     tierTitle: 'Tingkat Topik',
     tierDefault: 'Default',
-    tierDefaultDesc: 'Bebas terbatas, aman untuk semua tongkrongan',
+    tierDefaultDesc: '',
     tierSparks: 'Baper / Sparks',
-    tierSparksDesc: 'Hubungan, mantan, pacar & perasaan (+40% carryover)',
+    tierSparksDesc: '',
     tierExtreme: 'Extreme',
-    tierExtremeDesc: 'Tantangan & kejujuran berani (+40% carryover)',
+    tierExtremeDesc: '',
     roundsTitle: 'Jumlah Putaran',
     houseRulesBtn: 'Saran House Rules',
-    houseRulesTitle: 'Saran House Rules (Opsional)',
+    houseRulesTitle: 'Saran House Rules',
     houseRulesList: [
       'Maksimal ambil Truth 2x berturut-turut, giliran ke-3 wajib Dare.',
       'Jika menolak Truth atau Dare, wajib minum air / terima konsekuensi ringan kesepakatan grup.',
       'Tidak boleh memaksa tindakan berbahaya, melanggar privasi ponsel, atau merugikan orang lain.',
-      'Semua cerita di meja berhenti di meja (aturan tongkrongan aman).',
+      'Semua cerita di meja berhenti di meja.',
     ],
     choosePrompt: 'Pilih kartu untuk giliran ini:',
     setupLegend: 'Spill = Truth · Thrill = Dare',
     truthLabel: 'SPILL',
     dareLabel: 'THRILL',
-    rollingLabel: 'Mengundi takdir...',
+    rollingLabel: 'Melempar dadu...',
     rollAction: 'Lempar Dadu S/T',
-    tapDieHint: 'Ketuk dadu S/T di meja 3D atau tekan tombol di bawah',
+    tapDieHint: 'Ketuk dadu S/T di meja atau tekan tombol di bawah',
   },
   gun: {
     categoriesTitle: 'Kategori Pertanyaan',
@@ -391,7 +381,7 @@ export const idDict: I18nDictionary = {
     tapRevolverHint: 'Ketuk pistol 3D di meja atau tombol untuk tarik pelatuk',
     optionA: 'PILIHAN A',
     optionB: 'PILIHAN B',
-    pullTrigger: 'Tarik Pelatuk (Keluar)',
+    pullTrigger: 'Tarik Pelatuk',
     triggerConfirmTitle: 'Yakin Tarik Pelatuk?',
     triggerConfirmBody:
       'Kamu tidak perlu menjawab pertanyaan ini, tapi kamu langsung keluar dari sisa permainan.',

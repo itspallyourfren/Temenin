@@ -29,7 +29,6 @@ export function TabletopShell({
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
   const toggleLocale = useAppStore((s) => s.toggleLocale);
-  const insanityEnabled = useAppStore((s) => s.insanityEnabled);
   const lowMotion = useAppStore((s) => s.lowMotion);
 
   return (
@@ -73,12 +72,6 @@ export function TabletopShell({
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {topExtra}
-
-          {insanityEnabled && (
-            <span className="tactile-chip flex h-9 items-center border-2 border-[var(--accent-insanity)] bg-[var(--bg-surface)]/95 px-2 font-mono-num text-[11px] font-extrabold tracking-wider text-[var(--accent-insanity)]">
-              18+
-            </span>
-          )}
 
           <button
             type="button"

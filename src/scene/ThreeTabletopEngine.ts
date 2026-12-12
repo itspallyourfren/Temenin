@@ -18,7 +18,7 @@ import type { InteractivePropId } from './sceneTriggers';
 const TABLE_SPILL_POS = new THREE.Vector3(-4.0, 0.795, -0.4);
 const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -3.48);
 const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -2.94);
-const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.32, -2.48);
+const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.48, -2.35);
 const TABLE_TALK_DECK_POS = new THREE.Vector3(4.0, 0.795, -0.4);
 const GUN_DEAL_LANDING_Z = -3.38;
 
@@ -58,7 +58,7 @@ export class ThreeTabletopEngine {
 
   private currentPov: CameraPovId = 'menu';
   private glanceGameId: GameId = 'spill_or_thrill';
-  private graphicsTier: GraphicsTier = 'full';
+  private graphicsTier: GraphicsTier = 'lite';
   private lowMotion = false;
   private theme: ThemeMode = 'light';
 
@@ -247,6 +247,9 @@ export class ThreeTabletopEngine {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
+      renderer.domElement.style.width = '100%';
+      renderer.domElement.style.height = '100%';
+      renderer.domElement.style.display = 'block';
       this.renderer = renderer;
       this.container.appendChild(renderer.domElement);
       this.handleResize();
@@ -440,8 +443,8 @@ export class ThreeTabletopEngine {
     this.dieAnimTime = this.lowMotion ? -1 : 0;
     const dieMesh = this.dieGroup.getObjectByName('FateDie_Mesh');
     if (dieMesh && this.lowMotion) {
-      dieMesh.position.set(0, 0.26, 0);
-      dieMesh.rotation.set(result === 'truth' ? 0 : Math.PI, 0, 0);
+      dieMesh.position.set(0, 0.22, 0);
+      dieMesh.rotation.set(result === 'truth' ? 0 : Math.PI, 0.22, 0);
     }
   }
 
@@ -533,13 +536,15 @@ export class ThreeTabletopEngine {
   private applyRevolverPose(blend: number, recoil: number): void {
     const t = easeOutCubic(blend);
     this.revolverGroup.position.lerpVectors(TABLE_GUN_REVOLVER_REST, TABLE_GUN_REVOLVER_AIM, t);
-    this.revolverGroup.position.z += recoil * 0.14;
-    this.revolverGroup.position.y += recoil * 0.08;
+    // Upward & slightly backward kick on muzzle recoil
+    this.revolverGroup.position.z -= recoil * 0.14;
+    this.revolverGroup.position.y += recoil * 0.11;
 
-    // Smoothly tilt revolver upright & angled dramatically when lifted off brass tray
-    this.revolverGroup.rotation.x = t * 0.22 + recoil * 0.42;
-    this.revolverGroup.rotation.y = -0.22 + t * 0.85;
-    this.revolverGroup.rotation.z = t * 0.16 + recoil * 0.25;
+    // Local +X is barrel forward. With XYZ order, Rz tilts barrel upward first,
+    // then Ry(-PI/2) swings local +X straight toward +Z (directly at the player/camera!).
+    this.revolverGroup.rotation.x = 0;
+    this.revolverGroup.rotation.y = THREE.MathUtils.lerp(-0.22, -Math.PI / 2, t);
+    this.revolverGroup.rotation.z = t * 0.44 + recoil * 0.48;
 
     const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
     if (hammer && this.revolverShotTime < 0) {
@@ -628,9 +633,8 @@ export class ThreeTabletopEngine {
     this.camera.updateProjectionMatrix();
 
     if (this.renderer) {
-      const isMobile = w < 768;
-      const maxDpr = this.graphicsTier === 'lite' ? 1 : isMobile ? 1.5 : 2;
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+      // Lite 3D pixel ratio (1x) gives the sharpest uncropped POV & steady 60fps across devices
+      this.renderer.setPixelRatio(1);
       this.renderer.setSize(w, h, false);
     }
   };
@@ -681,28 +685,30 @@ export class ThreeTabletopEngine {
       this.outlineMat.opacity = 0.55 + Math.sin(this.clock.elapsedTime * 3.4) * 0.25;
     }
 
-    // 3. Spill or Thrill — Physical 3D S/T Fate Die Toss, Multi-Bounce & Settle
+    // 3. Spill or Thrill — Physical 3D 6-Sided S/T Die Toss, Multi-Bounce & Settle
     if (this.dieAnimTime >= 0) {
       this.dieAnimTime += dt;
       const dur = 1.15;
       const t = Math.min(this.dieAnimTime / dur, 1);
       const dieMesh = this.dieGroup.getObjectByName('FateDie_Mesh') ?? this.dieGroup.children[0];
       if (dieMesh) {
-        // Lateral toss arc across felt mat, settling back to center
+        // Lateral toss arc across felt mat, settling cleanly flat at y = 0.22
         const lateral = Math.sin(t * Math.PI) * 0.28 * (1 - t);
         const bounce = Math.abs(Math.sin(t * Math.PI * 3.5)) * Math.pow(1 - t, 1.35) * 0.68;
-        dieMesh.position.set(lateral, 0.26 + bounce, -lateral * 0.6);
+        dieMesh.position.set(lateral, 0.22 + bounce, -lateral * 0.6);
 
-        if (t < 0.85) {
-          const spinSpeed = (1 - t / 0.85) * 18 + 3;
+        if (t < 0.82) {
+          const spinSpeed = (1 - t / 0.82) * 18 + 3;
           dieMesh.rotation.x += dt * spinSpeed;
           dieMesh.rotation.y += dt * (spinSpeed * 0.78);
           dieMesh.rotation.z += dt * (spinSpeed * 0.45);
         } else {
-          // Smooth settle onto exact winning face (S up = 0, T up = PI)
-          const settleT = easeOutCubic((t - 0.85) / 0.15);
+          // Smooth settle flat onto exact winning face (S up = 0, T up = PI)
+          const settleT = easeOutCubic((t - 0.82) / 0.18);
           const targetX = this.dieResult === 'truth' ? 0 : Math.PI;
+          const targetY = 0.22;
           dieMesh.rotation.x += (targetX - dieMesh.rotation.x) * settleT;
+          dieMesh.rotation.y += (targetY - dieMesh.rotation.y) * settleT;
           dieMesh.rotation.z *= 1 - settleT;
         }
       }
@@ -779,32 +785,32 @@ export class ThreeTabletopEngine {
       let recoil = 0;
       if (this.revolverShotTime >= 0) {
         this.revolverShotTime += dt;
-        const t = Math.min(this.revolverShotTime / 1.05, 1);
+        const t = Math.min(this.revolverShotTime / 1.3, 1);
         const cyl = this.revolverGroup.getObjectByName('Revolver_Cylinder');
         const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
         const trigger = this.revolverGroup.getObjectByName('Revolver_Trigger');
 
-        if (cyl) cyl.rotation.x = easeOutCubic(Math.min(t / 0.45, 1)) * Math.PI * 4;
-        if (trigger) trigger.rotation.z = t > 0.35 && t < 0.65 ? -0.35 : 0;
-        if (hammer) hammer.rotation.z = t < 0.42 ? -0.52 : 0.18;
+        if (cyl) cyl.rotation.x = easeOutCubic(Math.min(t / 0.42, 1)) * Math.PI * 6;
+        if (trigger) trigger.rotation.z = t > 0.36 && t < 0.62 ? -0.38 : 0;
+        if (hammer) hammer.rotation.z = t < 0.42 ? -0.56 : 0.18;
 
-        // Sharp recoil kick right after hammer falls at t = 0.42
+        // Sharp muzzle-flip recoil right after hammer snaps at t = 0.42
         if (t >= 0.42) {
           const rt = (t - 0.42) / 0.58;
-          recoil = Math.sin(Math.min(rt * 3.5, Math.PI)) * (1 - rt);
+          recoil = Math.sin(Math.min(rt * 3.8, Math.PI)) * (1 - rt);
 
-          // Expanding soft dusk smoke rings from muzzle
-          this.smokeMat.opacity = Math.max(0, (1 - rt) * 0.65);
+          // Expanding soft dusk smoke rings puffing straight toward the player (+Z & +Y)
+          this.smokeMat.opacity = Math.max(0, (1 - rt) * 0.72);
           this.smokeRings.forEach((ring, i) => {
-            ring.visible = rt < 0.95;
-            const ringScale = 1 + rt * (4.2 + i * 1.8);
+            ring.visible = rt < 0.96;
+            const ringScale = 1 + rt * (4.6 + i * 2.0);
             ring.scale.setScalar(ringScale);
             ring.position.set(
-              this.revolverGroup.position.x + 0.32 + rt * (0.25 + i * 0.14),
-              this.revolverGroup.position.y + 0.18 + rt * 0.16,
-              this.revolverGroup.position.z - rt * 0.15,
+              this.revolverGroup.position.x,
+              this.revolverGroup.position.y + 0.24 + rt * (0.28 + i * 0.12),
+              this.revolverGroup.position.z + 0.36 + rt * (0.42 + i * 0.18),
             );
-            ring.rotation.y = Math.PI / 2;
+            ring.rotation.set(-0.35, 0, 0);
           });
         }
 

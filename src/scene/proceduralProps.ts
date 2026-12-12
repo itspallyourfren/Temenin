@@ -95,14 +95,14 @@ export function buildProceduralFateDie(mats: SceneMaterialBank): THREE.Group {
   const group = new THREE.Group();
   group.name = 'FateDie_Fallback';
 
-  const die = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 0), mats.primaryAccent);
+  const die = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), mats.primaryAccent);
   die.name = 'FateDie_Mesh';
-  die.position.set(0, 0.26, 0);
+  die.position.set(0, 0.22, 0);
   group.add(die);
 
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.018, 8, 24), mats.brassMatte);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.016, 8, 24), mats.brassMatte);
   ring.rotation.x = Math.PI / 2;
-  ring.position.set(0, 0.03, 0);
+  ring.position.set(0, 0.02, 0);
   group.add(ring);
 
   return group;

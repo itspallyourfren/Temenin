@@ -10,6 +10,7 @@ import { SettingsModal } from '../features/settings/SettingsModal';
 import type { CameraPovId } from '../scene/povConfig';
 import type { SceneTriggers } from '../scene/sceneTriggers';
 import { ThreeTabletopEngine } from '../scene/ThreeTabletopEngine';
+import { clearSavedGameState } from '../store/gamePersistence';
 import { useAppStore } from '../store/useAppStore';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -28,10 +29,16 @@ export function App() {
   const graphicsTier = useAppStore((s) => s.graphicsTier);
   const sfxEnabled = useAppStore((s) => s.sfxEnabled);
 
-  const [activeGame, setActiveGame] = useState<ActiveGameId | null>(null);
+  const activeGame = useAppStore((s) => s.activeGame);
+  const setActiveGame = useAppStore((s) => s.setActiveGame);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  const handleExitGame = (gameId: ActiveGameId) => {
+    clearSavedGameState(gameId);
+    setActiveGame(null);
+  };
 
   // Sync DOM attributes for tokens.css & accessibility
   useEffect(() => {
@@ -134,7 +141,7 @@ export function App() {
 
       {activeGame === 'spill_or_thrill' && (
         <SpillOrThrillGame
-          onBack={() => setActiveGame(null)}
+          onBack={() => handleExitGame('spill_or_thrill')}
           onOpenSettings={() => setSettingsOpen(true)}
           scene={sceneTriggers}
         />
@@ -142,7 +149,7 @@ export function App() {
 
       {activeGame === 'gun_to_your_head' && (
         <GunToYourHeadGame
-          onBack={() => setActiveGame(null)}
+          onBack={() => handleExitGame('gun_to_your_head')}
           onOpenSettings={() => setSettingsOpen(true)}
           scene={sceneTriggers}
         />
@@ -150,7 +157,7 @@ export function App() {
 
       {activeGame === 'talkative' && (
         <TalkativeGame
-          onBack={() => setActiveGame(null)}
+          onBack={() => handleExitGame('talkative')}
           onOpenSettings={() => setSettingsOpen(true)}
           scene={sceneTriggers}
         />

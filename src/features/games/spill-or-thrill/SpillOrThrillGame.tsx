@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Dices, Flame, MessageCircle, RefreshCw } from 'lucide-react';
+import { BookOpen, Dices, Flame, Hand, MessageCircle } from 'lucide-react';
 import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
 import { ModalFrame } from '../../../components/layout/ModalFrame';
@@ -21,11 +21,11 @@ import {
   type SpillCard,
   type SpillCardKind,
   type SpillChoiceMode,
-  type SpillRollStyle,
   type SpillSessionState,
   type SpillTier,
 } from '../../../engine/spillOrThrill';
 import type { SceneTriggers } from '../../../scene/sceneTriggers';
+import { loadSavedGameState, saveGameState } from '../../../store/gamePersistence';
 import { resolvePlayerNames, useAppStore } from '../../../store/useAppStore';
 
 interface SpillOrThrillGameProps {
@@ -42,6 +42,15 @@ type SpillPhase =
   | 'prompt_active'
   | 'summary';
 
+interface SavedSpillState {
+  phase: SpillPhase;
+  choiceMode: SpillChoiceMode;
+  tier: SpillTier;
+  rounds: number;
+  session: SpillSessionState | null;
+  activeCard: SpillCard | null;
+}
+
 export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThrillGameProps) {
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
@@ -50,18 +59,38 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
   const lowMotion = useAppStore((s) => s.lowMotion);
   const graphicsTier = useAppStore((s) => s.graphicsTier);
 
-  const [phase, setPhase] = useState<SpillPhase>('setup_players');
-  const [choiceMode, setChoiceMode] = useState<SpillChoiceMode>('self_choose');
-  const [rollStyle, setRollStyle] = useState<SpillRollStyle>('die');
-  const [tier, setTier] = useState<SpillTier>('default');
-  const [rounds, setRounds] = useState<number>(7);
+  const [savedInit] = useState<SavedSpillState | null>(() =>
+    loadSavedGameState<SavedSpillState>('spill_or_thrill'),
+  );
+
+  const [phase, setPhase] = useState<SpillPhase>(() => savedInit?.phase ?? 'setup_players');
+  const [choiceMode, setChoiceMode] = useState<SpillChoiceMode>(
+    () => savedInit?.choiceMode ?? 'self_choose',
+  );
+  const [tier, setTier] = useState<SpillTier>(() => savedInit?.tier ?? 'default');
+  const [rounds, setRounds] = useState<number>(() => savedInit?.rounds ?? 7);
   const [houseRulesOpen, setHouseRulesOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
-  const [session, setSession] = useState<SpillSessionState | null>(null);
-  const [activeCard, setActiveCard] = useState<SpillCard | null>(null);
+  const [session, setSession] = useState<SpillSessionState | null>(
+    () => savedInit?.session ?? null,
+  );
+  const [activeCard, setActiveCard] = useState<SpillCard | null>(
+    () => savedInit?.activeCard ?? null,
+  );
   const [isRolling, setIsRolling] = useState(false);
   const [cardExiting, setCardExiting] = useState(false);
+
+  useEffect(() => {
+    saveGameState<SavedSpillState>('spill_or_thrill', {
+      phase,
+      choiceMode,
+      tier,
+      rounds,
+      session,
+      activeCard,
+    });
+  }, [phase, choiceMode, tier, rounds, session, activeCard]);
 
   const isMatchActive =
     phase === 'turn_announce' || phase === 'choose_or_roll' || phase === 'prompt_active';
@@ -79,7 +108,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     const next = createSpillSession({
       players: names,
       choiceMode,
-      rollStyle,
+      rollStyle: 'die',
       tier,
       rounds,
       insanityEnabled,
@@ -108,13 +137,8 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     if (!session || isRolling) return;
     const rolledKind: SpillCardKind = Math.random() < 0.5 ? 'truth' : 'dare';
     triggerHaptic('deal', lowMotion);
-    if (rollStyle === 'die') {
-      sfxEngine.playDieRoll();
-      scene.triggerDieRoll(rolledKind);
-    } else {
-      sfxEngine.playCardFlip();
-      scene.triggerCardSpin(rolledKind);
-    }
+    sfxEngine.playDieRoll();
+    scene.triggerDieRoll(rolledKind);
 
     if (lowMotion) {
       handlePickKind(rolledKind);
@@ -126,7 +150,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
       setIsRolling(false);
       handlePickKind(rolledKind);
     }, 1150);
-  }, [handlePickKind, isRolling, lowMotion, rollStyle, scene, session]);
+  }, [handlePickKind, isRolling, lowMotion, scene, session]);
 
   const rollRef = useRef(handleSystemRoll);
   useEffect(() => {
@@ -269,11 +293,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               onClick={handleSystemRoll}
               className="tactile-control btn-bouncy flex h-11 w-full items-center justify-center gap-2 border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] px-5 font-display text-sm font-extrabold text-[var(--text-on-accent)] disabled:opacity-70 sm:h-12 sm:text-base"
             >
-              {rollStyle === 'die' ? (
-                <Dices className="h-4 w-4" />
-              ) : (
-                <RefreshCw className="h-4 w-4" />
-              )}
+              <Dices className="h-4 w-4" />
               <span>{isRolling ? dict.spill.rollingLabel : dict.spill.rollAction}</span>
             </button>
           </div>
@@ -292,140 +312,94 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
 
       {phase === 'setup_rules' && (
         <StageTransition transitionKey="spill-rules" variant="slide" className="pointer-events-auto">
-          <div className="tactile-card mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:gap-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {dict.spill.choiceModeTitle}
-              </p>
-              <span className="font-mono-num text-[11px] font-bold text-[var(--accent-warm)]">
-                {dict.spill.setupLegend}
-              </span>
-            </div>
+          <div className="tactile-card mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 sm:p-6">
+            {/* 1. Selection Mode: Pilih Sendiri / Acak (auto-uses 6-sided S/T Die) */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  {dict.spill.choiceModeTitle}
+                </p>
+                <span className="font-mono-num text-xs font-bold text-[var(--accent-warm)]">
+                  {dict.spill.setupLegend}
+                </span>
+              </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  ['self_choose', dict.spill.selfChoose, dict.spill.selfChooseDesc],
-                  ['system_roll', dict.spill.systemRoll, dict.spill.systemRollDesc],
-                ] as const
-              ).map(([val, title, desc]) => (
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
-                  key={val}
                   type="button"
                   onClick={() => {
                     sfxEngine.playTap();
                     triggerHaptic('toggle', lowMotion);
-                    setChoiceMode(val);
+                    setChoiceMode('self_choose');
                   }}
-                  className={`tactile-control btn-bouncy border-2 p-2.5 text-left ${
-                    choiceMode === val
+                  className={`tactile-control btn-bouncy flex h-12 items-center justify-center gap-2 border-2 px-3 text-sm font-extrabold ${
+                    choiceMode === 'self_choose'
                       ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
                       : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
                   }`}
                 >
-                  <div className="font-display text-sm font-extrabold">{title}</div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] opacity-90">{desc}</div>
+                  <Hand className="h-4 w-4 shrink-0" />
+                  <span>{dict.spill.selfChoose}</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfxEngine.playTap();
+                    triggerHaptic('toggle', lowMotion);
+                    setChoiceMode('system_roll');
+                  }}
+                  className={`tactile-control btn-bouncy flex h-12 items-center justify-center gap-2 border-2 px-3 text-sm font-extrabold ${
+                    choiceMode === 'system_roll'
+                      ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Dices className="h-4 w-4 shrink-0" />
+                  <span>{dict.spill.systemRoll}</span>
+                </button>
+              </div>
             </div>
 
-            {choiceMode === 'system_roll' ? (
-              <div className="flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2">
-                <span className="text-xs font-bold text-[var(--text-primary)]">
-                  {dict.spill.rollStyleTitle}
-                </span>
-                <div className="flex gap-1.5">
+            {/* 2. Topic Tier: Clean Label-Only Pills (Zero Subtext Clutter) */}
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {dict.spill.tierTitle}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ['default', dict.spill.tierDefault],
+                    ['sparks', dict.spill.tierSparks],
+                    ['extreme', dict.spill.tierExtreme],
+                  ] as const
+                ).map(([val, title]) => (
                   <button
+                    key={val}
                     type="button"
                     onClick={() => {
                       sfxEngine.playTap();
                       triggerHaptic('toggle', lowMotion);
-                      setRollStyle('die');
+                      setTier(val);
                     }}
-                    className={`tactile-chip btn-bouncy flex items-center gap-1 border-2 px-2.5 py-1 text-xs font-bold ${
-                      rollStyle === 'die'
-                        ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                    className={`tactile-control btn-bouncy flex h-11 items-center justify-center border-2 px-2 text-center text-xs font-extrabold sm:text-sm ${
+                      tier === val
+                        ? 'border-[var(--border-ink)] bg-[var(--accent-secondary)] text-[var(--text-on-accent)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
                     }`}
                   >
-                    <Dices className="h-3.5 w-3.5" />
-                    {dict.spill.rollDie}
+                    {title}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sfxEngine.playTap();
-                      triggerHaptic('toggle', lowMotion);
-                      setRollStyle('spin');
-                    }}
-                    className={`tactile-chip btn-bouncy flex items-center gap-1 border-2 px-2.5 py-1 text-xs font-bold ${
-                      rollStyle === 'spin'
-                        ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    {dict.spill.rollSpin}
-                  </button>
-                </div>
+                ))}
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  sfxEngine.playTap();
-                  triggerHaptic('tap', lowMotion);
-                  setHouseRulesOpen(true);
-                }}
-                className="tactile-control btn-bouncy flex items-center justify-between border-2 border-[var(--accent-warm)] bg-[var(--bg-subtle)] px-3 py-2 text-left text-xs font-bold text-[var(--accent-warm)]"
-              >
-                <span className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4" />
-                  {dict.spill.houseRulesTitle}
-                </span>
-                <span>→</span>
-              </button>
-            )}
+            </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
-              <div className="sm:col-span-3">
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  {dict.spill.tierTitle}
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(
-                    [
-                      ['default', dict.spill.tierDefault, dict.spill.tierDefaultDesc],
-                      ['sparks', dict.spill.tierSparks, dict.spill.tierSparksDesc],
-                      ['extreme', dict.spill.tierExtreme, dict.spill.tierExtremeDesc],
-                    ] as const
-                  ).map(([val, title, desc]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => {
-                        sfxEngine.playTap();
-                        triggerHaptic('toggle', lowMotion);
-                        setTier(val);
-                      }}
-                      className={`tactile-control btn-bouncy border-2 p-2 text-left ${
-                        tier === val
-                          ? 'border-[var(--border-ink)] bg-[var(--accent-secondary)] text-[var(--text-on-accent)]'
-                          : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                      }`}
-                    >
-                      <div className="font-display text-xs font-extrabold sm:text-sm">{title}</div>
-                      <div className="mt-0.5 hidden text-[10px] opacity-90 sm:block">{desc}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            {/* 3. Rounds + Optional House Rules shortcut */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex-1">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   {dict.spill.roundsTitle}
                 </p>
-                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-1">
+                <div className="grid grid-cols-3 gap-2">
                   {[5, 7, 10].map((r) => (
                     <button
                       key={r}
@@ -435,7 +409,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
                         triggerHaptic('toggle', lowMotion);
                         setRounds(r);
                       }}
-                      className={`tactile-control btn-bouncy border-2 py-1.5 font-mono-num text-xs font-bold ${
+                      className={`tactile-control btn-bouncy flex h-10 items-center justify-center border-2 font-mono-num text-sm font-extrabold ${
                         rounds === r
                           ? 'border-[var(--border-ink)] bg-[var(--accent-warm)] text-[var(--text-on-accent)]'
                           : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
@@ -446,6 +420,21 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
                   ))}
                 </div>
               </div>
+
+              {choiceMode === 'self_choose' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfxEngine.playTap();
+                    triggerHaptic('tap', lowMotion);
+                    setHouseRulesOpen(true);
+                  }}
+                  className="tactile-control btn-bouncy flex h-10 shrink-0 items-center justify-center gap-2 border-2 border-[var(--accent-warm)] bg-[var(--bg-subtle)] px-3.5 text-xs font-bold text-[var(--accent-warm)]"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>{dict.spill.houseRulesBtn}</span>
+                </button>
+              )}
             </div>
           </div>
         </StageTransition>

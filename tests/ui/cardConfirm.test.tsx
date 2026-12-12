@@ -20,6 +20,7 @@ const noopScene: SceneTriggers = {
 
 describe('Direct Card Press Confirmation across all active games', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     vi.useFakeTimers();
     useAppStore.setState({
       locale: 'id',
