@@ -298,7 +298,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     const victimName = session.players[session.currentPlayerIndex] ?? 'Player';
     sfxEngine.playCylinderSpin();
     triggerHaptic('revolver', lowMotion);
-    window.setTimeout(() => sfxEngine.playTriggerClick(), 480);
+    window.setTimeout(() => sfxEngine.playTriggerClick(), 1120);
     scene.triggerRevolverShot();
 
     const next = pullGunTrigger(session);
@@ -317,9 +317,9 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     if (lowMotion) {
       finalize();
     } else {
-      // Clear cards & UI immediately so the full 3D revolver animation aimed at the player shines!
+      // Clear cards & UI immediately so the staged tilt->spin->aim-at-head->fire animation shines!
       setPhase('firing');
-      window.setTimeout(finalize, 1350);
+      window.setTimeout(finalize, 1700);
     }
   };
 

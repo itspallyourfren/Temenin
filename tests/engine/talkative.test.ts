@@ -63,19 +63,41 @@ describe('talkative engine', () => {
     expect(isTalkativeCardEligibleForPlayer(deck.find((c) => c.id === 'fam-all')!, 'family', father)).toBe(true);
   });
 
-  it('runs Group Mode cleanly without player roster and excludes insanity when disabled', () => {
+  it('locks Group play to 50 cards, ignores custom rounds, and finishes cleanly at card 50', () => {
     let session = createTalkativeSession({
       mode: 'romance',
       playStyle: 'group',
       players: [],
+      rounds: 7,
       insanityEnabled: false,
       cards: deck,
     });
 
+    expect(session.totalRounds).toBe(50);
     expect(session.pool.some((c) => c.isInsanity)).toBe(false);
-    const drawn = drawTalkativePrompt(session);
-    expect(drawn.card).toBeDefined();
-    session = advanceTalkativeTurn(drawn.nextState);
-    expect(session.currentCardIndex).toBe(1);
+
+    for (let i = 0; i < 49; i++) {
+      const drawn = drawTalkativePrompt(session);
+      expect(drawn.card).toBeDefined();
+      session = advanceTalkativeTurn(drawn.nextState);
+      expect(session.finished).toBe(false);
+    }
+
+    expect(session.currentCardIndex).toBe(49);
+    const last = drawTalkativePrompt(session);
+    session = advanceTalkativeTurn(last.nextState);
+    expect(session.finished).toBe(true);
+  });
+
+  it('respects custom round count in Turn play', () => {
+    const session = createTalkativeSession({
+      mode: 'default',
+      playStyle: 'turn',
+      players,
+      rounds: 10,
+      insanityEnabled: false,
+      cards: deck,
+    });
+    expect(session.totalRounds).toBe(10);
   });
 });

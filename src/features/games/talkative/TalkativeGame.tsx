@@ -3,6 +3,7 @@ import {
   Compass,
   Heart,
   Home,
+  Lock,
   MessageSquareText,
   Sparkles,
   UserCheck,
@@ -202,7 +203,7 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
       subtitle={
         session && phase === 'play'
           ? session.playStyle === 'group'
-            ? `${dict.talkative.groupTableLabel} · #${session.currentCardIndex + 1}`
+            ? `${dict.talkative.groupTableLabel} · ${Math.min(session.currentCardIndex + 1, session.totalRounds)}/${session.totalRounds}`
             : `${dict.common.roundOf} ${session.currentRound}/${session.totalRounds}`
           : dict.games.talkative.players
       }
@@ -312,10 +313,16 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
                 onClick={() => startSession('group')}
                 className="tactile-card-accent btn-bouncy flex flex-col justify-between bg-[var(--accent-secondary)] p-4 text-left text-[var(--text-on-accent)]"
               >
-                <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  <span className="font-display text-lg font-extrabold">
-                    {dict.talkative.groupMode}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    <span className="font-display text-lg font-extrabold">
+                      {dict.talkative.groupMode}
+                    </span>
+                  </div>
+                  <span className="flex items-center gap-1 rounded-[4px] border border-current/40 px-2 py-0.5 font-mono-num text-[11px] font-bold">
+                    <Lock className="h-3 w-3" />
+                    50
                   </span>
                 </div>
                 <p className="mt-2 text-xs opacity-90">{dict.talkative.groupModeDesc}</p>
@@ -339,10 +346,18 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
                 <p className="mt-2 text-xs opacity-90">{dict.talkative.turnModeDesc}</p>
               </button>
             </div>
+          </div>
+        </StageTransition>
+      )}
 
+      {/* Turn Roster + Round Picker (round choice ONLY for Turn play; Group is locked to 50 cards!) */}
+      {phase === 'setup_roster' && (
+        <StageTransition transitionKey="talk-roster" variant="slide" className="pointer-events-auto">
+          <div className="tactile-card mx-auto flex w-full max-w-4xl flex-col gap-3 p-3 sm:p-5">
+            <PaginatedRosterSetup metaMode={rosterMeta} />
             <div className="flex items-center justify-between rounded-[6px] border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2">
               <span className="text-xs font-bold text-[var(--text-primary)]">
-                {dict.spill.roundsTitle} ({dict.talkative.turnMode})
+                {dict.spill.roundsTitle}
               </span>
               <div className="flex gap-1.5">
                 {[5, 7, 10].map((r) => (
@@ -354,7 +369,7 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
                       triggerHaptic('toggle', lowMotion);
                       setRounds(r);
                     }}
-                    className={`tactile-chip btn-bouncy border-2 px-2.5 py-0.5 font-mono-num text-xs font-bold ${
+                    className={`tactile-chip btn-bouncy border-2 px-3 py-0.5 font-mono-num text-xs font-bold ${
                       rounds === r
                         ? 'border-[var(--border-ink)] bg-[var(--accent-warm)] text-[var(--text-on-accent)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
@@ -365,15 +380,6 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
                 ))}
               </div>
             </div>
-          </div>
-        </StageTransition>
-      )}
-
-      {/* Optional Turn Roster with silent Romance Status / Family Role filter */}
-      {phase === 'setup_roster' && (
-        <StageTransition transitionKey="talk-roster" variant="slide" className="pointer-events-auto">
-          <div className="tactile-card mx-auto w-full max-w-4xl p-3 sm:p-5">
-            <PaginatedRosterSetup metaMode={rosterMeta} />
           </div>
         </StageTransition>
       )}
@@ -422,13 +428,13 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
               {activeCard.text[locale]}
             </p>
 
-            {/* Bottom-Left: Mode ONLY | Bottom-Right: Round info */}
+            {/* Bottom-Left: Mode ONLY | Bottom-Right: Round info (50-card counter in Group) */}
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
               <span>{currentModeLabel}</span>
               <span className="font-mono-num">
                 {session.playStyle === 'turn'
                   ? `${session.currentRound}/${session.totalRounds}`
-                  : `#${session.currentCardIndex + 1}`}
+                  : `${Math.min(session.currentCardIndex + 1, session.totalRounds)}/${session.totalRounds}`}
               </span>
             </div>
           </div>

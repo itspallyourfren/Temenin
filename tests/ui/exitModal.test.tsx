@@ -17,10 +17,10 @@ describe('ExitGameConfirmModal', () => {
     expect(dialog.parentElement).toBe(document.body);
     expect(dialog.className).toContain('pointer-events-auto');
 
-    fireEvent.click(screen.getByRole('button', { name: /Lanjut Main/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut Aja/i }));
     expect(onStay).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Ya, Keluar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Balik ke Menu/i }));
     expect(onConfirmExit).toHaveBeenCalledTimes(1);
   });
 });

@@ -94,12 +94,15 @@ export function buildTalkativePool(
   return basePool;
 }
 
+export const TALKATIVE_GROUP_CARD_LIMIT = 50;
+
 export function createTalkativeSession(config: TalkativeSessionConfig): TalkativeSessionState {
   return {
     mode: config.mode,
     playStyle: config.playStyle,
     players: config.playStyle === 'turn' ? config.players : [],
-    totalRounds: config.rounds ?? 7,
+    totalRounds:
+      config.playStyle === 'group' ? TALKATIVE_GROUP_CARD_LIMIT : (config.rounds ?? 7),
     currentRound: 1,
     currentPlayerIndex: 0,
     currentCardIndex: 0,
@@ -141,9 +144,17 @@ export function drawTalkativePrompt(state: TalkativeSessionState): {
 
 export function advanceTalkativeTurn(state: TalkativeSessionState): TalkativeSessionState {
   if (state.playStyle === 'group') {
+    const nextCard = state.currentCardIndex + 1;
+    if (nextCard >= state.totalRounds) {
+      return {
+        ...state,
+        currentCardIndex: nextCard,
+        finished: true,
+      };
+    }
     return {
       ...state,
-      currentCardIndex: state.currentCardIndex + 1,
+      currentCardIndex: nextCard,
     };
   }
 

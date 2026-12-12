@@ -12,4 +12,5 @@ export interface SceneTriggers {
   setCarouselGlance: (gameId: GameId) => void;
   setInteractiveProps: (props: InteractivePropId[]) => void;
   setPropClickHandler: (handler: ((prop: InteractivePropId) => void) | null) => void;
+  setMenuTableClickHandler: (handler: ((gameId: GameId) => void) | null) => void;
 }

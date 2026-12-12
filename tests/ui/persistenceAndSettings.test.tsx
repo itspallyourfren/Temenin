@@ -17,6 +17,7 @@ const noopScene: SceneTriggers = {
   setCarouselGlance: vi.fn(),
   setInteractiveProps: vi.fn(),
   setPropClickHandler: vi.fn(),
+  setMenuTableClickHandler: vi.fn(),
 };
 
 describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', () => {
@@ -61,7 +62,7 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     expect(screen.queryByText(/Spin Kartu/i)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Saya Siap/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /SPILL/i }));
 
     const activePromptText = screen.getByRole('button', { name: /Selesai & Lanjut/i }).textContent;
@@ -81,7 +82,7 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Saya Siap/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu A/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu B/i }));
 
@@ -91,19 +92,19 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     fireEvent.click(triggerBtn);
     fireEvent.click(screen.getByRole('button', { name: /Ya, Tarik Pelatuk/i }));
 
-    // During firing phase, cards & bottom confirm button are completely hidden for full-screen revolver animation
+    // During staged tilt->spin->aim->fire phase, cards & bottom confirm button are completely hidden
     expect(screen.queryByText('PILIHAN A')).toBeNull();
     expect(screen.queryByText('PILIHAN B')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Tahan untuk Selesai/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Tahan untuk Lanjut/i })).toBeNull();
 
-    // After full 1350ms animation completes, eliminated banner appears
+    // After full 1700ms animation completes, eliminated banner appears
     act(() => {
-      vi.advanceTimersByTime(1400);
+      vi.advanceTimersByTime(1750);
     });
-    expect(screen.getByText(/tereliminasi dari meja/i)).toBeTruthy();
+    expect(screen.getByText(/cabut dari meja/i)).toBeTruthy();
   });
 
-  it('Settings omits dark theme & 3D Full, uses Low Graphics toggle + clean ID labels, and hides 18+ badge on top bar', () => {
+  it('Settings omits dark theme & 3D Full, uses Low Graphics toggle + casual ID labels, and hides 18+ badge on top bar', () => {
     useAppStore.setState({ insanityEnabled: true });
 
     render(
@@ -123,16 +124,16 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     expect(screen.queryByText(/Senja Malam/i)).toBeNull();
     expect(screen.queryByText(/3D Penuh/i)).toBeNull();
 
-    // Clean Indonesian labels without English parentheticals
+    // Casual Indonesian labels without "Mode" or English parentheticals
     expect(screen.getByText('Ukuran Teks')).toBeTruthy();
     expect(screen.getByText('Kurangi Gerak')).toBeTruthy();
     expect(screen.getByText('Suara Taktil')).toBeTruthy();
-    expect(screen.getByText('Mode Insanity')).toBeTruthy();
+    expect(screen.getByText('Kartu Insanity')).toBeTruthy();
     expect(screen.getByText('Tahan')).toBeTruthy();
     expect(screen.getByText('Klik 2x')).toBeTruthy();
 
     // Low Graphics toggle switches graphicsTier between lite and 2d
-    const lowGraphicsSwitch = screen.getByRole('switch', { name: 'Grafis Rendah' });
+    const lowGraphicsSwitch = screen.getByRole('switch', { name: 'Grafis Ringan' });
     expect(useAppStore.getState().graphicsTier).toBe('lite');
     fireEvent.click(lowGraphicsSwitch);
     expect(useAppStore.getState().graphicsTier).toBe('2d');

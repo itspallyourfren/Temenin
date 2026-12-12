@@ -12,6 +12,7 @@ import { GAME_REGISTRY, type ActiveGameId, type GameId } from '../games/registry
 interface MainMenuScreenProps {
   onSelectGame: (id: ActiveGameId) => void;
   onFocusGameChange: (id: GameId) => void;
+  onBindMenuTableClick: (handler: ((gameId: GameId) => void) | null) => void;
   onOpenSettings: () => void;
   onOpenCredits: () => void;
   canInstallPwa: boolean;
@@ -31,6 +32,7 @@ const ACCENT_BY_GAME: Record<GameId, string> = {
 export function MainMenuScreen({
   onSelectGame,
   onFocusGameChange,
+  onBindMenuTableClick,
   onOpenSettings,
   onOpenCredits,
   canInstallPwa,
@@ -70,7 +72,7 @@ export function MainMenuScreen({
     return () => window.removeEventListener('keydown', onKey);
   }, [stepCarousel]);
 
-  const handleLaunch = () => {
+  const handleLaunch = useCallback(() => {
     if (isSoon) {
       sfxEngine.playBlocked();
       triggerHaptic('blocked', lowMotion);
@@ -81,7 +83,23 @@ export function MainMenuScreen({
     sfxEngine.playConfirmDone();
     triggerHaptic('confirm', lowMotion);
     onSelectGame(active.id as ActiveGameId);
-  };
+  }, [active.id, isSoon, lowMotion, onSelectGame]);
+
+  // Allow clicking any of the 7 3D tables directly while browsing Main Menu
+  useEffect(() => {
+    onBindMenuTableClick((clickedGameId) => {
+      const targetIdx = GAME_REGISTRY.findIndex((g) => g.id === clickedGameId);
+      if (targetIdx < 0) return;
+      if (targetIdx === index) {
+        handleLaunch();
+        return;
+      }
+      sfxEngine.playCardFlip();
+      triggerHaptic('tap', lowMotion);
+      setIndex(targetIdx);
+    });
+    return () => onBindMenuTableClick(null);
+  }, [handleLaunch, index, lowMotion, onBindMenuTableClick]);
 
   return (
     <TabletopShell
@@ -157,27 +175,27 @@ export function MainMenuScreen({
         </div>
       }
     >
-      {/* Center 1-Game Tarot Card-Back Carousel */}
-      <div
-        onPointerDown={(e) => {
-          swipeStartX.current = e.clientX;
-        }}
-        onPointerUp={(e) => {
-          if (swipeStartX.current === null) return;
-          const dx = e.clientX - swipeStartX.current;
-          swipeStartX.current = null;
-          if (Math.abs(dx) > 42) {
-            stepCarousel(dx < 0 ? 1 : -1);
-          }
-        }}
-        className="pointer-events-auto flex min-h-0 flex-1 flex-col items-center justify-center gap-2 py-1"
-      >
-        <div className="flex w-full max-w-xl items-center justify-center gap-3 sm:gap-6">
+      {/* Center 1-Game Tarot Card-Back Carousel — outer area stays pointer-events-none so 3D tables stay clickable! */}
+      <div className="pointer-events-none flex min-h-0 flex-1 flex-col items-center justify-center gap-2 py-1">
+        <div
+          onPointerDown={(e) => {
+            swipeStartX.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
+            if (swipeStartX.current === null) return;
+            const dx = e.clientX - swipeStartX.current;
+            swipeStartX.current = null;
+            if (Math.abs(dx) > 42) {
+              stepCarousel(dx < 0 ? 1 : -1);
+            }
+          }}
+          className="flex w-full max-w-xl items-center justify-center gap-3 sm:gap-6"
+        >
           <button
             type="button"
             aria-label="Previous game"
             onClick={() => stepCarousel(-1)}
-            className="tactile-control btn-bouncy flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+            className="tactile-control btn-bouncy pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -186,7 +204,7 @@ export function MainMenuScreen({
           <StageTransition
             transitionKey={active.id}
             variant="card"
-            className="carousel-card-frame shrink-0"
+            className="carousel-card-frame pointer-events-auto shrink-0"
           >
             <button
               type="button"
@@ -207,14 +225,14 @@ export function MainMenuScreen({
             type="button"
             aria-label="Next game"
             onClick={() => stepCarousel(1)}
-            className="tactile-control btn-bouncy flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+            className="tactile-control btn-bouncy pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
 
         {/* Clean Info Caption below Card Back */}
-        <div className="short-landscape-hide flex max-w-md flex-col items-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-3 py-1 text-center shadow-sm">
+        <div className="short-landscape-hide pointer-events-auto flex max-w-md flex-col items-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 px-3 py-1 text-center shadow-sm">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
             <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span className="font-mono-num">{activeInfo.players}</span>

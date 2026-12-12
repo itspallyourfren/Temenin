@@ -108,6 +108,7 @@ export function App() {
       setCarouselGlance: (g: GameId) => engineRef.current?.setCarouselGlance(g),
       setInteractiveProps: (props) => engineRef.current?.setInteractiveProps(props),
       setPropClickHandler: (h) => engineRef.current?.setPropClickHandler(h),
+      setMenuTableClickHandler: (h) => engineRef.current?.setMenuTableClickHandler(h),
     }),
     [],
   );
@@ -132,6 +133,7 @@ export function App() {
         <MainMenuScreen
           onSelectGame={setActiveGame}
           onFocusGameChange={sceneTriggers.setCarouselGlance}
+          onBindMenuTableClick={sceneTriggers.setMenuTableClickHandler}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenCredits={() => setCreditsOpen(true)}
           canInstallPwa={installPrompt !== null}

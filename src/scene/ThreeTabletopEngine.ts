@@ -15,12 +15,23 @@ import {
 import type { InteractivePropId } from './sceneTriggers';
 
 // Dedicated separate table positions in the 18.4m x 15.6m 7-table grand lounge room
-const TABLE_SPILL_POS = new THREE.Vector3(-5.2, 0.795, 0.6);
+const TABLE_SPILL_POS = new THREE.Vector3(-4.98, 0.795, 0.68);
+const TABLE_SPILL_DECK_POS = new THREE.Vector3(-5.46, 0.795, 0.5);
 const TABLE_GUN_DECK_POS = new THREE.Vector3(0.0, 0.795, -2.28);
 const TABLE_GUN_REVOLVER_REST = new THREE.Vector3(0.0, 0.808, -1.74);
-const TABLE_GUN_REVOLVER_AIM = new THREE.Vector3(0.0, 1.48, -1.15);
+const TABLE_GUN_REVOLVER_TILT = new THREE.Vector3(0.0, 1.38, -1.36);
+const TABLE_GUN_REVOLVER_HEAD = new THREE.Vector3(0.0, 1.5, -1.08);
 const TABLE_TALK_DECK_POS = new THREE.Vector3(5.2, 0.795, 0.6);
 const GUN_DEAL_LANDING_Z = -2.18;
+
+interface MenuTableZone {
+  gameId: GameId;
+  hitMesh: THREE.Mesh;
+  ring: THREE.LineLoop;
+  ringMat: THREE.LineBasicMaterial;
+  sheen: THREE.Mesh;
+  sheenMat: THREE.MeshBasicMaterial;
+}
 
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -38,7 +49,13 @@ export class ThreeTabletopEngine {
   private pointerNdc = new THREE.Vector2();
 
   private roomGroup = new THREE.Group();
+  private menuHighlightsGroup = new THREE.Group();
+  private menuTableZones: MenuTableZone[] = [];
+  private hoveredMenuGame: GameId | null = null;
+  private onMenuTableClick: ((gameId: GameId) => void) | null = null;
+
   private dieGroup = new THREE.Group();
+  private spillDeckGroup = new THREE.Group();
   private spillSpinCard: THREE.Mesh;
   private gunDeckGroup = new THREE.Group();
   private dealCardA: THREE.Mesh;
@@ -131,6 +148,7 @@ export class ThreeTabletopEngine {
 
     this.setupLights();
     this.setupPropMounts();
+    this.setupMenuTableHighlights();
     this.initRenderer();
     this.startCameraTransition(true);
     this.loadGlbAssets();
@@ -162,11 +180,18 @@ export class ThreeTabletopEngine {
     this.roomGroup.add(fallbackRoom);
     this.scene.add(this.roomGroup);
 
-    // Zone 1 (Far West): Spill or Thrill Table — S/T Fate Die + Spin Card
+    // Zone 1 (West Front): Spill or Thrill Table — Palm-Sized 6-Sided S/T Die + Decorative Card Deck
     this.dieGroup.position.copy(TABLE_SPILL_POS);
+    this.dieGroup.scale.setScalar(0.62);
     this.dieGroup.userData.propId = 'die';
     this.dieGroup.add(buildProceduralFateDie(this.mats));
     this.scene.add(this.dieGroup);
+
+    this.spillDeckGroup.position.copy(TABLE_SPILL_DECK_POS);
+    this.spillDeckGroup.rotation.set(0, 0.24, 0);
+    this.spillDeckGroup.scale.setScalar(0.86);
+    this.spillDeckGroup.add(buildProceduralCardDeck(this.mats));
+    this.scene.add(this.spillDeckGroup);
 
     this.spillSpinCard.position.set(TABLE_SPILL_POS.x, TABLE_SPILL_POS.y + 0.35, TABLE_SPILL_POS.z);
     this.scene.add(this.spillSpinCard);
@@ -212,6 +237,100 @@ export class ThreeTabletopEngine {
     this.rebuildOutlines('gun_deck', this.gunDeckGroup);
     this.rebuildOutlines('revolver', this.revolverGroup);
     this.rebuildOutlines('talk_deck', this.talkDeckGroup);
+  }
+
+  private setupMenuTableHighlights(): void {
+    const specs: Array<
+      | { gameId: GameId; shape: 'poly'; x: number; z: number; r: number; segs: number }
+      | { gameId: GameId; shape: 'rect'; x: number; z: number; w: number; d: number }
+    > = [
+      { gameId: 'spill_or_thrill', shape: 'poly', x: -5.2, z: 0.6, r: 1.24, segs: 8 },
+      { gameId: 'gun_to_your_head', shape: 'rect', x: 0.0, z: -2.2, w: 2.82, d: 1.68 },
+      { gameId: 'talkative', shape: 'poly', x: 5.2, z: 0.6, r: 1.2, segs: 10 },
+      { gameId: 'quest_me', shape: 'poly', x: -6.0, z: -4.4, r: 1.18, segs: 6 },
+      { gameId: 'undercover', shape: 'rect', x: -2.5, z: -6.2, w: 1.96, d: 1.3 },
+      { gameId: 'werewolf', shape: 'poly', x: 2.5, z: -6.2, r: 1.22, segs: 8 },
+      { gameId: 'charades', shape: 'rect', x: 5.55, z: -4.4, w: 1.42, d: 1.26 },
+    ];
+
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+    for (const s of specs) {
+      let hitGeo: THREE.BufferGeometry;
+      let sheenGeo: THREE.BufferGeometry;
+      let ringPts: THREE.Vector3[];
+
+      if (s.shape === 'poly') {
+        hitGeo = new THREE.CylinderGeometry(s.r * 1.12, s.r * 1.12, 0.9, s.segs);
+        sheenGeo = new THREE.CircleGeometry(s.r, s.segs);
+        sheenGeo.rotateX(-Math.PI / 2);
+        ringPts = Array.from({ length: s.segs }, (_, i) => {
+          const a = (i / s.segs) * Math.PI * 2 + Math.PI / s.segs;
+          return new THREE.Vector3(Math.cos(a) * s.r, 0, Math.sin(a) * s.r);
+        });
+      } else {
+        hitGeo = new THREE.BoxGeometry(s.w * 1.08, 0.9, s.d * 1.08);
+        sheenGeo = new THREE.PlaneGeometry(s.w, s.d);
+        sheenGeo.rotateX(-Math.PI / 2);
+        const hw = s.w / 2;
+        const hd = s.d / 2;
+        ringPts = [
+          new THREE.Vector3(-hw, 0, -hd),
+          new THREE.Vector3(hw, 0, -hd),
+          new THREE.Vector3(hw, 0, hd),
+          new THREE.Vector3(-hw, 0, hd),
+        ];
+      }
+
+      const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+      hitMesh.position.set(s.x, 0.55, s.z);
+      hitMesh.userData.menuGameId = s.gameId;
+
+      const sheenMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+      });
+      const sheen = new THREE.Mesh(sheenGeo, sheenMat);
+      sheen.position.set(s.x, 0.796, s.z);
+      sheen.raycast = () => {};
+
+      const ringMat = new THREE.LineBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.34,
+      });
+      const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+      const ring = new THREE.LineLoop(ringGeo, ringMat);
+      ring.position.set(s.x, 0.802, s.z);
+      ring.raycast = () => {};
+
+      this.menuHighlightsGroup.add(hitMesh, sheen, ring);
+      this.menuTableZones.push({
+        gameId: s.gameId,
+        hitMesh,
+        ring,
+        ringMat,
+        sheen,
+        sheenMat,
+      });
+    }
+
+    this.scene.add(this.menuHighlightsGroup);
+    this.refreshMenuHighlights();
+  }
+
+  private refreshMenuHighlights(): void {
+    const visible = this.currentPov === 'menu';
+    this.menuHighlightsGroup.visible = visible;
+    if (!visible) return;
+    for (const z of this.menuTableZones) {
+      const hovered = this.hoveredMenuGame === z.gameId;
+      const focused = this.glanceGameId === z.gameId;
+      z.ringMat.opacity = hovered ? 0.94 : focused ? 0.72 : 0.3;
+      z.sheenMat.opacity = hovered ? 0.2 : focused ? 0.1 : 0.025;
+    }
   }
 
   private rebuildOutlines(propId: InteractivePropId, group: THREE.Group): void {
@@ -282,6 +401,7 @@ export class ThreeTabletopEngine {
 
     loadMount('lounge_room.glb', this.roomGroup);
     loadMount('fate_die.glb', this.dieGroup, 'die');
+    loadMount('card_deck.glb', this.spillDeckGroup);
     loadMount('card_deck.glb', this.gunDeckGroup, 'gun_deck');
     loadMount('revolver_prop.glb', this.revolverGroup, 'revolver');
     loadMount('card_deck.glb', this.talkDeckGroup, 'talk_deck');
@@ -361,15 +481,25 @@ export class ThreeTabletopEngine {
   public setPov(pov: CameraPovId): void {
     if (this.currentPov === pov) return;
     this.currentPov = pov;
+    if (pov !== 'menu' && this.hoveredMenuGame) {
+      this.hoveredMenuGame = null;
+      document.body.style.cursor = '';
+    }
+    this.refreshMenuHighlights();
     this.startCameraTransition(this.lowMotion, 1.15);
   }
 
   public setCarouselGlance(gameId: GameId): void {
     if (this.glanceGameId === gameId) return;
     this.glanceGameId = gameId;
+    this.refreshMenuHighlights();
     if (this.currentPov === 'menu') {
       this.startCameraTransition(this.lowMotion, 0.5);
     }
+  }
+
+  public setMenuTableClickHandler(handler: ((gameId: GameId) => void) | null): void {
+    this.onMenuTableClick = handler;
   }
 
   public setInteractiveProps(props: InteractivePropId[]): void {
@@ -526,7 +656,7 @@ export class ThreeTabletopEngine {
     this.revolverAimed = aimed;
     if (this.lowMotion) {
       this.revolverAimBlend = aimed ? 1 : 0;
-      this.applyRevolverPose(this.revolverAimBlend, 0);
+      this.applyRevolverPose(this.revolverAimBlend, 0, 0);
     }
   }
 
@@ -535,27 +665,55 @@ export class ThreeTabletopEngine {
     this.revolverShotTime = this.lowMotion ? -1 : 0;
     if (this.lowMotion) {
       this.revolverAimBlend = 0;
-      this.applyRevolverPose(0, 0);
+      this.applyRevolverPose(0, 0, 0);
     }
   }
 
-  private applyRevolverPose(blend: number, recoil: number): void {
-    const t = easeOutCubic(blend);
-    this.revolverGroup.position.lerpVectors(TABLE_GUN_REVOLVER_REST, TABLE_GUN_REVOLVER_AIM, t);
-    // Upward & slightly backward kick on muzzle recoil
+  private applyRevolverPose(liftBlend: number, headAimBlend: number, recoil: number): void {
+    const liftT = easeOutCubic(liftBlend);
+    const headT = easeInOutCubic(headAimBlend);
+
+    // Stage A: Rest on brass tray -> Tilted side showcase (to see cylinder spin!)
+    const tiltedPos = new THREE.Vector3().lerpVectors(
+      TABLE_GUN_REVOLVER_REST,
+      TABLE_GUN_REVOLVER_TILT,
+      liftT,
+    );
+    // Stage B: Tilted side showcase -> Aimed straight at the player's head
+    this.revolverGroup.position.lerpVectors(tiltedPos, TABLE_GUN_REVOLVER_HEAD, headT);
     this.revolverGroup.position.z -= recoil * 0.14;
     this.revolverGroup.position.y += recoil * 0.11;
 
-    // Local +X is barrel forward. With XYZ order, Rz tilts barrel upward first,
-    // then Ry(-PI/2) swings local +X straight toward +Z (directly at the player/camera!).
-    this.revolverGroup.rotation.x = 0;
-    this.revolverGroup.rotation.y = THREE.MathUtils.lerp(-0.22, -Math.PI / 2, t);
-    this.revolverGroup.rotation.z = t * 0.44 + recoil * 0.48;
+    const tiltRx = liftT * 0.22;
+    const tiltRy = -0.22 + liftT * 0.85;
+    const tiltRz = liftT * 0.16;
+
+    // Local +X is barrel forward: Ry(-PI/2) + Rz(+0.44) points muzzle directly at the camera/head
+    this.revolverGroup.rotation.x = THREE.MathUtils.lerp(tiltRx, 0, headT);
+    this.revolverGroup.rotation.y = THREE.MathUtils.lerp(tiltRy, -Math.PI / 2, headT);
+    this.revolverGroup.rotation.z = THREE.MathUtils.lerp(tiltRz, 0.44, headT) + recoil * 0.48;
 
     const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
     if (hammer && this.revolverShotTime < 0) {
-      hammer.rotation.z = -t * 0.48;
+      hammer.rotation.z = -liftT * 0.32;
     }
+  }
+
+  private hitTestMenuTable(clientX: number, clientY: number): GameId | null {
+    if (!this.renderer || this.currentPov !== 'menu') return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+
+    this.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+
+    const targets = this.menuTableZones.map((z) => z.hitMesh);
+    const hits = this.raycaster.intersectObjects(targets, false);
+    if (hits.length > 0) {
+      return (hits[0]!.object.userData.menuGameId as GameId | undefined) ?? null;
+    }
+    return null;
   }
 
   private hitTestProp(clientX: number, clientY: number): InteractivePropId | null {
@@ -591,16 +749,30 @@ export class ThreeTabletopEngine {
   }
 
   private handlePointerMove = (e: PointerEvent): void => {
-    if (this.graphicsTier === '2d' || this.interactiveProps.size === 0) return;
+    if (this.graphicsTier === '2d') return;
     if (this.isInteractiveUiTarget(e.target)) {
-      if (this.hoveredProp) {
+      if (this.hoveredProp || this.hoveredMenuGame) {
         this.hoveredProp = null;
+        this.hoveredMenuGame = null;
         document.body.style.cursor = '';
         this.refreshOutlineColors();
+        this.refreshMenuHighlights();
       }
       return;
     }
 
+    // Main Menu: hover soft white highlight over any of the 7 3D tables
+    if (this.currentPov === 'menu' && this.onMenuTableClick) {
+      const hitGame = this.hitTestMenuTable(e.clientX, e.clientY);
+      if (hitGame !== this.hoveredMenuGame) {
+        this.hoveredMenuGame = hitGame;
+        document.body.style.cursor = hitGame ? 'pointer' : '';
+        this.refreshMenuHighlights();
+      }
+      return;
+    }
+
+    if (this.interactiveProps.size === 0) return;
     const hit = this.hitTestProp(e.clientX, e.clientY);
     if (hit !== this.hoveredProp) {
       this.hoveredProp = hit;
@@ -610,10 +782,17 @@ export class ThreeTabletopEngine {
   };
 
   private handleWindowClick = (e: MouseEvent): void => {
-    if (this.graphicsTier === '2d' || !this.onPropClick || this.interactiveProps.size === 0) {
+    if (this.graphicsTier === '2d' || this.isInteractiveUiTarget(e.target)) return;
+
+    if (this.currentPov === 'menu' && this.onMenuTableClick) {
+      const hitGame = this.hitTestMenuTable(e.clientX, e.clientY);
+      if (hitGame) {
+        this.onMenuTableClick(hitGame);
+      }
       return;
     }
-    if (this.isInteractiveUiTarget(e.target)) return;
+
+    if (!this.onPropClick || this.interactiveProps.size === 0) return;
     const hit = this.hitTestProp(e.clientX, e.clientY);
     if (hit) {
       this.onPropClick(hit);
@@ -686,9 +865,21 @@ export class ThreeTabletopEngine {
       this.camera.updateProjectionMatrix();
     }
 
-    // 2. Subtle outline pulse on clickable props
+    // 2. Subtle outline pulse on clickable props & soft white pulse on menu tables
     if (this.interactiveProps.size > 0 && !this.lowMotion) {
       this.outlineMat.opacity = 0.55 + Math.sin(this.clock.elapsedTime * 3.4) * 0.25;
+    }
+    if (this.currentPov === 'menu' && !this.lowMotion) {
+      const pulse = Math.sin(this.clock.elapsedTime * 2.4) * 0.08;
+      for (const z of this.menuTableZones) {
+        if (this.hoveredMenuGame === z.gameId) {
+          z.ringMat.opacity = 0.94;
+        } else if (this.glanceGameId === z.gameId) {
+          z.ringMat.opacity = 0.72 + pulse;
+        } else {
+          z.ringMat.opacity = 0.28 + pulse * 0.5;
+        }
+      }
     }
 
     // 3. Spill or Thrill — Physical 3D 6-Sided S/T Die Toss, Multi-Bounce & Settle
@@ -788,24 +979,34 @@ export class ThreeTabletopEngine {
         );
       }
 
+      let headAimBlend = 0;
       let recoil = 0;
       if (this.revolverShotTime >= 0) {
         this.revolverShotTime += dt;
-        const t = Math.min(this.revolverShotTime / 1.3, 1);
+        const t = Math.min(this.revolverShotTime / 1.65, 1);
         const cyl = this.revolverGroup.getObjectByName('Revolver_Cylinder');
         const hammer = this.revolverGroup.getObjectByName('Revolver_Hammer');
         const trigger = this.revolverGroup.getObjectByName('Revolver_Trigger');
 
+        // Stage 1 (0.00 -> 0.42): Side-tilted showcase + rapid cylinder spin
         if (cyl) cyl.rotation.x = easeOutCubic(Math.min(t / 0.42, 1)) * Math.PI * 6;
-        if (trigger) trigger.rotation.z = t > 0.36 && t < 0.62 ? -0.38 : 0;
-        if (hammer) hammer.rotation.z = t < 0.42 ? -0.56 : 0.18;
 
-        // Sharp muzzle-flip recoil right after hammer snaps at t = 0.42
+        // Stage 2 (0.42 -> 0.68): Swing barrel straight toward player's head + cock hammer
         if (t >= 0.42) {
-          const rt = (t - 0.42) / 0.58;
-          recoil = Math.sin(Math.min(rt * 3.8, Math.PI)) * (1 - rt);
+          headAimBlend = Math.min((t - 0.42) / 0.26, 1);
+        }
+        if (hammer) {
+          hammer.rotation.z = t < 0.42 ? -0.25 : t < 0.68 ? -0.58 : 0.18;
+        }
+        if (trigger) {
+          trigger.rotation.z = t > 0.62 && t < 0.82 ? -0.38 : 0;
+        }
 
-          // Expanding soft dusk smoke rings puffing straight toward the player (+Z & +Y)
+        // Stage 3 (0.68 -> 1.00): Hammer snaps, upward recoil kick, soft smoke rings toward player
+        if (t >= 0.68) {
+          const rt = (t - 0.68) / 0.32;
+          recoil = Math.sin(Math.min(rt * 3.6, Math.PI)) * (1 - rt);
+
           this.smokeMat.opacity = Math.max(0, (1 - rt) * 0.72);
           this.smokeRings.forEach((ring, i) => {
             ring.visible = rt < 0.96;
@@ -828,7 +1029,7 @@ export class ThreeTabletopEngine {
         }
       }
 
-      this.applyRevolverPose(this.revolverAimBlend, recoil);
+      this.applyRevolverPose(this.revolverAimBlend, headAimBlend, recoil);
       // Gentle alive hover sway while aimed
       if (this.revolverAimed && this.revolverShotTime < 0 && this.revolverAimBlend > 0.8) {
         this.revolverGroup.position.y += Math.sin(this.clock.elapsedTime * 2.6) * 0.012;

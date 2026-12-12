@@ -16,6 +16,7 @@ const noopScene: SceneTriggers = {
   setCarouselGlance: vi.fn(),
   setInteractiveProps: vi.fn(),
   setPropClickHandler: vi.fn(),
+  setMenuTableClickHandler: vi.fn(),
 };
 
 describe('Direct Card Press Confirmation across all active games', () => {
@@ -44,7 +45,7 @@ describe('Direct Card Press Confirmation across all active games', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Saya Siap/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /SPILL/i }));
 
     const card = screen.getByRole('button', { name: /Selesai & Lanjut/i });
@@ -55,7 +56,7 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(150);
     });
     fireEvent.pointerUp(card);
-    expect(screen.queryByRole('button', { name: /Saya Siap/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lanjut, Gas!/i })).toBeNull();
 
     // Holding the card >= 600ms confirms & advances to Budi's turn
     fireEvent.pointerDown(card);
@@ -63,39 +64,39 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(700);
     });
     expect(screen.getByText('Budi')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Saya Siap/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lanjut, Gas!/i })).toBeTruthy();
   });
 
   it('Talkative: supports both holding the card (hold mode) and 2-tapping the card (double_tap mode)', () => {
     render(<TalkativeGame onBack={vi.fn()} onOpenSettings={vi.fn()} scene={noopScene} />);
 
-    // Pick Default mode -> Group Mode
+    // Pick Default mode -> Group (Barengan, locked 50 cards)
     fireEvent.click(screen.getByRole('button', { name: /Default/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Mode Grup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Barengan/i }));
 
-    expect(screen.getByText('#1')).toBeTruthy();
+    expect(screen.getByText('1/50')).toBeTruthy();
     const card = screen.getByRole('button', { name: /Selesai & Lanjut/i });
 
-    // Hold mode: hold card >= 600ms -> advances to #2
+    // Hold mode: hold card >= 600ms -> advances to 2/50
     fireEvent.pointerDown(card);
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    expect(screen.getByText('#2')).toBeTruthy();
+    expect(screen.getByText('2/50')).toBeTruthy();
 
-    // Switch to double_tap mode: 2 taps on card -> advances to #3
+    // Switch to double_tap mode: 2 taps on card -> advances to 3/50
     act(() => {
       useAppStore.setState({ confirmMode: 'double_tap' });
     });
     const card2 = screen.getByRole('button', { name: /Selesai & Lanjut/i });
     fireEvent.click(card2);
-    expect(screen.getByText('#2')).toBeTruthy(); // armed, not yet advanced
+    expect(screen.getByText('2/50')).toBeTruthy(); // armed, not yet advanced
 
     act(() => {
       vi.advanceTimersByTime(300);
     });
     fireEvent.click(card2);
-    expect(screen.getByText('#3')).toBeTruthy();
+    expect(screen.getByText('3/50')).toBeTruthy();
   });
 
   it('Gun to Your Head: holding Card A confirms directly; in double_tap, switching A->B does not prematurely advance', () => {
@@ -103,7 +104,7 @@ describe('Direct Card Press Confirmation across all active games', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Saya Siap/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu A/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu B/i }));
 
@@ -115,7 +116,7 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(100);
     });
     fireEvent.pointerUp(cardA);
-    expect(screen.queryByRole('button', { name: /Saya Siap/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lanjut, Gas!/i })).toBeNull();
 
     // Holding Card A >= 600ms confirms & advances to Budi
     fireEvent.pointerDown(cardA);
@@ -123,13 +124,13 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(700);
     });
     expect(screen.getByText('Budi')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Saya Siap/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lanjut, Gas!/i })).toBeTruthy();
 
     // Next turn in double_tap mode: tap A, switch to B (must not advance), tap B again -> advances
     act(() => {
       useAppStore.setState({ confirmMode: 'double_tap' });
     });
-    fireEvent.click(screen.getByRole('button', { name: /Saya Siap/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu A/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buka Kartu B/i }));
 
@@ -141,12 +142,12 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(300);
     });
     fireEvent.click(nextB);
-    expect(screen.queryByRole('button', { name: /Saya Siap/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lanjut, Gas!/i })).toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(300);
     });
     fireEvent.click(nextB);
-    expect(screen.getByRole('button', { name: /Saya Siap/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lanjut, Gas!/i })).toBeTruthy();
   });
 });
