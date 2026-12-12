@@ -90,7 +90,7 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
     expect(screen.getByText(/Urutan Ngasih Clue/i)).toBeTruthy();
   });
 
-  it('WerewolfGame displays both Moderator & Pass-and-Play choices and all 8 custom roles in setup', () => {
+  it('WerewolfGame auto-decrements Villager when toggling special roles and keeps Werewolf >= 1', () => {
     render(<WerewolfGame onBack={vi.fn()} onOpenSettings={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
@@ -110,5 +110,22 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
     ]) {
       expect(screen.getAllByText(roleName).length).toBeGreaterThanOrEqual(1);
     }
+
+    // 5 players default: 1 Werewolf, 1 Guard, 1 Seer, 2 Villagers
+    expect(screen.getByTestId('werewolf-count').textContent).toBe('1');
+    expect(screen.getByTestId('villager-count').textContent).toBe('2');
+
+    // Toggle Hunter ON -> Villager automatically drops from 2 to 1!
+    fireEvent.click(screen.getByRole('button', { name: /Hunter/i }));
+    expect(screen.getByTestId('villager-count').textContent).toBe('1');
+
+    // Remaining inactive special roles (e.g., Terrorist) are disabled when Villager === 1
+    expect((screen.getByRole('button', { name: /Terrorist/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+
+    // Toggle Guard OFF -> Villager automatically increases back to 2
+    fireEvent.click(screen.getByRole('button', { name: /Guard/i }));
+    expect(screen.getByTestId('villager-count').textContent).toBe('2');
   });
 });

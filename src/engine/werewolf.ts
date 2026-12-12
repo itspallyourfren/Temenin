@@ -69,39 +69,130 @@ export interface WerewolfSessionState {
   finished: boolean;
 }
 
-export const ALL_WEREWOLF_ROLES: readonly WerewolfRole[] = [
-  'werewolf',
+export type WerewolfSpecialRole =
+  | 'guard'
+  | 'seer'
+  | 'vigilante'
+  | 'hunter'
+  | 'terrorist'
+  | 'sorcerer';
+
+export const WEREWOLF_SPECIAL_ROLES: readonly WerewolfSpecialRole[] = [
   'guard',
   'seer',
   'vigilante',
   'hunter',
   'terrorist',
   'sorcerer',
+];
+
+export const ALL_WEREWOLF_ROLES: readonly WerewolfRole[] = [
+  'werewolf',
+  ...WEREWOLF_SPECIAL_ROLES,
   'villager',
 ];
 
+export function getMaxWerewolves(playerCount: number): number {
+  const n = Math.max(5, Math.min(15, playerCount));
+  // Village must strictly outnumber Werewolves at start, with at least 1 Villager
+  return Math.max(1, Math.min(4, Math.floor((n - 1) / 2)));
+}
+
+export function normalizeWerewolfRoleCounts(
+  raw: WerewolfRoleCounts,
+  playerCount: number,
+): WerewolfRoleCounts {
+  const n = Math.max(5, Math.min(15, playerCount));
+  const maxWolves = getMaxWerewolves(n);
+  let werewolf = Math.max(1, Math.min(maxWolves, raw.werewolf ?? 1));
+
+  const specials: Record<WerewolfSpecialRole, number> = {
+    guard: raw.guard > 0 ? 1 : 0,
+    seer: raw.seer > 0 ? 1 : 0,
+    vigilante: raw.vigilante > 0 ? 1 : 0,
+    hunter: raw.hunter > 0 ? 1 : 0,
+    terrorist: raw.terrorist > 0 ? 1 : 0,
+    sorcerer: raw.sorcerer > 0 ? 1 : 0,
+  };
+
+  // Ensure at least 1 Villager always remains
+  const specialSum = () =>
+    WEREWOLF_SPECIAL_ROLES.reduce((sum, r) => sum + specials[r], 0);
+
+  // Trim specials from last to first if player count shrank
+  for (let i = WEREWOLF_SPECIAL_ROLES.length - 1; i >= 0 && werewolf + specialSum() > n - 1; i--) {
+    const r = WEREWOLF_SPECIAL_ROLES[i]!;
+    if (specials[r] > 0) specials[r] = 0;
+  }
+  if (werewolf + specialSum() > n - 1) {
+    werewolf = Math.max(1, n - 1 - specialSum());
+  }
+
+  return {
+    werewolf,
+    ...specials,
+    villager: Math.max(1, n - werewolf - specialSum()),
+  };
+}
+
+export function adjustWerewolfCount(
+  current: WerewolfRoleCounts,
+  playerCount: number,
+  delta: 1 | -1,
+): WerewolfRoleCounts {
+  const base = normalizeWerewolfRoleCounts(current, playerCount);
+  if (delta > 0) {
+    if (base.villager <= 1 || base.werewolf >= getMaxWerewolves(playerCount)) return base;
+    return {
+      ...base,
+      werewolf: base.werewolf + 1,
+      villager: base.villager - 1,
+    };
+  }
+  if (base.werewolf <= 1) return base;
+  return {
+    ...base,
+    werewolf: base.werewolf - 1,
+    villager: base.villager + 1,
+  };
+}
+
+export function toggleWerewolfSpecialRole(
+  current: WerewolfRoleCounts,
+  playerCount: number,
+  role: WerewolfSpecialRole,
+): WerewolfRoleCounts {
+  const base = normalizeWerewolfRoleCounts(current, playerCount);
+  if (base[role] > 0) {
+    return {
+      ...base,
+      [role]: 0,
+      villager: base.villager + 1,
+    };
+  }
+  if (base.villager <= 1) return base;
+  return {
+    ...base,
+    [role]: 1,
+    villager: base.villager - 1,
+  };
+}
+
 export function getRecommendedWerewolfRoles(playerCount: number): WerewolfRoleCounts {
   const n = Math.max(5, Math.min(15, playerCount));
-  const counts: WerewolfRoleCounts = {
-    werewolf: n >= 12 ? 3 : n >= 8 ? 2 : 1,
-    guard: 1,
-    seer: 1,
-    vigilante: n >= 6 ? 1 : 0,
-    hunter: n >= 7 ? 1 : 0,
-    terrorist: n >= 9 ? 1 : 0,
-    sorcerer: n >= 10 ? 1 : 0,
-    villager: 0,
-  };
-  const assigned =
-    counts.werewolf +
-    counts.guard +
-    counts.seer +
-    counts.vigilante +
-    counts.hunter +
-    counts.terrorist +
-    counts.sorcerer;
-  counts.villager = Math.max(0, n - assigned);
-  return counts;
+  return normalizeWerewolfRoleCounts(
+    {
+      werewolf: n >= 12 ? 3 : n >= 8 ? 2 : 1,
+      guard: 1,
+      seer: 1,
+      vigilante: n >= 6 ? 1 : 0,
+      hunter: n >= 7 ? 1 : 0,
+      terrorist: n >= 9 ? 1 : 0,
+      sorcerer: n >= 10 ? 1 : 0,
+      villager: 1,
+    },
+    n,
+  );
 }
 
 export function getTotalRoleCount(counts: WerewolfRoleCounts): number {

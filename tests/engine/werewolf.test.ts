@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adjustWerewolfCount,
   createWerewolfSession,
   getRecommendedWerewolfRoles,
   getTotalRoleCount,
   inspectWithSeer,
+  normalizeWerewolfRoleCounts,
   resolveHunterShot,
   resolveWerewolfDayVote,
   resolveWerewolfNight,
+  toggleWerewolfSpecialRole,
   type WerewolfNightActions,
   type WerewolfRole,
 } from '../../src/engine/werewolf';
@@ -31,14 +34,48 @@ function makeFixedGame(fixedRoles: WerewolfRole[]) {
 }
 
 describe('werewolf 8-role engine', () => {
-  it('generates balanced role presets summing to exact player count across 5..15 players', () => {
+  it('generates balanced role presets summing to exact player count with >=1 Werewolf and >=1 Villager', () => {
     for (let n = 5; n <= 15; n++) {
       const preset = getRecommendedWerewolfRoles(n);
       expect(getTotalRoleCount(preset)).toBe(n);
       expect(preset.werewolf).toBeGreaterThanOrEqual(1);
+      expect(preset.villager).toBeGreaterThanOrEqual(1);
       expect(preset.guard).toBe(1);
       expect(preset.seer).toBe(1);
     }
+  });
+
+  it('auto-decrements Villager when adding special roles or Werewolves, and enforces min 1 Werewolf & min 1 Villager', () => {
+    // 5 players preset: 1 Wolf, 1 Guard, 1 Seer, 2 Villagers
+    let counts = getRecommendedWerewolfRoles(5);
+    expect(counts.villager).toBe(2);
+    expect(counts.werewolf).toBe(1);
+
+    // Cannot drop Werewolf below 1
+    counts = adjustWerewolfCount(counts, 5, -1);
+    expect(counts.werewolf).toBe(1);
+    expect(counts.villager).toBe(2);
+
+    // Toggling Hunter ON pulls 1 from Villager -> Villager becomes 1
+    counts = toggleWerewolfSpecialRole(counts, 5, 'hunter');
+    expect(counts.hunter).toBe(1);
+    expect(counts.villager).toBe(1);
+    expect(getTotalRoleCount(counts)).toBe(5);
+
+    // Adding another role when Villager === 1 is blocked (Villager always >= 1!)
+    const blocked = toggleWerewolfSpecialRole(counts, 5, 'terrorist');
+    expect(blocked.terrorist).toBe(0);
+    expect(blocked.villager).toBe(1);
+
+    // Toggling Guard OFF returns 1 slot back to Villager
+    counts = toggleWerewolfSpecialRole(counts, 5, 'guard');
+    expect(counts.guard).toBe(0);
+    expect(counts.villager).toBe(2);
+
+    // Shrinking player count rebalances cleanly with >=1 Villager
+    const shrunk = normalizeWerewolfRoleCounts(getRecommendedWerewolfRoles(10), 5);
+    expect(getTotalRoleCount(shrunk)).toBe(5);
+    expect(shrunk.villager).toBeGreaterThanOrEqual(1);
   });
 
   it('Guard blocks Werewolf attack and cannot guard the same player two nights in a row', () => {

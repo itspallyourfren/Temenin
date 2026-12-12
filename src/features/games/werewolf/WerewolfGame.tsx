@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Check,
   Crosshair,
   Eye,
   EyeOff,
@@ -14,6 +15,7 @@ import {
   Skull,
   Sparkles,
   Sun,
+  Target,
   Trophy,
   UserCheck,
   Users,
@@ -28,20 +30,23 @@ import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
 import { StageTransition } from '../../../components/ui/StageTransition';
 import { useI18n } from '../../../content/i18n';
 import {
-  ALL_WEREWOLF_ROLES,
+  adjustWerewolfCount,
   createWerewolfSession,
+  getMaxWerewolves,
   getRecommendedWerewolfRoles,
-  getTotalRoleCount,
   inspectWithSeer,
+  normalizeWerewolfRoleCounts,
   resolveHunterShot,
   resolveWerewolfDayVote,
   resolveWerewolfNight,
+  toggleWerewolfSpecialRole,
+  WEREWOLF_SPECIAL_ROLES,
   type WerewolfDeathCause,
   type WerewolfNightActions,
   type WerewolfPlayStyle,
-  type WerewolfRole,
   type WerewolfRoleCounts,
   type WerewolfSessionState,
+  type WerewolfSpecialRole,
 } from '../../../engine/werewolf';
 import { loadSavedGameState, saveGameState } from '../../../store/gamePersistence';
 import { resolvePlayerNames, useAppStore } from '../../../store/useAppStore';
@@ -141,21 +146,30 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
   const [selectedHunterTarget, setSelectedHunterTarget] = useState<number | null>(null);
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
+  const safeRoleCounts = normalizeWerewolfRoleCounts(roleCounts, clampedPlayerCount);
+  const maxWolves = getMaxWerewolves(clampedPlayerCount);
+
   useEffect(() => {
     saveGameState<SavedWerewolfState>('werewolf', {
       phase,
       playStyle,
-      roleCounts,
+      roleCounts: safeRoleCounts,
       revealIndex,
       nightStepIdx,
       nightActions,
       hunterAdvanceCycle,
       session,
     });
-  }, [phase, playStyle, roleCounts, revealIndex, nightStepIdx, nightActions, hunterAdvanceCycle, session]);
-
-  const totalAssigned = getTotalRoleCount(roleCounts);
-  const rolesValid = totalAssigned === clampedPlayerCount && roleCounts.werewolf >= 1;
+  }, [
+    phase,
+    playStyle,
+    safeRoleCounts,
+    revealIndex,
+    nightStepIdx,
+    nightActions,
+    hunterAdvanceCycle,
+    session,
+  ]);
 
   const isMatchActive =
     phase === 'role_reveal' ||
@@ -173,15 +187,16 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
     }
   };
 
-  const adjustRole = (role: WerewolfRole, delta: number) => {
+  const handleAdjustWolves = (delta: 1 | -1) => {
     sfxEngine.playTap();
     triggerHaptic('toggle', lowMotion);
-    setRoleCounts((prev) => {
-      const min = role === 'werewolf' ? 1 : 0;
-      const max = role === 'villager' ? 12 : role === 'werewolf' ? 4 : 2;
-      const nextVal = Math.max(min, Math.min(max, (prev[role] ?? 0) + delta));
-      return { ...prev, [role]: nextVal };
-    });
+    setRoleCounts((prev) => adjustWerewolfCount(prev, clampedPlayerCount, delta));
+  };
+
+  const handleToggleSpecial = (role: WerewolfSpecialRole) => {
+    sfxEngine.playTap();
+    triggerHaptic('toggle', lowMotion);
+    setRoleCounts((prev) => toggleWerewolfSpecialRole(prev, clampedPlayerCount, role));
   };
 
   const startSession = () => {
@@ -189,7 +204,7 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
     const next = createWerewolfSession({
       players: names,
       playStyle,
-      roleCounts,
+      roleCounts: safeRoleCounts,
     });
     setSession(next);
     setRevealIndex(0);
@@ -451,13 +466,12 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
             </button>
             <button
               type="button"
-              disabled={!rolesValid}
               onClick={() => {
                 sfxEngine.playConfirmDone();
                 triggerHaptic('confirm', lowMotion);
                 startSession();
               }}
-              className="tactile-control btn-bouncy col-span-2 flex h-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] disabled:opacity-45 sm:h-12 sm:text-base"
+              className="tactile-control btn-bouncy col-span-2 flex h-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-bold text-[var(--text-on-accent)] sm:h-12 sm:text-base"
             >
               {dict.app.startGame}
             </button>
@@ -543,79 +557,154 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
               </div>
             </div>
 
-            {/* 8-Role Configurator */}
+            {/* Core Roles Strip: Werewolf (min 1) + Villager (Auto-Balanced Remainder) */}
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  {dict.werewolf.rolesTitle} (
-                  <span
-                    className={
-                      rolesValid ? 'text-[var(--accent-secondary)]' : 'text-[var(--accent-danger)]'
-                    }
-                  >
-                    {totalAssigned}/{clampedPlayerCount}
+                  {dict.werewolf.coreRolesTitle} ·{' '}
+                  <span className="font-mono-num text-[var(--text-primary)]">
+                    {clampedPlayerCount}/{clampedPlayerCount}
                   </span>
-                  )
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     sfxEngine.playTap();
+                    triggerHaptic('tap', lowMotion);
                     setRoleCounts(getRecommendedWerewolfRoles(clampedPlayerCount));
                   }}
-                  className="flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)]"
+                  className="flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] hover:underline"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>{dict.werewolf.resetPreset}</span>
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {ALL_WEREWOLF_ROLES.map((r) => {
-                  const count = roleCounts[r] ?? 0;
-                  return (
-                    <div
-                      key={r}
-                      className={`flex items-center justify-between gap-1 rounded-[6px] border-2 px-2 py-1.5 ${
-                        count > 0
-                          ? 'border-[var(--border-ink)] bg-[var(--bg-surface)]'
-                          : 'border-[var(--border-strong)] bg-[var(--bg-subtle)]/70 opacity-75'
-                      }`}
-                    >
-                      <span className="truncate text-xs font-extrabold text-[var(--text-primary)]">
-                        {dict.werewolf.roles[r].name}
-                      </span>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          aria-label={`Decrease ${r}`}
-                          onClick={() => adjustRole(r, -1)}
-                          className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="w-4 text-center font-mono-num text-xs font-extrabold text-[var(--text-primary)]">
-                          {count}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Increase ${r}`}
-                          onClick={() => adjustRole(r, 1)}
-                          className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
+              <div className="grid grid-cols-2 gap-2">
+                {/* Werewolf Core Stepper (Min 1) */}
+                <div className="flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--accent-danger)] bg-[var(--bg-surface)] px-3 py-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--accent-danger)] text-[var(--text-on-accent)]">
+                      <Moon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-extrabold text-[var(--text-primary)]">
+                        {dict.werewolf.roles.werewolf.name}
+                      </div>
+                      <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        {dict.werewolf.wolfMinHint}
                       </div>
                     </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label="Decrease werewolf"
+                      disabled={safeRoleCounts.werewolf <= 1}
+                      onClick={() => handleAdjustWolves(-1)}
+                      className="tactile-control btn-bouncy flex h-7 w-7 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)] disabled:opacity-35"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span
+                      data-testid="werewolf-count"
+                      className="w-5 text-center font-mono-num text-sm font-extrabold text-[var(--text-primary)]"
+                    >
+                      {safeRoleCounts.werewolf}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase werewolf"
+                      disabled={
+                        safeRoleCounts.werewolf >= maxWolves || safeRoleCounts.villager <= 1
+                      }
+                      onClick={() => handleAdjustWolves(1)}
+                      className="tactile-control btn-bouncy flex h-7 w-7 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)] disabled:opacity-35"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Villager Auto-Remainder Indicator */}
+                <div className="flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--accent-secondary)] bg-[var(--accent-secondary)]/10 px-3 py-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--accent-secondary)] text-[var(--text-on-accent)]">
+                      <Users className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-extrabold text-[var(--text-primary)]">
+                        {dict.werewolf.roles.villager.name}
+                      </div>
+                      <div className="text-[11px] font-semibold text-[var(--accent-secondary)]">
+                        {dict.werewolf.villagerAutoHint}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    data-testid="villager-count"
+                    className="tactile-chip min-w-[2.25rem] border-2 border-[var(--accent-secondary)] bg-[var(--bg-surface)] px-2 py-0.5 text-center font-mono-num text-base font-extrabold text-[var(--text-primary)]"
+                  >
+                    {safeRoleCounts.villager}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Special Roles: Clean 1-Tap Toggle Cards (Pulling from Villager automatically) */}
+            <div>
+              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {dict.werewolf.specialRolesTitle}
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {WEREWOLF_SPECIAL_ROLES.map((r) => {
+                  const active = safeRoleCounts[r] > 0;
+                  const canAdd = safeRoleCounts.villager > 1;
+                  const Icon =
+                    r === 'guard'
+                      ? Shield
+                      : r === 'seer'
+                        ? Eye
+                        : r === 'vigilante'
+                          ? Crosshair
+                          : r === 'hunter'
+                            ? Target
+                            : r === 'terrorist'
+                              ? Flame
+                              : Sparkles;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={!active && !canAdd}
+                      onClick={() => handleToggleSpecial(r)}
+                      className={`tactile-control btn-bouncy flex items-center justify-between gap-2 border-2 px-2.5 py-2 text-left disabled:cursor-not-allowed disabled:opacity-40 ${
+                        active
+                          ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-extrabold sm:text-sm">
+                            {dict.werewolf.roles[r].name}
+                          </div>
+                          <div
+                            className={`truncate text-[10px] font-semibold ${
+                              active ? 'opacity-90' : 'text-[var(--text-muted)]'
+                            }`}
+                          >
+                            {dict.werewolf.roleShort[r]}
+                          </div>
+                        </div>
+                      </div>
+                      {active && <Check className="h-4 w-4 shrink-0" />}
+                    </button>
                   );
                 })}
               </div>
-
-              {!rolesValid && (
-                <p className="mt-1.5 text-center text-xs font-bold text-[var(--accent-danger)]">
-                  {dict.werewolf.totalMismatch} ({totalAssigned}/{clampedPlayerCount})
-                </p>
-              )}
             </div>
           </div>
         </StageTransition>

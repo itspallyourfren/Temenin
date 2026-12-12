@@ -239,8 +239,12 @@ export interface I18nDictionary {
     passStyle: string;
     passStyleDesc: string;
     rolesTitle: string;
+    coreRolesTitle: string;
+    specialRolesTitle: string;
+    villagerAutoHint: string;
+    wolfMinHint: string;
     resetPreset: string;
-    totalMismatch: string;
+    roleShort: Record<'guard' | 'seer' | 'vigilante' | 'hunter' | 'terrorist' | 'sorcerer', string>;
     nightLabel: string;
     dayLabel: string;
     yourRole: string;
@@ -570,9 +574,20 @@ export const idDict: I18nDictionary = {
     moderatorStyleDesc: '1 orang pegang HP buat mandu malam. Lebih cepat buat ramean!',
     passStyle: 'Oper HP (Tanpa Moderator)',
     passStyleDesc: 'Semua ikut main, HP dioper lewat tirai gelap tiap malam.',
-    rolesTitle: 'Atur Susunan Peran',
+    rolesTitle: 'Susunan Peran',
+    coreRolesTitle: 'Peran Utama',
+    specialRolesTitle: 'Peran Tambahan (mengurangi Villager)',
+    villagerAutoHint: 'Otomatis',
+    wolfMinHint: 'Min. 1',
     resetPreset: 'Pakai Saran',
-    totalMismatch: 'Total peran harus pas dengan jumlah pemain',
+    roleShort: {
+      guard: 'Lindungi 1 orang',
+      seer: 'Terawang serigala',
+      vigilante: '1x tembak malam',
+      hunter: 'Bawa 1 saat mati',
+      terrorist: 'Kena vote menang',
+      sorcerer: '1x hidupkan lagi',
+    },
     nightLabel: 'Malam',
     dayLabel: 'Siang',
     yourRole: 'Peran Rahasiamu',
