@@ -1,13 +1,24 @@
 import { buildWeightedMixedDeck, shuffleArray } from './deckMixer';
 import type { BilingualText } from './spillOrThrill';
 
-export type GunCategory =
+export type GunOptionalCategory =
   | 'friends'
   | 'couples'
   | 'politics'
   | 'extreme'
   | 'gooey'
   | 'freaky';
+
+export type GunCategory = 'random' | GunOptionalCategory;
+
+export const GUN_OPTIONAL_CATEGORIES: readonly GunOptionalCategory[] = [
+  'friends',
+  'couples',
+  'politics',
+  'extreme',
+  'gooey',
+  'freaky',
+];
 
 export type GunIntensity = 1 | 2 | 3 | 4 | 5;
 
@@ -45,9 +56,9 @@ export interface GunSessionState {
 }
 
 export function toggleGunCategory(
-  current: readonly GunCategory[],
-  target: GunCategory,
-): { categories: GunCategory[]; blockedReason?: 'requires_extreme' } {
+  current: readonly GunOptionalCategory[],
+  target: GunOptionalCategory,
+): { categories: GunOptionalCategory[]; blockedReason?: 'requires_extreme' } {
   const set = new Set(current);
   const isAdding = !set.has(target);
 
@@ -70,7 +81,8 @@ export function toggleGunCategory(
 
 /**
  * Strict Subset Moral Brake:
- * A card only passes if EVERY tag on the card is enabled, and insanity cards
+ * 'random' is always enabled as the default base pool.
+ * Any card only passes if EVERY tag on the card is enabled, and insanity cards
  * only pass when global insanityEnabled is true.
  */
 export function filterGunCards(
@@ -78,7 +90,7 @@ export function filterGunCards(
   enabledCategories: readonly GunCategory[],
   insanityEnabled: boolean,
 ): GunCard[] {
-  const enabled = new Set(enabledCategories);
+  const enabled = new Set<GunCategory>(['random', ...enabledCategories]);
   return cards.filter(
     (card) =>
       (!card.isInsanity || insanityEnabled) &&
@@ -91,19 +103,15 @@ export function createGunSession(config: GunSessionConfig): GunSessionState {
   const players = config.players.length >= 2 ? config.players : ['Player 1', 'Player 2'];
   const allowed = filterGunCards(config.cards, config.categories, config.insanityEnabled);
 
-  // Universal 60/40 balance: 60% higher-intensity/specialist tags, 40% base tags
-  const highOrSpec = allowed.filter(
-    (c) =>
-      c.intensity >= 3 ||
-      c.tags.includes('extreme') ||
-      c.tags.includes('gooey') ||
-      c.tags.includes('freaky') ||
-      c.isInsanity,
-  );
-  const base = allowed.filter((c) => !highOrSpec.includes(c));
+  // Universal 60/40 balance: 60% selected optional/specialist tags, 40% random base carryover
+  const hasOptionalCategories = config.categories.some((c) => c !== 'random');
+  const primary = hasOptionalCategories
+    ? allowed.filter((c) => c.tags.some((t) => t !== 'random') || c.isInsanity)
+    : allowed.filter((c) => c.intensity >= 3 || c.isInsanity);
+  const carryover = allowed.filter((c) => !primary.includes(c));
   const pool =
-    highOrSpec.length > 0 && base.length > 0
-      ? buildWeightedMixedDeck({ primary: highOrSpec, carryover: base, primaryRatio: 0.6 })
+    primary.length > 0 && carryover.length > 0
+      ? buildWeightedMixedDeck({ primary, carryover, primaryRatio: 0.6 })
       : shuffleArray(allowed);
 
   return {

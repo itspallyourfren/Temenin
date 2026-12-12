@@ -30,6 +30,14 @@ describe('Temenin Hard Design Rules Audit', () => {
       expect(content, `neon hex found in ${file}`).not.toMatch(
         /#(00ff|ff00|39ff14|0ff0fc|ff00ff|00ffff)/i,
       );
+      expect(content, `non-Jakarta font found in ${file}`).not.toMatch(
+        /bricolage-grotesque|jetbrains-mono|Bricolage Grotesque|JetBrains Mono|ui-monospace/i,
+      );
+      if (file.includes(`${path.sep}i18n${path.sep}`)) {
+        expect(content, `disallowed "dilema/dilemma" copy found in ${file}`).not.toMatch(
+          /\bdilem+a\b/i,
+        );
+      }
     }
   });
 });

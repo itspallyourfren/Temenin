@@ -27,6 +27,9 @@ const makeDilemma = (
 });
 
 const deck: GunCard[] = [
+  makeDilemma('r1', ['random'], 1),
+  makeDilemma('r2', ['random'], 3),
+  makeDilemma('r3', ['random'], 5),
   makeDilemma('f1', ['friends'], 1),
   makeDilemma('f2', ['friends'], 3),
   makeDilemma('f3', ['friends'], 5),
@@ -38,10 +41,26 @@ const deck: GunCard[] = [
 ];
 
 describe('gunToYourHead engine', () => {
+  it('always includes default random cards even when zero optional categories are enabled', () => {
+    const filtered = filterGunCards(deck, [], false);
+    expect(filtered.map((c) => c.id)).toEqual(['r1', 'r2', 'r3']);
+
+    const session = createGunSession({
+      players: ['Adi', 'Budi'],
+      categories: [],
+      gunEnabled: true,
+      insanityEnabled: false,
+      cards: deck,
+    });
+    expect(session.pool.length).toBe(3);
+    expect(drawGunCard(session).card.tags).toEqual(['random']);
+  });
+
   it('enforces Strict Subset Moral Brake: multi-tag cards require ALL tags enabled', () => {
     const enabled: GunCategory[] = ['friends', 'freaky']; // extreme is OFF!
     const filtered = filterGunCards(deck, enabled, false);
 
+    expect(filtered.some((c) => c.id === 'r1')).toBe(true); // random always active
     expect(filtered.some((c) => c.id === 'f1')).toBe(true);
     expect(filtered.some((c) => c.id === 'fp1')).toBe(false); // politics is OFF
     expect(filtered.some((c) => c.id === 'fe1')).toBe(false); // extreme is OFF

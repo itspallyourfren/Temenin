@@ -34,7 +34,7 @@ export const enDict: I18nDictionary = {
     },
     gunToYourHead: {
       title: 'Gun to Your Head',
-      sub: 'Pick a dilemma or pull the trigger to bow out',
+      sub: 'Pick one side or pull the trigger to bow out',
       players: '2–20 Players',
     },
     talkative: {
@@ -171,7 +171,10 @@ export const enDict: I18nDictionary = {
     tapDieHint: 'Tap the 3D S/T die on the table or press below',
   },
   gun: {
-    categoriesTitle: 'Select Dilemma Categories',
+    categoriesTitle: 'Question Categories',
+    catRandom: 'Random',
+    randomDefaultLabel: 'Random (Default)',
+    randomDefaultHint: 'Always active — toggle categories below to mix in extra topics',
     catFriends: 'Friends',
     catCouples: 'Couples',
     catPolitics: 'Politics',
@@ -180,10 +183,10 @@ export const enDict: I18nDictionary = {
     catFreaky: 'Freaky',
     lockedNotice:
       'Enable Extreme first to unlock Gooey and Freaky, so everyone at the table knows extreme content is active.',
-    gunToggleTitle: 'Gun Mode',
-    gunToggleDesc: 'Players may pull the trigger to exit the game instead of answering.',
-    gunOnLabel: 'Gun Active (Elimination)',
-    gunOffLabel: 'No Gun (Group Vote)',
+    gunToggleTitle: 'Gun Usage',
+    gunToggleDesc: 'Allow players to pull the trigger and bow out instead of answering.',
+    gunOnLabel: 'Enabled',
+    gunOffLabel: 'Disabled',
     deckTapHint: 'Tap the 3D center deck on the table to reveal options',
     deckTapFirst: 'Deal Card A (1/2)',
     deckTapSecond: 'Deal Card B (2/2)',
@@ -193,7 +196,7 @@ export const enDict: I18nDictionary = {
     pullTrigger: 'Pull the Trigger (Exit)',
     triggerConfirmTitle: 'Pull the Trigger?',
     triggerConfirmBody:
-      'You skip answering this dilemma, but you are immediately eliminated from the rest of the game.',
+      'You skip answering this question, but you are immediately eliminated from the rest of the game.',
     triggerConfirmYes: 'Yes, Pull Trigger',
     triggerConfirmNo: 'Cancel, Pick a Card',
     eliminatedBanner: 'has been eliminated!',

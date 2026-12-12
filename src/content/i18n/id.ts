@@ -135,6 +135,9 @@ export interface I18nDictionary {
   };
   gun: {
     categoriesTitle: string;
+    catRandom: string;
+    randomDefaultLabel: string;
+    randomDefaultHint: string;
     catFriends: string;
     catCouples: string;
     catPolitics: string;
@@ -229,7 +232,7 @@ export const idDict: I18nDictionary = {
     },
     gunToYourHead: {
       title: 'Gun to Your Head',
-      sub: 'Pilih satu dilema atau tarik pelatuk keluar',
+      sub: 'Pilih salah satu atau tarik pelatuk keluar',
       players: '2–20 Pemain',
     },
     talkative: {
@@ -366,7 +369,10 @@ export const idDict: I18nDictionary = {
     tapDieHint: 'Ketuk dadu S/T di meja 3D atau tekan tombol di bawah',
   },
   gun: {
-    categoriesTitle: 'Pilih Kategori Dilema',
+    categoriesTitle: 'Kategori Pertanyaan',
+    catRandom: 'Random',
+    randomDefaultLabel: 'Random (Default)',
+    randomDefaultHint: 'Aktif otomatis — centang kategori di bawah jika ingin menambah topik',
     catFriends: 'Friends',
     catCouples: 'Couples',
     catPolitics: 'Politics',
@@ -375,10 +381,10 @@ export const idDict: I18nDictionary = {
     catFreaky: 'Freaky',
     lockedNotice:
       'Aktifkan kategori Extreme terlebih dahulu untuk membuka Gooey dan Freaky, agar semua pemain sadar akan adanya konten ekstrem.',
-    gunToggleTitle: 'Mode Senjata (Gun)',
+    gunToggleTitle: 'Penggunaan Senjata',
     gunToggleDesc: 'Pemain boleh tarik pelatuk untuk keluar permainan tanpa menjawab.',
-    gunOnLabel: 'Gun Aktif (Eliminasi)',
-    gunOffLabel: 'Tanpa Gun (Voting Grup)',
+    gunOnLabel: 'Aktif',
+    gunOffLabel: 'Nonaktif',
     deckTapHint: 'Ketuk dek 3D di tengah meja untuk membuka pilihan',
     deckTapFirst: 'Buka Kartu A (1/2)',
     deckTapSecond: 'Buka Kartu B (2/2)',
@@ -388,7 +394,7 @@ export const idDict: I18nDictionary = {
     pullTrigger: 'Tarik Pelatuk (Keluar)',
     triggerConfirmTitle: 'Yakin Tarik Pelatuk?',
     triggerConfirmBody:
-      'Kamu tidak perlu menjawab dilema ini, tapi kamu langsung keluar dari sisa permainan.',
+      'Kamu tidak perlu menjawab pertanyaan ini, tapi kamu langsung keluar dari sisa permainan.',
     triggerConfirmYes: 'Ya, Tarik Pelatuk',
     triggerConfirmNo: 'Batal, Saya Pilih Kartu',
     eliminatedBanner: 'tereliminasi dari meja!',

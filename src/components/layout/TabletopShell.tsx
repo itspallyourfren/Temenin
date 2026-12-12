@@ -52,20 +52,20 @@ export function TabletopShell({
               <span className="hidden sm:inline">{dict.app.back}</span>
             </button>
           ) : (
-            <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+            <span className="tactile-control flex h-9 items-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
               {dict.app.name}
             </span>
           )}
 
           {title && (
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-base font-bold text-[var(--text-primary)] sm:text-lg">
+            <div className="tactile-control flex h-9 min-w-0 items-center gap-2 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3">
+              <h1 className="truncate font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)] sm:text-base">
                 {title}
               </h1>
               {subtitle && (
-                <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">
+                <span className="hidden shrink-0 border-l-2 border-[var(--border-strong)] pl-2 text-xs font-bold text-[var(--text-muted)] md:inline">
                   {subtitle}
-                </p>
+                </span>
               )}
             </div>
           )}
@@ -75,7 +75,7 @@ export function TabletopShell({
           {topExtra}
 
           {insanityEnabled && (
-            <span className="font-mono-num text-[11px] font-extrabold tracking-wider text-[var(--accent-insanity)]">
+            <span className="tactile-chip flex h-9 items-center border-2 border-[var(--accent-insanity)] bg-[var(--bg-surface)]/95 px-2 font-mono-num text-[11px] font-extrabold tracking-wider text-[var(--accent-insanity)]">
               18+
             </span>
           )}

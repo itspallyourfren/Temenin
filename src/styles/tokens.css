@@ -62,9 +62,9 @@
   --radius-modal: 12px;
 
   --text-scale: 1;
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 [data-readability="standard"] {

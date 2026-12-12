@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Crosshair, Layers, Lock, ShieldAlert, Smartphone } from 'lucide-react';
+import { AlertCircle, Check, Crosshair, Layers, Lock, ShieldAlert, Smartphone } from 'lucide-react';
 import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
 import { ModalFrame } from '../../../components/layout/ModalFrame';
@@ -18,10 +18,12 @@ import {
   castGunVote,
   createGunSession,
   drawGunCard,
+  GUN_OPTIONAL_CATEGORIES,
   pullGunTrigger,
   toggleGunCategory,
   type GunCard,
   type GunCategory,
+  type GunOptionalCategory,
   type GunSessionState,
 } from '../../../engine/gunToYourHead';
 import type { SceneTriggers } from '../../../scene/sceneTriggers';
@@ -51,9 +53,9 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const graphicsTier = useAppStore((s) => s.graphicsTier);
 
   const [phase, setPhase] = useState<GunPhase>('setup_players');
-  const [categories, setCategories] = useState<GunCategory[]>(['friends', 'couples']);
+  const [categories, setCategories] = useState<GunOptionalCategory[]>([]);
   const [lockedNotice, setLockedNotice] = useState(false);
-  const [shakingCat, setShakingCat] = useState<GunCategory | null>(null);
+  const [shakingCat, setShakingCat] = useState<GunOptionalCategory | null>(null);
   const [gunEnabled, setGunEnabled] = useState(true);
   const [rounds, setRounds] = useState(7);
 
@@ -92,7 +94,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     }
   };
 
-  const handleToggleCat = (cat: GunCategory) => {
+  const handleToggleCat = (cat: GunOptionalCategory) => {
     const res = toggleGunCategory(categories, cat);
     if (res.blockedReason === 'requires_extreme') {
       sfxEngine.playBlocked();
@@ -105,7 +107,6 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     sfxEngine.playTap();
     triggerHaptic('toggle', lowMotion);
     setLockedNotice(false);
-    if (res.categories.length === 0) return;
     setCategories(res.categories);
   };
 
@@ -275,6 +276,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const canAdvanceVotes = session ? canAdvanceGunVotes(session) : false;
 
   const categoryLabels: Record<GunCategory, string> = {
+    random: dict.gun.catRandom,
     friends: dict.gun.catFriends,
     couples: dict.gun.catCouples,
     politics: dict.gun.catPolitics,
@@ -397,10 +399,22 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 {dict.gun.categoriesTitle}
               </p>
+
+              {/* Built-in Always-Active Random Default Pool */}
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--accent-secondary)] bg-[var(--accent-secondary)]/12 px-3 py-1.5">
+                <div className="min-w-0">
+                  <span className="text-xs font-extrabold text-[var(--text-primary)] sm:text-sm">
+                    {dict.gun.randomDefaultLabel}
+                  </span>
+                  <p className="truncate text-[11px] font-medium text-[var(--text-muted)]">
+                    {dict.gun.randomDefaultHint}
+                  </p>
+                </div>
+                <Check className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
+              </div>
+
               <div className="grid grid-cols-3 gap-2">
-                {(
-                  ['friends', 'couples', 'politics', 'extreme', 'gooey', 'freaky'] as GunCategory[]
-                ).map((cat) => {
+                {GUN_OPTIONAL_CATEGORIES.map((cat) => {
                   const active = categories.includes(cat);
                   const locked =
                     (cat === 'gooey' || cat === 'freaky') && !categories.includes('extreme');

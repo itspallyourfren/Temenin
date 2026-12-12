@@ -14,8 +14,6 @@
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build"
   },
   "dependencies": {
-    "@fontsource/bricolage-grotesque": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",

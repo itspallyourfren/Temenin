@@ -6,8 +6,10 @@ import { gunFriendsCards } from './friends';
 import { gunGooeyCards } from './gooey';
 import { gunInsanityCards } from './insanity';
 import { gunPoliticsCards } from './politics';
+import { gunRandomCards } from './random';
 
 export const ALL_GUN_CARDS: GunCard[] = [
+  ...gunRandomCards,
   ...gunFriendsCards,
   ...gunCouplesCards,
   ...gunPoliticsCards,
@@ -18,6 +20,7 @@ export const ALL_GUN_CARDS: GunCard[] = [
 ];
 
 export {
+  gunRandomCards,
   gunFriendsCards,
   gunCouplesCards,
   gunPoliticsCards,
