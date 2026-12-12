@@ -8,8 +8,10 @@ import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirm
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { TurnAnnounceView } from '../../../components/shared/TurnAnnounceView';
+import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
 import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
 import { StageTransition } from '../../../components/ui/StageTransition';
+import { useConfirmGesture } from '../../../components/ui/useConfirmGesture';
 import { ALL_GUN_CARDS } from '../../../content/decks/gunToYourHead';
 import { useI18n } from '../../../content/i18n';
 import {
@@ -192,28 +194,36 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     return () => scene.setRevolverAimed(false);
   }, [scene, triggerModalOpen]);
 
-  const transitionToNextTurn = (next: GunSessionState) => {
-    const commit = () => {
-      setSession(next);
-      setCardExiting(false);
-      if (next.finished) {
-        setPhase('summary');
-      } else {
-        setPhase('turn_announce');
+  const transitionToNextTurn = useCallback(
+    (next: GunSessionState) => {
+      const commit = () => {
+        setSession(next);
+        setCardExiting(false);
+        if (next.finished) {
+          setPhase('summary');
+        } else {
+          setPhase('turn_announce');
+        }
+      };
+      if (lowMotion) {
+        commit();
+        return;
       }
-    };
-    if (lowMotion) {
-      commit();
-      return;
-    }
-    setCardExiting(true);
-    window.setTimeout(commit, 150);
-  };
+      setCardExiting(true);
+      window.setTimeout(commit, 150);
+    },
+    [lowMotion],
+  );
 
-  const handleGunConfirmChoice = () => {
+  const handleGunConfirmChoice = useCallback(() => {
     if (!session || !selectedChoice || cardExiting) return;
     transitionToNextTurn(advanceGunTurn(session));
-  };
+  }, [cardExiting, selectedChoice, session, transitionToNextTurn]);
+
+  const handleDirectCardConfirm = useCallback(() => {
+    if (!session || cardExiting) return;
+    transitionToNextTurn(advanceGunTurn(session));
+  }, [cardExiting, session, transitionToNextTurn]);
 
   const handlePullTrigger = () => {
     if (!session) return;
@@ -274,6 +284,33 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const votesCount = session ? Object.keys(session.currentVotes).length : 0;
   const votesRequired = session ? Math.max(1, Math.ceil(session.aliveIndices.length / 2)) : 1;
   const canAdvanceVotes = session ? canAdvanceGunVotes(session) : false;
+
+  const cardConfirmEnabled =
+    phase === 'decision' &&
+    !cardExiting &&
+    Boolean(session && (session.gunEnabled || (!nextVoterName && canAdvanceVotes)));
+
+  const cardAConfirm = useConfirmGesture({
+    onConfirm: handleDirectCardConfirm,
+    disabled: !cardConfirmEnabled || revealStep < 1,
+    active: !session?.gunEnabled || selectedChoice === 'A',
+    onEngage: () => {
+      if (session?.gunEnabled) setSelectedChoice('A');
+    },
+    pressScale: 0.985,
+    resetKey: activeCard?.id ?? null,
+  });
+
+  const cardBConfirm = useConfirmGesture({
+    onConfirm: handleDirectCardConfirm,
+    disabled: !cardConfirmEnabled || revealStep < 2,
+    active: !session?.gunEnabled || selectedChoice === 'B',
+    onEngage: () => {
+      if (session?.gunEnabled) setSelectedChoice('B');
+    },
+    pressScale: 0.985,
+    resetKey: activeCard?.id ?? null,
+  });
 
   const categoryLabels: Record<GunCategory, string> = {
     random: dict.gun.catRandom,
@@ -559,29 +596,41 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
             {/* Card A */}
             <button
               type="button"
-              disabled={
-                revealStep < 1 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)
-              }
+              disabled={revealStep < 1}
+              onPointerDown={cardAConfirm.bind.onPointerDown}
+              onPointerUp={cardAConfirm.bind.onPointerUp}
+              onPointerLeave={cardAConfirm.bind.onPointerLeave}
+              onPointerCancel={cardAConfirm.bind.onPointerCancel}
+              onKeyDown={cardAConfirm.bind.onKeyDown}
+              onKeyUp={cardAConfirm.bind.onKeyUp}
               onClick={() => {
                 if (phase !== 'decision') return;
-                if (session.gunEnabled) {
-                  sfxEngine.playTap();
-                  triggerHaptic('tap', lowMotion);
-                  setSelectedChoice('A');
-                } else {
+                if (cardConfirmEnabled) {
+                  cardAConfirm.bind.onClick();
+                } else if (!session.gunEnabled) {
                   handleSequentialVote('A');
                 }
               }}
-              style={{ containerType: 'size' }}
-              className={`tactile-card btn-bouncy pointer-events-auto flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between p-3.5 text-left sm:p-5 ${
+              style={{
+                containerType: 'size',
+                transform: cardAConfirm.transformStyle,
+                boxShadow: cardAConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
+              }}
+              className={`tactile-card btn-bouncy pointer-events-auto relative flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between overflow-hidden p-3.5 text-left sm:p-5 ${
                 revealStep < 1
                   ? 'opacity-30'
                   : selectedChoice === 'A'
                     ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]'
                     : 'hover:border-[var(--accent-primary)]'
-              }`}
+              } ${cardAConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
             >
-              <div className="flex items-center justify-between">
+              <CardConfirmOverlay
+                holding={cardAConfirm.holding}
+                progress={cardAConfirm.progress}
+                armed={cardAConfirm.armed}
+                accentVar="var(--accent-primary)"
+              />
+              <div className="relative z-10 flex items-center justify-between">
                 <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent-primary)]">
                   {dict.gun.optionA}
                 </span>
@@ -591,10 +640,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                   </span>
                 )}
               </div>
-              <p className="fluid-prompt my-auto font-display font-bold text-[var(--text-primary)]">
+              <p className="fluid-prompt relative z-10 my-auto font-display font-bold text-[var(--text-primary)]">
                 {revealStep >= 1 ? activeCard.optionA[locale] : '???'}
               </p>
-              <span className="text-[11px] font-bold text-[var(--text-muted)]">
+              <span className="relative z-10 text-[11px] font-bold text-[var(--text-muted)]">
                 {currentPlayerName}
               </span>
             </button>
@@ -620,29 +669,41 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
             {/* Card B */}
             <button
               type="button"
-              disabled={
-                revealStep < 2 || (phase === 'decision' && !session.gunEnabled && !nextVoterName)
-              }
+              disabled={revealStep < 2}
+              onPointerDown={cardBConfirm.bind.onPointerDown}
+              onPointerUp={cardBConfirm.bind.onPointerUp}
+              onPointerLeave={cardBConfirm.bind.onPointerLeave}
+              onPointerCancel={cardBConfirm.bind.onPointerCancel}
+              onKeyDown={cardBConfirm.bind.onKeyDown}
+              onKeyUp={cardBConfirm.bind.onKeyUp}
               onClick={() => {
                 if (phase !== 'decision') return;
-                if (session.gunEnabled) {
-                  sfxEngine.playTap();
-                  triggerHaptic('tap', lowMotion);
-                  setSelectedChoice('B');
-                } else {
+                if (cardConfirmEnabled) {
+                  cardBConfirm.bind.onClick();
+                } else if (!session.gunEnabled) {
                   handleSequentialVote('B');
                 }
               }}
-              style={{ containerType: 'size' }}
-              className={`tactile-card btn-bouncy pointer-events-auto flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between p-3.5 text-left sm:p-5 ${
+              style={{
+                containerType: 'size',
+                transform: cardBConfirm.transformStyle,
+                boxShadow: cardBConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
+              }}
+              className={`tactile-card btn-bouncy pointer-events-auto relative flex h-full min-h-[7.5rem] max-h-[17.5rem] flex-col justify-between overflow-hidden p-3.5 text-left sm:p-5 ${
                 revealStep < 2
                   ? 'opacity-30'
                   : selectedChoice === 'B'
                     ? 'border-[var(--accent-secondary)] ring-2 ring-[var(--accent-secondary)]'
                     : 'hover:border-[var(--accent-secondary)]'
-              }`}
+              } ${cardBConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
             >
-              <div className="flex items-center justify-between">
+              <CardConfirmOverlay
+                holding={cardBConfirm.holding}
+                progress={cardBConfirm.progress}
+                armed={cardBConfirm.armed}
+                accentVar="var(--accent-secondary)"
+              />
+              <div className="relative z-10 flex items-center justify-between">
                 <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent-secondary)]">
                   {dict.gun.optionB}
                 </span>
@@ -652,10 +713,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                   </span>
                 )}
               </div>
-              <p className="fluid-prompt my-auto font-display font-bold text-[var(--text-primary)]">
+              <p className="fluid-prompt relative z-10 my-auto font-display font-bold text-[var(--text-primary)]">
                 {revealStep >= 2 ? activeCard.optionB[locale] : '???'}
               </p>
-              <span className="text-[11px] font-bold text-[var(--text-muted)]">
+              <span className="relative z-10 text-[11px] font-bold text-[var(--text-muted)]">
                 {activeCard.tags.map((t) => categoryLabels[t]).join(' · ')}
               </span>
             </button>

@@ -14,8 +14,10 @@ import { TabletopShell } from '../../../components/layout/TabletopShell';
 import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
+import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
 import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
 import { StageTransition } from '../../../components/ui/StageTransition';
+import { useConfirmGesture } from '../../../components/ui/useConfirmGesture';
 import { ALL_TALKATIVE_CARDS } from '../../../content/decks/talkative';
 import { useI18n } from '../../../content/i18n';
 import {
@@ -134,6 +136,13 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
   useEffect(() => {
     nextCardRef.current = handleNextCard;
   }, [handleNextCard]);
+
+  const cardConfirm = useConfirmGesture({
+    onConfirm: handleNextCard,
+    disabled: phase !== 'play' || cardExiting,
+    pressScale: 0.985,
+    resetKey: activeCard && session ? `${activeCard.id}-${session.currentCardIndex}` : null,
+  });
 
   // Direct 3D clicking on East table Center Deck
   useEffect(() => {
@@ -351,13 +360,27 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
           className="pointer-events-auto mx-auto flex h-full max-h-[25rem] w-full max-w-2xl flex-col justify-center"
         >
           <div
-            style={{ containerType: 'size' }}
-            className={`tactile-card flex h-full w-full flex-col justify-between p-5 sm:p-7 ${
+            role="button"
+            tabIndex={0}
+            aria-label={dict.confirm.doneNext}
+            {...cardConfirm.bind}
+            style={{
+              containerType: 'size',
+              transform: cardConfirm.transformStyle,
+              boxShadow: cardConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
+            }}
+            className={`tactile-card relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-5 sm:p-7 ${
               activeCard.isInsanity ? 'cb-pattern-hatch border-[var(--accent-insanity)]' : ''
-            }`}
+            } ${cardConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
           >
+            <CardConfirmOverlay
+              holding={cardConfirm.holding}
+              progress={cardConfirm.progress}
+              armed={cardConfirm.armed}
+              accentVar="var(--accent-secondary)"
+            />
             {/* Top-Left: Game Name | Top-Right: Player Name ONLY (no status/role!) */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className="font-display text-sm font-extrabold text-[var(--accent-secondary)]">
                 {dict.games.talkative.title}
               </span>
@@ -368,12 +391,12 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
               )}
             </div>
 
-            <p className="fluid-prompt my-auto py-3 text-center font-display font-bold text-[var(--text-primary)]">
+            <p className="fluid-prompt relative z-10 my-auto py-3 text-center font-display font-bold text-[var(--text-primary)]">
               {activeCard.text[locale]}
             </p>
 
             {/* Bottom-Left: Mode ONLY | Bottom-Right: Round info */}
-            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
+            <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
               <span>{currentModeLabel}</span>
               <span className="font-mono-num">
                 {session.playStyle === 'turn'

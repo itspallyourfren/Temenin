@@ -8,8 +8,10 @@ import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirm
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { TurnAnnounceView } from '../../../components/shared/TurnAnnounceView';
+import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
 import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
 import { StageTransition } from '../../../components/ui/StageTransition';
+import { useConfirmGesture } from '../../../components/ui/useConfirmGesture';
 import { ALL_SPILL_CARDS } from '../../../content/decks/spillOrThrill';
 import { useI18n } from '../../../content/i18n';
 import {
@@ -149,7 +151,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     };
   }, [isRolling, phase, scene, session?.choiceMode]);
 
-  const handleCompleteTurn = () => {
+  const handleCompleteTurn = useCallback(() => {
     if (!session || cardExiting) return;
     const finishAdvance = () => {
       const next = advanceSpillTurn(session);
@@ -170,7 +172,14 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
 
     setCardExiting(true);
     window.setTimeout(finishAdvance, 150);
-  };
+  }, [cardExiting, lowMotion, session]);
+
+  const cardConfirm = useConfirmGesture({
+    onConfirm: handleCompleteTurn,
+    disabled: phase !== 'prompt_active' || cardExiting,
+    pressScale: 0.985,
+    resetKey: activeCard?.id ?? null,
+  });
 
   const currentPlayerName = session
     ? (session.players[session.currentPlayerIndex] ?? 'Player')
@@ -513,13 +522,29 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
           className="pointer-events-auto mx-auto flex h-full max-h-[25rem] w-full max-w-2xl flex-col justify-center"
         >
           <div
-            style={{ containerType: 'size' }}
-            className={`tactile-card flex h-full w-full flex-col justify-between p-5 sm:p-7 ${
+            role="button"
+            tabIndex={0}
+            aria-label={dict.confirm.doneNext}
+            {...cardConfirm.bind}
+            style={{
+              containerType: 'size',
+              transform: cardConfirm.transformStyle,
+              boxShadow: cardConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
+            }}
+            className={`tactile-card relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-5 sm:p-7 ${
               activeCard.tier === 'insanity' ? 'cb-pattern-hatch border-[var(--accent-insanity)]' : ''
-            }`}
+            } ${cardConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
           >
+            <CardConfirmOverlay
+              holding={cardConfirm.holding}
+              progress={cardConfirm.progress}
+              armed={cardConfirm.armed}
+              accentVar={
+                activeCard.kind === 'truth' ? 'var(--accent-primary)' : 'var(--accent-secondary)'
+              }
+            />
             {/* Clean Card Header: SPILL / THRILL (untranslated) + Player Name */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span
                 className="font-display text-sm font-extrabold uppercase tracking-widest"
                 style={{
@@ -536,12 +561,12 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               </span>
             </div>
 
-            <p className="fluid-prompt my-auto py-3 text-center font-display font-bold text-[var(--text-primary)]">
+            <p className="fluid-prompt relative z-10 my-auto py-3 text-center font-display font-bold text-[var(--text-primary)]">
               {activeCard.text[locale]}
             </p>
 
             {/* Clean Card Footer: Mode + Round */}
-            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
+            <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
               <span>{tierLabel(activeCard.tier)}</span>
               <span className="font-mono-num">
                 {session.currentRound}/{session.totalRounds}
