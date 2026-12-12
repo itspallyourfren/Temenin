@@ -9,7 +9,6 @@ export interface I18nDictionary {
     installPwa: string;
     landscapeHint: string;
     dismiss: string;
-    insanityBadge: string;
     back: string;
     startGame: string;
     nextTurn: string;
@@ -204,7 +203,6 @@ export const idDict: I18nDictionary = {
     installPwa: 'Simpan Offline',
     landscapeHint: 'Enaknya putar ke Landscape biar dua kartunya lega.',
     dismiss: 'Oke',
-    insanityBadge: 'INSANITY',
     back: 'Kembali',
     startGame: 'Mulai Main',
     nextTurn: 'Lanjut',

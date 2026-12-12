@@ -403,8 +403,8 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
               boxShadow: cardConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
             }}
             className={`tactile-card relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-5 sm:p-7 ${
-              activeCard.isInsanity ? 'cb-pattern-hatch border-[var(--accent-insanity)]' : ''
-            } ${cardConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
+              cardConfirm.justCompleted ? 'anim-confirm-pop' : ''
+            }`}
           >
             <CardConfirmOverlay
               holding={cardConfirm.holding}

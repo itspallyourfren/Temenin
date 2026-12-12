@@ -392,6 +392,11 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     freaky: dict.gun.catFreaky,
   };
 
+  const sessionModeLabel =
+    !session || session.categories.length === 0
+      ? dict.gun.catRandom
+      : session.categories.map((t) => categoryLabels[t]).join(' · ');
+
   return (
     <TabletopShell
       title={dict.games.gunToYourHead.title}
@@ -634,7 +639,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                   {dict.common.turnOf}: {currentPlayerName}
                 </span>
                 <span className="shrink-0 text-[11px] font-bold uppercase text-[var(--text-muted)]">
-                  {activeCard.tags.map((t) => categoryLabels[t]).join(' · ')}
+                  {sessionModeLabel}
                 </span>
               </>
             )}
@@ -766,7 +771,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                 {revealStep >= 2 ? activeCard.optionB[locale] : '???'}
               </p>
               <span className="relative z-10 text-[11px] font-bold text-[var(--text-muted)]">
-                {activeCard.tags.map((t) => categoryLabels[t]).join(' · ')}
+                {sessionModeLabel}
               </span>
             </button>
           </div>

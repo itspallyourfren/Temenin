@@ -209,10 +209,9 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     ? (session.players[session.currentPlayerIndex] ?? 'Player')
     : '';
 
-  const tierLabel = (t: SpillCard['tier']): string => {
+  const tierLabel = (t: SpillTier): string => {
     if (t === 'sparks') return dict.spill.tierSparks;
     if (t === 'extreme') return dict.spill.tierExtreme;
-    if (t === 'insanity') return dict.app.insanityBadge;
     return dict.spill.tierDefault;
   };
 
@@ -521,8 +520,8 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               boxShadow: cardConfirm.holding ? '0px 0px 0px rgba(0,0,0,0)' : undefined,
             }}
             className={`tactile-card relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden p-5 sm:p-7 ${
-              activeCard.tier === 'insanity' ? 'cb-pattern-hatch border-[var(--accent-insanity)]' : ''
-            } ${cardConfirm.justCompleted ? 'anim-confirm-pop' : ''}`}
+              cardConfirm.justCompleted ? 'anim-confirm-pop' : ''
+            }`}
           >
             <CardConfirmOverlay
               holding={cardConfirm.holding}
@@ -554,9 +553,9 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               {activeCard.text[locale]}
             </p>
 
-            {/* Clean Card Footer: Mode + Round */}
+            {/* Clean Card Footer: Session Mode + Round */}
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
-              <span>{tierLabel(activeCard.tier)}</span>
+              <span>{tierLabel(session.tier)}</span>
               <span className="font-mono-num">
                 {session.currentRound}/{session.totalRounds}
               </span>

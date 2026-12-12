@@ -11,7 +11,6 @@ export const enDict: I18nDictionary = {
     installPwa: 'Save Offline',
     landscapeHint: 'Landscape feels roomier so both cards sit side by side.',
     dismiss: 'Got it',
-    insanityBadge: 'INSANITY',
     back: 'Back',
     startGame: 'Start Game',
     nextTurn: 'Next',

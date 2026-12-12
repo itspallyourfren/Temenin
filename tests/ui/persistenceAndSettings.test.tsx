@@ -138,4 +138,20 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     fireEvent.click(lowGraphicsSwitch);
     expect(useAppStore.getState().graphicsTier).toBe('2d');
   });
+
+  it('never leaks INSANITY or carryover tier labels on active cards, always showing the chosen game mode', () => {
+    useAppStore.setState({ insanityEnabled: true });
+
+    render(<SpillOrThrillGame onBack={vi.fn()} onOpenSettings={vi.fn()} scene={noopScene} />);
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Baper / Sparks' }));
+    fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
+    fireEvent.click(screen.getByRole('button', { name: /SPILL/i }));
+
+    const card = screen.getByRole('button', { name: /Selesai & Lanjut/i });
+    expect(card.textContent).toContain('Baper / Sparks');
+    expect(card.textContent).not.toMatch(/INSANITY/i);
+    expect(card.className).not.toContain('cb-pattern-hatch');
+  });
 });
