@@ -745,7 +745,11 @@ export class ThreeTabletopEngine {
 
   private isInteractiveUiTarget(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
-    return target.closest('button, input, select, textarea, a, [role="dialog"]') !== null;
+    return (
+      target.closest(
+        'button, input, select, textarea, a, [role="dialog"], [role="button"], .tactile-card',
+      ) !== null
+    );
   }
 
   private handlePointerMove = (e: PointerEvent): void => {

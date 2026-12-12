@@ -77,6 +77,15 @@ describe('Direct Card Press Confirmation across all active games', () => {
     expect(screen.getByText('1/50')).toBeTruthy();
     const card = screen.getByRole('button', { name: /Selesai & Lanjut/i });
 
+    // Single quick click / short press in hold mode must NOT advance the card
+    fireEvent.pointerDown(card);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.pointerUp(card);
+    fireEvent.click(card);
+    expect(screen.getByText('1/50')).toBeTruthy();
+
     // Hold mode: hold card >= 600ms -> advances to 2/50
     fireEvent.pointerDown(card);
     act(() => {
