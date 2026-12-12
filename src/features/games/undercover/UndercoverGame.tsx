@@ -1,7 +1,23 @@
 import { useEffect, useState } from 'react';
-import { HelpCircle, Minus, Plus, Search, ShieldCheck, Trophy, UserX } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  EyeOff,
+  HelpCircle,
+  Minus,
+  Plus,
+  Scale,
+  ShieldCheck,
+  Trophy,
+  Users,
+  UserX,
+  Vote,
+} from 'lucide-react';
 import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
+import { ModalFrame } from '../../../components/layout/ModalFrame';
 import { TabletopShell } from '../../../components/layout/TabletopShell';
 import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
@@ -18,6 +34,8 @@ import {
   getMaxUndercoverCount,
   getRecommendedUndercoverCount,
   submitMrWhiteGuess,
+  tallyUndercoverBallots,
+  type UndercoverBallotTally,
   type UndercoverRole,
   type UndercoverSessionState,
   type UndercoverTopic,
@@ -35,6 +53,8 @@ type UndercoverPhase =
   | 'setup_rules'
   | 'reveal_pass'
   | 'discuss_vote'
+  | 'secret_vote_pass'
+  | 'vote_tally'
   | 'mr_white_guess'
   | 'reveal_elim'
   | 'summary';
@@ -46,6 +66,9 @@ interface SavedUndercoverState {
   topic: UndercoverTopic;
   revealIndex: number;
   usedPairIds: string[];
+  voterStepIdx?: number;
+  ballots?: Record<number, number | null>;
+  lastTally?: UndercoverBallotTally | null;
   session: UndercoverSessionState | null;
 }
 
@@ -78,8 +101,21 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
   const [session, setSession] = useState<UndercoverSessionState | null>(
     () => savedInit?.session ?? null,
   );
+  const [voterStepIdx, setVoterStepIdx] = useState<number>(() => savedInit?.voterStepIdx ?? 0);
+  const [ballots, setBallots] = useState<Record<number, number | null>>(
+    () => savedInit?.ballots ?? {},
+  );
+  const [lastTally, setLastTally] = useState<UndercoverBallotTally | null>(
+    () => savedInit?.lastTally ?? null,
+  );
 
   const [selectedVoteIndex, setSelectedVoteIndex] = useState<number | null>(null);
+  const [perPlayerConfirmOpen, setPerPlayerConfirmOpen] = useState(false);
+  const [voteUnlockedKey, setVoteUnlockedKey] = useState<string | null>(null);
+  /** undefined = not chosen yet, null = explicit abstain, number = chosen player index */
+  const [pendingBallotChoice, setPendingBallotChoice] = useState<number | null | undefined>(
+    undefined,
+  );
   const [mrWhiteInput, setMrWhiteInput] = useState('');
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
@@ -95,13 +131,29 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
       topic,
       revealIndex,
       usedPairIds,
+      voterStepIdx,
+      ballots,
+      lastTally,
       session,
     });
-  }, [phase, safeUcCount, effectiveMrWhite, topic, revealIndex, usedPairIds, session]);
+  }, [
+    phase,
+    safeUcCount,
+    effectiveMrWhite,
+    topic,
+    revealIndex,
+    usedPairIds,
+    voterStepIdx,
+    ballots,
+    lastTally,
+    session,
+  ]);
 
   const isMatchActive =
     phase === 'reveal_pass' ||
     phase === 'discuss_vote' ||
+    phase === 'secret_vote_pass' ||
+    phase === 'vote_tally' ||
     phase === 'mr_white_guess' ||
     phase === 'reveal_elim';
 
@@ -126,16 +178,23 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
     setSession(next);
     setUsedPairIds((prev) => [...prev.slice(-60), next.pairId]);
     setRevealIndex(0);
+    setVoterStepIdx(0);
+    setBallots({});
+    setLastTally(null);
     setSelectedVoteIndex(null);
+    setPerPlayerConfirmOpen(false);
+    setVoteUnlockedKey(null);
+    setPendingBallotChoice(undefined);
     setMrWhiteInput('');
     setPhase('reveal_pass');
   };
 
-  const handleConfirmVote = () => {
-    if (!session || selectedVoteIndex === null) return;
-    const next = eliminateUndercoverPlayer(session, selectedVoteIndex);
+  const applyElimination = (targetIndex: number) => {
+    if (!session) return;
+    const next = eliminateUndercoverPlayer(session, targetIndex);
     setSession(next);
     setSelectedVoteIndex(null);
+    setLastTally(null);
     if (next.pendingMrWhiteGuessIndex !== null) {
       setMrWhiteInput('');
       setPhase('mr_white_guess');
@@ -144,6 +203,22 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
     } else {
       setPhase('reveal_elim');
     }
+  };
+
+  const handleConfirmVote = () => {
+    if (selectedVoteIndex === null) return;
+    applyElimination(selectedVoteIndex);
+  };
+
+  const startPerPlayerVoting = () => {
+    setPerPlayerConfirmOpen(false);
+    setSelectedVoteIndex(null);
+    setVoterStepIdx(0);
+    setBallots({});
+    setLastTally(null);
+    setVoteUnlockedKey(null);
+    setPendingBallotChoice(undefined);
+    setPhase('secret_vote_pass');
   };
 
   const handleMrWhiteSubmit = () => {
@@ -174,6 +249,10 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
   };
 
   const revealPlayer = session?.players[revealIndex];
+  const alivePlayers = session ? session.players.filter((p) => p.alive) : [];
+  const currentVoter = alivePlayers[voterStepIdx];
+  const voteTurnKey = session ? `uc-sv-${session.round}-${voterStepIdx}` : 'none';
+  const isVoteUnlocked = voteUnlockedKey === voteTurnKey;
   const lastElimPlayer =
     session && session.lastEliminatedIndex !== null
       ? session.players[session.lastEliminatedIndex]
@@ -354,6 +433,8 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
           holdToPeekLabel={dict.curtain.holdToPeek}
           releaseToHideHint={dict.curtain.releaseToHide}
           peekFirstHint={dict.curtain.peekFirstHint}
+          exitLabel={dict.app.back}
+          onRequestExit={handleRequestBack}
           confirmLabel={
             revealIndex + 1 < session.players.length
               ? dict.curtain.confirmPass
@@ -391,7 +472,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
         />
       )}
 
-      {/* Step 4: Speaking Order + Vote Suspect */}
+      {/* Step 4A: Waktunya Voting (Direct Group Consensus + Optional Per-Player Secret Voting) */}
       {phase === 'discuss_vote' && session && (
         <StageTransition
           transitionKey={`uc-vote-${session.round}`}
@@ -414,18 +495,40 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
             ))}
           </div>
 
-          {/* Alive Players Voting Grid */}
-          <div className="tactile-card flex flex-col gap-2.5 p-3.5 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-[var(--accent-primary)]" />
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-primary)] sm:text-sm">
-                  {dict.undercover.voteTitle}
-                </p>
+          {/* Main "Waktunya Voting" Card */}
+          <div className="tactile-card flex flex-col gap-3 p-3.5 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-strong)] pb-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]">
+                  <Vote className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-base font-extrabold text-[var(--text-primary)] sm:text-lg">
+                      {dict.undercover.voteTitle}
+                    </h2>
+                    <span className="tactile-chip border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono-num text-[11px] font-extrabold text-[var(--text-muted)]">
+                      {alivePlayers.length}/{session.players.length}
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[var(--text-muted)]">
+                    {dict.undercover.voteSubtitle}
+                  </p>
+                </div>
               </div>
-              <span className="font-mono-num text-xs font-bold text-[var(--text-muted)]">
-                {session.players.filter((p) => p.alive).length}/{session.players.length}
-              </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setPerPlayerConfirmOpen(true);
+                }}
+                className="tactile-control btn-bouncy flex h-9 shrink-0 items-center gap-1.5 border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] px-3 text-xs font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-secondary)] hover:bg-[var(--accent-secondary)] hover:text-[var(--text-on-accent)]"
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>{dict.undercover.perPlayerVoteBtn}</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -441,7 +544,7 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
                       triggerHaptic('toggle', lowMotion);
                       setSelectedVoteIndex(selected ? null : p.index);
                     }}
-                    className={`tactile-control btn-bouncy flex flex-col items-start justify-between border-2 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`tactile-control btn-bouncy flex items-center justify-between gap-2 border-2 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40 ${
                       selected
                         ? 'border-[var(--border-ink)] bg-[var(--accent-danger)] text-[var(--text-on-accent)]'
                         : p.alive
@@ -449,14 +552,271 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
                           : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] line-through'
                     }`}
                   >
-                    <span className="w-full truncate text-sm font-extrabold">{p.name}</span>
-                    {!p.alive && (
-                      <span className="mt-0.5 text-[11px] font-bold">{roleLabel(p.role)}</span>
-                    )}
+                    <div className="min-w-0">
+                      <span className="block truncate text-sm font-extrabold">{p.name}</span>
+                      {!p.alive && (
+                        <span className="mt-0.5 block text-[11px] font-bold">
+                          {roleLabel(p.role)}
+                        </span>
+                      )}
+                    </div>
+                    {selected && <Check className="h-4 w-4 shrink-0" />}
                   </button>
                 );
               })}
             </div>
+          </div>
+        </StageTransition>
+      )}
+
+      {/* Step 4B: Per-Player Secret Voting behind Pitch-Dark Anti-Peek Curtain */}
+      {phase === 'secret_vote_pass' &&
+        session &&
+        currentVoter &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-testid="undercover-secret-vote-curtain"
+            className="pointer-events-auto fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] flex-col justify-between overflow-hidden bg-[#171412] px-4 py-5 text-[#FCF8F2] select-none sm:px-8 sm:py-7"
+          >
+            {/* Top bar with persistent Exit button & voter step */}
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfxEngine.playTap();
+                    triggerHaptic('tap', lowMotion);
+                    handleRequestBack();
+                  }}
+                  aria-label={dict.app.back}
+                  className="tactile-control btn-bouncy flex h-9 items-center gap-1.5 border-2 border-[#463C35] bg-[#241E1B] px-3 text-xs font-bold text-[#FCF8F2] hover:border-[#DC937B]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>{dict.app.back}</span>
+                </button>
+                <span className="shrink-0 rounded-[6px] border-2 border-[#463C35] bg-[#241E1B] px-3 py-1 font-mono-num text-xs font-extrabold text-[#E5D7C6]">
+                  {voterStepIdx + 1}/{alivePlayers.length}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D5A86E]">
+                  <Vote className="h-3.5 w-3.5" />
+                  {dict.undercover.secretVoteTurnLabel} · {dict.curtain.passTo}
+                </p>
+                <h2 className="truncate font-display text-2xl font-extrabold text-[#FCF8F2] sm:text-3xl">
+                  {currentVoter.name}
+                </h2>
+              </div>
+            </div>
+
+            {/* Center: Locked Anti-Peek Gate OR Secret Ballot Picker */}
+            <div className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col items-center justify-center py-3">
+              {!isVoteUnlocked ? (
+                <div className="flex w-full flex-col items-center gap-4 rounded-[10px] border-2 border-[#3E352F] bg-[#1F1A18] p-6 text-center">
+                  <EyeOff className="h-9 w-9 text-[#9E8E81]" />
+                  <p className="text-sm font-semibold text-[#BFB1A4]">
+                    {dict.curtain.releaseToHide}
+                  </p>
+                  <HoldConfirmButton
+                    label={dict.undercover.secretVoteOpenBtn}
+                    onConfirm={() => {
+                      setPendingBallotChoice(undefined);
+                      setVoteUnlockedKey(voteTurnKey);
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="flex w-full flex-col gap-3 rounded-[10px] border-2 border-[#DC937B] bg-[#241E1B] p-4 sm:p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#E5D7C6]">
+                    {dict.undercover.secretVotePrompt}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {alivePlayers
+                      .filter((p) => p.index !== currentVoter.index)
+                      .map((p) => {
+                        const chosen = pendingBallotChoice === p.index;
+                        return (
+                          <button
+                            key={p.index}
+                            type="button"
+                            onClick={() => {
+                              sfxEngine.playTap();
+                              triggerHaptic('toggle', lowMotion);
+                              setPendingBallotChoice(p.index);
+                            }}
+                            className={`tactile-control btn-bouncy flex items-center justify-between gap-1.5 border-2 px-3 py-2.5 text-left text-xs font-extrabold sm:text-sm ${
+                              chosen
+                                ? 'border-[#FCF8F2] bg-[var(--accent-danger)] text-[#FCF8F2]'
+                                : 'border-[#463C35] bg-[#1B1614] text-[#FCF8F2] hover:border-[#DC937B]'
+                            }`}
+                          >
+                            <span className="truncate">{p.name}</span>
+                            {chosen && <Check className="h-4 w-4 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                  </div>
+
+                  {/* Explicit Abstain Option */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sfxEngine.playTap();
+                      triggerHaptic('toggle', lowMotion);
+                      setPendingBallotChoice(null);
+                    }}
+                    className={`tactile-control btn-bouncy flex items-center justify-between gap-2 border-2 px-3 py-2.5 text-left ${
+                      pendingBallotChoice === null
+                        ? 'border-[#FCF8F2] bg-[#463C35] text-[#FCF8F2]'
+                        : 'border-[#3E352F] bg-[#1B1614] text-[#BFB1A4] hover:border-[#9E8E81]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Ban className="h-4 w-4 shrink-0" />
+                      <div>
+                        <div className="text-xs font-extrabold sm:text-sm">
+                          {dict.undercover.secretVoteAbstain}
+                        </div>
+                        <div className="text-[11px] opacity-80">
+                          {dict.undercover.secretVoteAbstainDesc}
+                        </div>
+                      </div>
+                    </div>
+                    {pendingBallotChoice === null && <Check className="h-4 w-4 shrink-0" />}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Hold Confirm Lock Ballot */}
+            <div className="mx-auto w-full max-w-xl">
+              {isVoteUnlocked && (
+                <HoldConfirmButton
+                  disabled={pendingBallotChoice === undefined}
+                  label={
+                    voterStepIdx + 1 < alivePlayers.length
+                      ? dict.undercover.secretVoteLockNext
+                      : dict.undercover.secretVoteLockFinish
+                  }
+                  onConfirm={() => {
+                    if (pendingBallotChoice === undefined) return;
+                    const nextBallots: Record<number, number | null> = {
+                      ...ballots,
+                      [currentVoter.index]: pendingBallotChoice,
+                    };
+                    setBallots(nextBallots);
+                    setVoteUnlockedKey(null);
+                    setPendingBallotChoice(undefined);
+
+                    if (voterStepIdx + 1 < alivePlayers.length) {
+                      setVoterStepIdx(voterStepIdx + 1);
+                    } else {
+                      const tally = tallyUndercoverBallots(session.players, nextBallots);
+                      setLastTally(tally);
+                      setPhase('vote_tally');
+                    }
+                  }}
+                />
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Step 4C: Per-Player Secret Voting Tally Result (Eliminated OR Draw) */}
+      {phase === 'vote_tally' && session && lastTally && (
+        <StageTransition
+          transitionKey={`uc-tally-${session.round}`}
+          variant="pop"
+          className="pointer-events-auto mx-auto w-full max-w-xl"
+        >
+          <div className="tactile-card flex flex-col gap-3.5 p-5 text-center sm:p-6">
+            <div className="flex flex-col items-center gap-1.5">
+              {lastTally.isDraw ? (
+                <Scale className="h-9 w-9 text-[var(--accent-warm)]" />
+              ) : (
+                <UserX className="h-9 w-9 text-[var(--accent-danger)]" />
+              )}
+              <h2 className="font-display text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
+                {lastTally.isDraw
+                  ? dict.undercover.tallyDrawTitle
+                  : `${dict.undercover.tallyOutTitle}: ${session.players[lastTally.eliminatedIndex!]?.name}`}
+              </h2>
+              {lastTally.isDraw && (
+                <p className="max-w-md text-xs font-medium text-[var(--text-muted)]">
+                  {dict.undercover.tallyDrawDesc}
+                </p>
+              )}
+            </div>
+
+            {/* Vote breakdown grid */}
+            <div className="grid grid-cols-2 gap-2 text-left sm:grid-cols-3">
+              {[...alivePlayers]
+                .sort((a, b) => (lastTally.counts[b.index] ?? 0) - (lastTally.counts[a.index] ?? 0))
+                .map((p) => {
+                  const count = lastTally.counts[p.index] ?? 0;
+                  const isTop = count > 0 && count === lastTally.topVotes;
+                  return (
+                    <div
+                      key={p.index}
+                      className={`flex items-center justify-between gap-2 rounded-[6px] border-2 px-2.5 py-2 text-xs ${
+                        isTop && !lastTally.isDraw
+                          ? 'border-[var(--accent-danger)] bg-[var(--accent-danger)]/10 font-extrabold text-[var(--text-primary)]'
+                          : isTop
+                            ? 'border-[var(--accent-warm)] bg-[var(--accent-warm)]/10 font-extrabold text-[var(--text-primary)]'
+                            : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] font-bold text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span className="truncate">{p.name}</span>
+                      <span className="shrink-0 font-mono-num text-[var(--text-muted)]">
+                        {count} {dict.undercover.tallyVoteUnit}
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+
+            {lastTally.abstainCount > 0 && (
+              <p className="text-xs font-bold text-[var(--text-muted)]">
+                {dict.undercover.tallyAbstainLabel}:{' '}
+                <span className="font-mono-num text-[var(--text-primary)]">
+                  {lastTally.abstainCount}
+                </span>
+              </p>
+            )}
+
+            {lastTally.isDraw ? (
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setSession(advanceUndercoverRound(session));
+                  setLastTally(null);
+                  setPhase('discuss_vote');
+                }}
+                className="tactile-control btn-bouncy mt-1 flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] text-sm font-extrabold text-[var(--text-on-accent)]"
+              >
+                {dict.undercover.nextRoundBtn}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playConfirmDone();
+                  triggerHaptic('confirm', lowMotion);
+                  if (lastTally.eliminatedIndex !== null) {
+                    applyElimination(lastTally.eliminatedIndex);
+                  }
+                }}
+                className="tactile-control btn-bouncy mt-1 flex h-11 w-full items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-danger)] text-sm font-extrabold text-[var(--text-on-accent)]"
+              >
+                {dict.undercover.tallyRevealRoleBtn} ·{' '}
+                {session.players[lastTally.eliminatedIndex!]?.name}
+              </button>
+            )}
           </div>
         </StageTransition>
       )}
@@ -621,6 +981,45 @@ export function UndercoverGame({ onBack, onOpenSettings }: UndercoverGameProps) 
             </div>
           </div>
         </StageTransition>
+      )}
+
+      {perPlayerConfirmOpen && (
+        <ModalFrame
+          title={dict.undercover.perPlayerConfirmTitle}
+          onClose={() => setPerPlayerConfirmOpen(false)}
+          closeLabel={dict.settings.close}
+          maxWidthClass="max-w-md"
+        >
+          <div className="flex flex-col gap-4">
+            <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+              {dict.undercover.perPlayerConfirmBody}
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setPerPlayerConfirmOpen(false);
+                }}
+                className="tactile-control btn-bouncy flex h-11 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-extrabold text-[var(--text-primary)] sm:text-sm"
+              >
+                {dict.undercover.perPlayerConfirmCancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playConfirmDone();
+                  triggerHaptic('confirm', lowMotion);
+                  startPerPlayerVoting();
+                }}
+                className="tactile-control btn-bouncy flex h-11 items-center justify-center border-2 border-[var(--border-ink)] bg-[var(--accent-secondary)] px-3 text-xs font-extrabold text-[var(--text-on-accent)] sm:text-sm"
+              >
+                {dict.undercover.perPlayerConfirmStart}
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
       )}
 
       {exitModalOpen && (

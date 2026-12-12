@@ -7,6 +7,7 @@ import {
   getMaxUndercoverCount,
   getRecommendedUndercoverCount,
   submitMrWhiteGuess,
+  tallyUndercoverBallots,
 } from '../../src/engine/undercover';
 
 describe('undercover engine', () => {
@@ -98,5 +99,65 @@ describe('undercover engine', () => {
     const afterVote = eliminateUndercoverPlayer(session, citizen.index);
     expect(afterVote.winner).toBe('infiltrators');
     expect(afterVote.finished).toBe(true);
+  });
+
+  it('tallies per-player ballots accurately across plurality winner, player ties, and abstain draws', () => {
+    const session = createUndercoverSession({
+      players: ['Ayu', 'Budi', 'Citra', 'Deni', 'Eka'],
+      undercoverCount: 1,
+      mrWhiteEnabled: false,
+      topic: 'all',
+      pairs: ALL_UNDERCOVER_PAIRS,
+    });
+
+    // Clear plurality winner (3 votes for Budi vs 1 for Citra vs 1 abstain)
+    const clearWin = tallyUndercoverBallots(session.players, {
+      0: 1,
+      1: 2,
+      2: 1,
+      3: 1,
+      4: null,
+    });
+    expect(clearWin.isDraw).toBe(false);
+    expect(clearWin.eliminatedIndex).toBe(1);
+    expect(clearWin.counts[1]).toBe(3);
+    expect(clearWin.abstainCount).toBe(1);
+
+    // 2-way tie between players -> draw
+    const playerTie = tallyUndercoverBallots(session.players, {
+      0: 1,
+      1: 2,
+      2: 1,
+      3: 2,
+      4: null,
+    });
+    expect(playerTie.isDraw).toBe(true);
+    expect(playerTie.eliminatedIndex).toBeNull();
+    expect(playerTie.tiedIndices).toEqual([1, 2]);
+
+    // Abstain ties or exceeds top player votes -> draw (no elimination)
+    const abstainTie = tallyUndercoverBallots(session.players, {
+      0: 1,
+      1: 2,
+      2: 1,
+      3: null,
+      4: null,
+    });
+    expect(abstainTie.isDraw).toBe(true);
+    expect(abstainTie.eliminatedIndex).toBeNull();
+    expect(abstainTie.abstainCount).toBe(2);
+
+    // Everyone chooses not to vote -> draw
+    const allAbstain = tallyUndercoverBallots(session.players, {
+      0: null,
+      1: null,
+      2: null,
+      3: null,
+      4: null,
+    });
+    expect(allAbstain.isDraw).toBe(true);
+    expect(allAbstain.eliminatedIndex).toBeNull();
+    expect(allAbstain.topVotes).toBe(0);
+    expect(allAbstain.abstainCount).toBe(5);
   });
 });

@@ -206,6 +206,63 @@ export function submitMrWhiteGuess(
   };
 }
 
+export interface UndercoverBallotTally {
+  /** Votes received per alive player index */
+  counts: Record<number, number>;
+  /** Number of alive players who chose not to vote (abstain) */
+  abstainCount: number;
+  /** Strictly winning eliminated player index, or null on draw / skip */
+  eliminatedIndex: number | null;
+  /** True when top player votes are tied, nobody got votes, or abstain >= top votes */
+  isDraw: boolean;
+  /** Highest vote count among players */
+  topVotes: number;
+  /** Player indices tied at topVotes (when topVotes > 0) */
+  tiedIndices: number[];
+}
+
+export function tallyUndercoverBallots(
+  players: readonly UndercoverPlayerState[],
+  ballots: Record<number, number | null>,
+): UndercoverBallotTally {
+  const aliveIndices = new Set(players.filter((p) => p.alive).map((p) => p.index));
+  const counts: Record<number, number> = {};
+  for (const idx of aliveIndices) {
+    counts[idx] = 0;
+  }
+
+  let abstainCount = 0;
+  for (const voterIdx of aliveIndices) {
+    const choice = ballots[voterIdx];
+    if (choice === null || choice === undefined || !aliveIndices.has(choice)) {
+      abstainCount += 1;
+    } else {
+      counts[choice] = (counts[choice] ?? 0) + 1;
+    }
+  }
+
+  let topVotes = 0;
+  for (const idx of aliveIndices) {
+    const v = counts[idx] ?? 0;
+    if (v > topVotes) topVotes = v;
+  }
+
+  const tiedIndices =
+    topVotes > 0
+      ? [...aliveIndices].filter((idx) => (counts[idx] ?? 0) === topVotes).sort((a, b) => a - b)
+      : [];
+
+  const isDraw = topVotes === 0 || tiedIndices.length !== 1 || abstainCount >= topVotes;
+  return {
+    counts,
+    abstainCount,
+    eliminatedIndex: isDraw ? null : tiedIndices[0]!,
+    isDraw,
+    topVotes,
+    tiedIndices,
+  };
+}
+
 export function advanceUndercoverRound(state: UndercoverSessionState): UndercoverSessionState {
   if (state.finished) return state;
   const nextRound = state.round + 1;

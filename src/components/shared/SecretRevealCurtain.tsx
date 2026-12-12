@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { triggerHaptic } from '../../audio/haptics';
 import { sfxEngine } from '../../audio/sfxEngine';
 import { useAppStore } from '../../store/useAppStore';
@@ -19,6 +19,9 @@ interface SecretRevealCurtainProps {
   /** Secret content is ONLY mounted in the DOM while the player is actively holding down! */
   secretContent: ReactNode;
   onConfirmNext: () => void;
+  /** Optional exit action so players can always leave cleanly even behind the dark curtain */
+  onRequestExit?: () => void;
+  exitLabel?: string;
   /** Optional custom action content (e.g., Werewolf night action selector) shown only after unlocking or while peeking */
   extraContent?: ReactNode;
   confirmDisabled?: boolean;
@@ -35,6 +38,8 @@ export function SecretRevealCurtain({
   confirmLabel,
   secretContent,
   onConfirmNext,
+  onRequestExit,
+  exitLabel = 'Kembali',
   extraContent,
   confirmDisabled = false,
 }: SecretRevealCurtainProps) {
@@ -65,19 +70,41 @@ export function SecretRevealCurtain({
       data-testid="secret-reveal-curtain"
       className="pointer-events-auto fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] flex-col justify-between overflow-hidden bg-[#171412] px-4 py-5 text-[#FCF8F2] select-none sm:px-8 sm:py-7"
     >
-      {/* Top pass prompt */}
-      <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2">
+      {/* Top bar with persistent Exit button & pass prompt */}
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+        {(onRequestExit || stepText) && (
+          <div className="flex items-center justify-between gap-2">
+            {onRequestExit ? (
+              <button
+                type="button"
+                onClick={() => {
+                  sfxEngine.playTap();
+                  triggerHaptic('tap', lowMotion);
+                  setPeekingKey(null);
+                  onRequestExit();
+                }}
+                aria-label={exitLabel}
+                className="tactile-control btn-bouncy flex h-9 items-center gap-1.5 border-2 border-[#463C35] bg-[#241E1B] px-3 text-xs font-bold text-[#FCF8F2] hover:border-[#DC937B]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>{exitLabel}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+            {stepText && (
+              <span className="shrink-0 rounded-[6px] border-2 border-[#463C35] bg-[#241E1B] px-3 py-1 font-mono-num text-xs font-extrabold text-[#E5D7C6]">
+                {stepText}
+              </span>
+            )}
+          </div>
+        )}
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-widest text-[#BFB1A4]">{passLabel}</p>
           <h2 className="truncate font-display text-2xl font-extrabold text-[#FCF8F2] sm:text-3xl">
             {playerName}
           </h2>
         </div>
-        {stepText && (
-          <span className="shrink-0 rounded-[6px] border-2 border-[#463C35] bg-[#241E1B] px-3 py-1 font-mono-num text-xs font-extrabold text-[#E5D7C6]">
-            {stepText}
-          </span>
-        )}
       </div>
 
       {/* Center Hold-to-Peek Vault */}

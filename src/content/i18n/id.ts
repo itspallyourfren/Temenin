@@ -216,7 +216,26 @@ export interface I18nDictionary {
     mrWhiteCardDesc: string;
     speakingOrderLabel: string;
     voteTitle: string;
+    voteSubtitle: string;
     voteConfirmBtn: string;
+    perPlayerVoteBtn: string;
+    perPlayerConfirmTitle: string;
+    perPlayerConfirmBody: string;
+    perPlayerConfirmCancel: string;
+    perPlayerConfirmStart: string;
+    secretVoteTurnLabel: string;
+    secretVoteOpenBtn: string;
+    secretVotePrompt: string;
+    secretVoteAbstain: string;
+    secretVoteAbstainDesc: string;
+    secretVoteLockNext: string;
+    secretVoteLockFinish: string;
+    tallyDrawTitle: string;
+    tallyDrawDesc: string;
+    tallyOutTitle: string;
+    tallyRevealRoleBtn: string;
+    tallyVoteUnit: string;
+    tallyAbstainLabel: string;
     elimTitle: string;
     roleCitizen: string;
     roleUndercover: string;
@@ -551,8 +570,28 @@ export const idDict: I18nDictionary = {
     mrWhiteCardTitle: 'Kamu Mr. White!',
     mrWhiteCardDesc: 'Kamu nggak dapat kata. Dengerin clue yang lain biar nggak ketahuan!',
     speakingOrderLabel: 'Urutan Ngasih Clue',
-    voteTitle: 'Pilih 1 Orang yang Dicurigai',
+    voteTitle: 'Waktunya Voting',
+    voteSubtitle: 'Diskusi bareng, lalu pilih 1 orang yang paling mencurigakan.',
     voteConfirmBtn: 'Tahan untuk Eliminasi',
+    perPlayerVoteBtn: 'Voting Per Pemain',
+    perPlayerConfirmTitle: 'Pindah ke Voting Per Pemain?',
+    perPlayerConfirmBody:
+      'Pakai cara ini kalau diskusi belum bulat ke satu orang. Tiap pemain bakal gantian kasih suara secara rahasia—bisa pilih pemain lain atau tidak memilih. Suara terbanyak keluar, atau seri kalau imbang.',
+    perPlayerConfirmCancel: 'Batal',
+    perPlayerConfirmStart: 'Mulai Voting Gantian',
+    secretVoteTurnLabel: 'Giliran Voting',
+    secretVoteOpenBtn: 'Tahan untuk Buka Voting',
+    secretVotePrompt: 'Pilih 1 orang yang paling mencurigakan',
+    secretVoteAbstain: 'Tidak Memilih',
+    secretVoteAbstainDesc: 'Lewati suara di putaran ini',
+    secretVoteLockNext: 'Tahan, Kunci Suara & Oper',
+    secretVoteLockFinish: 'Tahan, Kunci & Lihat Hasil',
+    tallyDrawTitle: 'Hasil Seri — Tidak Ada yang Keluar!',
+    tallyDrawDesc: 'Suara imbang atau banyak yang tidak memilih. Lanjut putaran berikutnya!',
+    tallyOutTitle: 'Suara Terbanyak Terpilih',
+    tallyRevealRoleBtn: 'Buka Peran',
+    tallyVoteUnit: 'suara',
+    tallyAbstainLabel: 'Tidak Memilih',
     elimTitle: 'Hasil Voting',
     roleCitizen: 'Warga',
     roleUndercover: 'Undercover',

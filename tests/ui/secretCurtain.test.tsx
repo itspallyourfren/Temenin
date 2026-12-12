@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SecretRevealCurtain } from '../../src/components/shared/SecretRevealCurtain';
 import { UndercoverGame } from '../../src/features/games/undercover/UndercoverGame';
@@ -29,8 +29,9 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
     vi.useRealTimers();
   });
 
-  it('SecretRevealCurtain hides secret text until pointer is held, vanishes immediately on release, and gates confirm until peeked', () => {
+  it('SecretRevealCurtain hides secret text until pointer is held, exposes exit action, and gates confirm until peeked', () => {
     const onNext = vi.fn();
+    const onExit = vi.fn();
     render(
       <SecretRevealCurtain
         passKey="k1"
@@ -40,10 +41,16 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
         releaseToHideHint="Lepas jari"
         peekFirstHint="Intip dulu"
         confirmLabel="Tahan, Oper"
+        exitLabel="Kembali"
+        onRequestExit={onExit}
         secretContent={<span>KATA_RAHASIA_KOPI</span>}
         onConfirmNext={onNext}
       />,
     );
+
+    // Exit button is always reachable even on the dark curtain
+    fireEvent.click(screen.getByRole('button', { name: /Kembali/i }));
+    expect(onExit).toHaveBeenCalledTimes(1);
 
     // Secret must NOT exist in DOM before holding
     expect(screen.queryByText('KATA_RAHASIA_KOPI')).toBeNull();
@@ -68,11 +75,17 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('UndercoverGame runs full dark-curtain reveal flow into discussion & voting', () => {
+  it('UndercoverGame runs dark-curtain reveal (with exit button) into Waktunya Voting and supports confirmed per-player secret voting with abstain/draw', () => {
     render(<UndercoverGame onBack={vi.fn()} onOpenSettings={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
+
+    // Exit button must be available INSIDE the dark reveal curtain and trigger confirmation modal
+    const revealCurtain = screen.getByTestId('secret-reveal-curtain');
+    fireEvent.click(within(revealCurtain).getByRole('button', { name: /Kembali/i }));
+    expect(screen.getByText(/Udahan dulu\?/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut Aja/i }));
 
     // 5 players peek & pass
     for (let i = 0; i < 5; i++) {
@@ -86,8 +99,35 @@ describe('SecretRevealCurtain, Undercover & Werewolf UI', () => {
       });
     }
 
-    expect(screen.getByText(/Pilih 1 Orang yang Dicurigai/i)).toBeTruthy();
+    expect(screen.getByText(/Waktunya Voting/i)).toBeTruthy();
     expect(screen.getByText(/Urutan Ngasih Clue/i)).toBeTruthy();
+
+    // Open per-player voting confirmation popup
+    fireEvent.click(screen.getByRole('button', { name: /Voting Per Pemain/i }));
+    expect(screen.getByText(/Pindah ke Voting Per Pemain\?/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Mulai Voting Gantian/i }));
+
+    // All 5 players take turns behind dark curtain and choose "Tidak Memilih" -> Draw!
+    for (let i = 0; i < 5; i++) {
+      const voteCurtain = screen.getByTestId('undercover-secret-vote-curtain');
+      expect(within(voteCurtain).getByRole('button', { name: /Kembali/i })).toBeTruthy();
+      const openBtn = within(voteCurtain).getByRole('button', { name: /Tahan untuk Buka Voting/i });
+      fireEvent.pointerDown(openBtn);
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+
+      fireEvent.click(within(voteCurtain).getByRole('button', { name: /Tidak Memilih/i }));
+      const lockBtn = within(voteCurtain).getByRole('button', { name: /Tahan, Kunci/i });
+      fireEvent.pointerDown(lockBtn);
+      act(() => {
+        vi.advanceTimersByTime(700);
+      });
+    }
+
+    expect(screen.getByText(/Hasil Seri/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Lanjut Putaran Berikutnya/i }));
+    expect(screen.getByText(/Waktunya Voting/i)).toBeTruthy();
   });
 
   it('WerewolfGame auto-decrements Villager when toggling special roles and keeps Werewolf >= 1', () => {

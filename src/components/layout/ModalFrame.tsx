@@ -34,7 +34,7 @@ export function ModalFrame({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-5"
+      className="pointer-events-auto fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           sfxEngine.playTap();

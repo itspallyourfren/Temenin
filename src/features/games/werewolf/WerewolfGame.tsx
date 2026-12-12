@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
   Check,
   Crosshair,
   Eye,
@@ -720,6 +721,8 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
           holdToPeekLabel={dict.curtain.holdToPeek}
           releaseToHideHint={dict.curtain.releaseToHide}
           peekFirstHint={dict.curtain.peekFirstHint}
+          exitLabel={dict.app.back}
+          onRequestExit={handleRequestBack}
           confirmLabel={
             revealIndex + 1 < session.players.length
               ? dict.curtain.confirmPass
@@ -822,8 +825,29 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
         passPlayer &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="pointer-events-auto fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] flex-col justify-between overflow-hidden bg-[#171412] px-4 py-5 text-[#FCF8F2] select-none sm:px-8 sm:py-7">
-            <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2">
+          <div
+            data-testid="werewolf-night-curtain"
+            className="pointer-events-auto fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] flex-col justify-between overflow-hidden bg-[#171412] px-4 py-5 text-[#FCF8F2] select-none sm:px-8 sm:py-7"
+          >
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfxEngine.playTap();
+                    triggerHaptic('tap', lowMotion);
+                    handleRequestBack();
+                  }}
+                  aria-label={dict.app.back}
+                  className="tactile-control btn-bouncy flex h-9 items-center gap-1.5 border-2 border-[#463C35] bg-[#241E1B] px-3 text-xs font-bold text-[#FCF8F2] hover:border-[#DC937B]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>{dict.app.back}</span>
+                </button>
+                <span className="shrink-0 rounded-[6px] border-2 border-[#463C35] bg-[#241E1B] px-3 py-1 font-mono-num text-xs font-extrabold text-[#E5D7C6]">
+                  {nightStepIdx + 1}/{alivePlayers.length}
+                </span>
+              </div>
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#D5A86E]">
                   <Moon className="h-3.5 w-3.5" />
@@ -833,9 +857,6 @@ export function WerewolfGame({ onBack, onOpenSettings }: WerewolfGameProps) {
                   {passPlayer.name}
                 </h2>
               </div>
-              <span className="shrink-0 rounded-[6px] border-2 border-[#463C35] bg-[#241E1B] px-3 py-1 font-mono-num text-xs font-extrabold text-[#E5D7C6]">
-                {nightStepIdx + 1}/{alivePlayers.length}
-              </span>
             </div>
 
             <div className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col items-center justify-center py-3">
