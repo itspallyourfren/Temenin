@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfxEngine } from '../audio/sfxEngine';
 import { CreditsModal } from '../features/credits/CreditsModal';
+import { CharadesGame } from '../features/games/charades/CharadesGame';
 import { GunToYourHeadGame } from '../features/games/gun-to-your-head/GunToYourHeadGame';
 import { GAME_REGISTRY, type ActiveGameId, type GameId } from '../features/games/registry';
 import { SpillOrThrillGame } from '../features/games/spill-or-thrill/SpillOrThrillGame';
@@ -177,6 +178,13 @@ export function App() {
       {activeGame === 'werewolf' && (
         <WerewolfGame
           onBack={() => handleExitGame('werewolf')}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {activeGame === 'charades' && (
+        <CharadesGame
+          onBack={() => handleExitGame('charades')}
           onOpenSettings={() => setSettingsOpen(true)}
         />
       )}

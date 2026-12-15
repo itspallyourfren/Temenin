@@ -5,7 +5,9 @@ export type HapticPattern =
   | 'confirm'
   | 'blocked'
   | 'deal'
-  | 'revolver';
+  | 'revolver'
+  | 'tick'
+  | 'alarm';
 
 const PATTERNS: Record<HapticPattern, number | number[]> = {
   tap: 10,
@@ -15,6 +17,8 @@ const PATTERNS: Record<HapticPattern, number | number[]> = {
   blocked: [22, 32, 22],
   deal: 12,
   revolver: [12, 38, 28],
+  tick: 12,
+  alarm: [120, 80, 120, 80, 220],
 };
 
 export function triggerHaptic(pattern: HapticPattern, lowMotion = false): void {

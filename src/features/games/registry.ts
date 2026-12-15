@@ -5,8 +5,9 @@ export type ActiveGameId =
   | 'gun_to_your_head'
   | 'talkative'
   | 'undercover'
-  | 'werewolf';
-export type ComingSoonGameId = 'quest_me' | 'charades';
+  | 'werewolf'
+  | 'charades';
+export type ComingSoonGameId = 'quest_me';
 export type GameId = ActiveGameId | ComingSoonGameId;
 
 export interface GameDefinition {
@@ -70,8 +71,8 @@ export const GAME_REGISTRY: GameDefinition[] = [
   {
     id: 'charades',
     category: 'party',
-    status: 'coming_soon',
-    pov: 'menu',
+    status: 'active',
+    pov: 'charades',
     i18nKey: 'charades',
   },
 ];

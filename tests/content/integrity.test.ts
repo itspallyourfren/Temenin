@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ALL_CHARADES_CARDS, CHARADES_TWISTS } from '../../src/content/decks/charades';
 import { ALL_GUN_CARDS } from '../../src/content/decks/gunToYourHead';
 import { ALL_SPILL_CARDS } from '../../src/content/decks/spillOrThrill';
 import { ALL_TALKATIVE_CARDS } from '../../src/content/decks/talkative';
@@ -60,6 +61,8 @@ describe('Content & Asset Integrity Audit', () => {
     checkList(ALL_SPILL_CARDS.map((c) => ({ id: c.id, texts: [c.text] })));
     checkList(ALL_GUN_CARDS.map((c) => ({ id: c.id, texts: [c.optionA, c.optionB] })));
     checkList(ALL_TALKATIVE_CARDS.map((c) => ({ id: c.id, texts: [c.text] })));
+    checkList(ALL_CHARADES_CARDS.map((c) => ({ id: c.id, texts: [c.text] })));
+    checkList(CHARADES_TWISTS.map((c) => ({ id: c.id, texts: [c.text] })));
   });
 
   it('maintains 100% i18n key parity between id and en', () => {

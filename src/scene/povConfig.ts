@@ -7,6 +7,7 @@ export type CameraPovId =
   | 'talkative'
   | 'undercover'
   | 'werewolf'
+  | 'charades'
   | 'modal';
 
 export interface CameraPose {
@@ -54,6 +55,10 @@ export const POV_STATIONS: Record<CameraPovId, PovStation> = {
   werewolf: {
     landscape: { position: [2.5, 2.12, -4.3], target: [2.5, 0.88, -6.18], fov: 40 },
     portrait: { position: [2.5, 2.6, -3.9], target: [2.5, 0.9, -6.15], fov: 50 },
+  },
+  charades: {
+    landscape: { position: [5.55, 2.08, -2.55], target: [5.55, 0.88, -4.4], fov: 40 },
+    portrait: { position: [5.55, 2.55, -2.15], target: [5.55, 0.9, -4.4], fov: 50 },
   },
   modal: {
     landscape: { position: [0, 2.95, 6.7], target: [0, 0.9, -2.0], fov: 56 },

@@ -330,6 +330,58 @@ export interface I18nDictionary {
     reviveLeft: string;
     noDeadYet: string;
   };
+  charades: {
+    setupTitle: string;
+    modeLabel: string;
+    modeTeam: string;
+    modeTeamDesc: string;
+    modeFfa: string;
+    modeFfaDesc: string;
+    durationLabel: string;
+    roundsLabel: string;
+    categoryLabel: string;
+    categories: {
+      all: string;
+      daily: string;
+      roles: string;
+      objects: string;
+      pop: string;
+    };
+    skipLimitLabel: string;
+    skipUnlimited: string;
+    twistLabel: string;
+    twistDesc: string;
+    testAlarmBtn: string;
+    teamA: string;
+    teamB: string;
+    turnProgress: string;
+    handoffActorLabel: string;
+    handoffHint: string;
+    startTurnBtn: string;
+    noSpeechHint: string;
+    pauseBtn: string;
+    resumeBtn: string;
+    pausedOverlay: string;
+    hideWordBtn: string;
+    showWordBtn: string;
+    hiddenOverlay: string;
+    twistBadge: string;
+    skipBtn: string;
+    correctBtn: string;
+    skipsLeft: string;
+    timeUpTitle: string;
+    pointsEarned: string;
+    outcomeCorrect: string;
+    outcomeSkipped: string;
+    outcomeTimeout: string;
+    nextTurnBtn: string;
+    viewSummaryBtn: string;
+    winTie: string;
+    winsSuffix: string;
+    totalCorrectLabel: string;
+    totalSkippedLabel: string;
+    bestTurnLabel: string;
+  };
 }
 
 export const idDict: I18nDictionary = {
@@ -391,7 +443,7 @@ export const idDict: I18nDictionary = {
     charades: {
       title: 'Charades',
       sub: 'Tebak kata pakai gaya tanpa suara',
-      players: '2+ Orang · Segera',
+      players: '2–20 Orang',
     },
   },
   roster: {
@@ -714,5 +766,57 @@ export const idDict: I18nDictionary = {
     bulletsLeft: 'Sisa Peluru',
     reviveLeft: 'Sihir Bangkit Tersedia',
     noDeadYet: 'Belum ada pemain yang gugur malam ini.',
+  },
+  charades: {
+    setupTitle: 'Aturan Charades',
+    modeLabel: 'Format Main',
+    modeTeam: 'Tim A vs Tim B',
+    modeTeamDesc: 'Pemain dibagi 2 tim otomatis, gantian tebak.',
+    modeFfa: 'Individu',
+    modeFfaDesc: 'Semua pemain gantian jadi peraga, kumpulkan poin pribadi.',
+    durationLabel: 'Durasi Giliran',
+    roundsLabel: 'Putaran',
+    categoryLabel: 'Kategori Kartu',
+    categories: {
+      all: 'Semua',
+      daily: 'Keseharian',
+      roles: 'Profesi',
+      objects: 'Benda & Hewan',
+      pop: 'Pop & Tongkrongan',
+    },
+    skipLimitLabel: 'Batas Lewati',
+    skipUnlimited: 'Bebas',
+    twistLabel: 'Tantangan Gaya (Twist)',
+    twistDesc: 'Sesekali muncul syarat fisik lucu saat memperagakan.',
+    testAlarmBtn: 'Tes Alarm',
+    teamA: 'Tim A',
+    teamB: 'Tim B',
+    turnProgress: 'Giliran',
+    handoffActorLabel: 'Peraga Giliran Ini',
+    handoffHint: 'Oper ke peraga, hadapkan layar ke dirinya, jangan bersuara saat timer jalan!',
+    startTurnBtn: 'Tahan untuk Mulai Timer',
+    noSpeechHint: 'Tanpa suara! Cuma gerakan & ekspresi.',
+    pauseBtn: 'Jeda',
+    resumeBtn: 'Lanjut',
+    pausedOverlay: 'Timer Dijeda · Kata Disembunyikan',
+    hideWordBtn: 'Sembunyikan',
+    showWordBtn: 'Tampilkan',
+    hiddenOverlay: 'Kata Disembunyikan',
+    twistBadge: 'Syarat Gaya',
+    skipBtn: 'Lewati',
+    correctBtn: 'Benar (+1)',
+    skipsLeft: 'Sisa lewati',
+    timeUpTitle: 'Waktu Habis!',
+    pointsEarned: 'poin diraih',
+    outcomeCorrect: 'Benar',
+    outcomeSkipped: 'Dilewati',
+    outcomeTimeout: 'Habis Waktu',
+    nextTurnBtn: 'Giliran Berikutnya',
+    viewSummaryBtn: 'Lihat Hasil Akhir',
+    winTie: 'Seri!',
+    winsSuffix: 'Menang!',
+    totalCorrectLabel: 'Total Tertebak',
+    totalSkippedLabel: 'Total Dilewati',
+    bestTurnLabel: 'Giliran Terbaik',
   },
 };
