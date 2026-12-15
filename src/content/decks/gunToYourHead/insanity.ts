@@ -1,56 +1,10 @@
-import type { GunCard, GunCategory } from '../../../engine/gunToYourHead';
+import type { GunCard } from '../../../engine/gunToYourHead';
+import { gunInsanityPart1 } from './insanity/part1';
+import { gunInsanityPart2 } from './insanity/part2';
+import { gunInsanityPart3 } from './insanity/part3';
 
-const pack = (
-  rows: Array<[GunCategory[], [string, string], [string, string]]>,
-): GunCard[] =>
-  rows.map(([tags, [aId, aEn], [bId, bEn]], idx) => ({
-    id: `gtyh-ins-${idx + 1}`,
-    tags,
-    intensity: 5,
-    isInsanity: true,
-    optionA: { id: aId, en: aEn },
-    optionB: { id: bId, en: bEn },
-  }));
-
-export const gunInsanityCards: GunCard[] = pack([
-  [['friends', 'extreme'], ['Menghapus seluruh eksistensi satu teman di meja ini dari ingatan semua orang', 'Erase one friend at this table from everyone’s memory forever'], ['Seluruh meja mengingat semua kejahatan/aib terdalammu malam ini', 'Everyone at this table remembers every dark secret you ever kept tonight']],
-  [['extreme'], ['Memilih 10 orang acak di dunia untuk langsung kaya raya, tapi 1 orang yang kamu kenal bangkrut total', 'Make 10 strangers rich while 1 person you know goes completely bankrupt'], ['Tidak ada yang berubah dan semua tetap berjuang', 'Change nothing and let life stay as is']],
-  [['couples', 'extreme'], ['Mengetahui secara pasti apakah pasanganmu akan setia sampai mati', 'Know with 100% certainty whether your partner stays faithful until death'], ['Mengetahui secara pasti siapa sebenarnya belahan jiwamu jika bukan pasanganmu sekarang', 'Know who your true soulmate is if it is not your current partner']],
-  [['extreme'], ['Mengulang 1 tahun terakhir hidupmu sebagai hantu tak terlihat yang hanya bisa menonton', 'Relive your past year as an invisible ghost who can only watch'], ['Melompat langsung 10 tahun ke masa depan tanpa tahu apa yang terjadi di antaranya', 'Skip 10 years into the future blind to everything in between']],
-  [['politics', 'extreme'], ['Menjadi diktator baik hati yang memaksa semua orang sehat dan jujur', 'Become a benevolent dictator forcing everyone to be healthy and honest'], ['Membiarkan manusia hancur oleh kebebasannya sendiri', 'Let humanity destroy itself through unchecked free will']],
-  [['extreme'], ['Melihat rekaman seluruh momen saat orang-orang membicarakanmu di belakang', 'Watch a compilation of every time people talked behind your back'], ['Melihat daftar semua orang yang diam-diam pernah menangis karena perbuatanmu', 'See the list of everyone who ever cried because of something you did']],
-  [['friends', 'extreme'], ['Mendapat 100 miliar tapi tidak pernah boleh bertemu teman-temanmu di meja ini lagi', 'Get $6 million but never speak to anyone at this table ever again'], ['Menolak uangnya dan tetap bersama mereka', 'Reject the money and keep your people']],
-  [['extreme'], ['Setiap kebohongan kecil yang kamu ucapkan langsung terdengar di pengeras suara kota', 'Every tiny lie you tell broadcasts over city loudspeakers'], ['Kamu tidak bisa berbicara sama sekali kecuali menjawab pertanyaan orang lain', 'You can only ever speak when answering someone else’s direct question']],
-  [['couples', 'freaky', 'extreme'], ['Pasanganmu punya masa lalu liar yang sangat bertolak belakang dengan citranya sekarang', 'Discover your partner’s past is wildly opposite to their innocent image'], ['Kamu harus mengakui sisi tergelapmu yang selama ini disembunyikan dari pasangan', 'Confess the darkest side of yourself you hid from your partner']],
-  [['extreme'], ['Menghabiskan 10 tahun di penjara super ketat tapi keluar dengan kekuatan mengubah 1 hukum dunia', 'Spend 10 years in maximum prison to gain the power to change 1 global law'], ['Hidup bebas biasa tanpa pernah mengubah apa pun di dunia', 'Live a normal free life changing nothing']],
-  [['gooey', 'extreme'], ['Meminum segelas penuh campuran air liur seluruh pemain di meja ini', 'Drink a glass containing a drop of saliva from every player at this table'], ['Menjilat layar HP semua orang di meja ini satu per satu', 'Lick the phone screen of every single person at this table']],
-  [['extreme'], ['Menyelamatkan diri sendiri dari kapal tenggelam dengan mendorong satu orang asing', 'Save yourself on a sinking ship by taking a stranger’s last life-vest'], ['Tenggelam bersama dengan hati nurani bersih', 'Go down with the ship with a clean conscience']],
-  [['politics', 'extreme'], ['Menghapus seluruh agama dan ideologi politik demi perdamaian total', 'Erase all religions and political ideologies for total global peace'], ['Mempertahankan keragaman manusia meski perang terus berulang', 'Preserve human diversity even if wars keep repeating']],
-  [['friends', 'extreme'], ['Mengetahui siapa di meja ini yang pertama kali mengkhianati lingkaran jika terdesak uang', 'Know who at this table would sell out the group first under financial pressure'], ['Menjadi orang yang dituduh mengkhianati padahal tidak melakukannya', 'Be falsely framed as the traitor by the whole group']],
-  [['extreme'], ['Selalu tahu kapan orang lain sedang sekarat saat berjabat tangan', 'Sense the exact remaining days of anyone whose hand you shake'], ['Tidak bisa merasakan sentuhan fisik siapa pun selamanya', 'Lose the ability to feel human touch forever']],
-  [['couples', 'extreme'], ['Menikah dengan orang yang membencimu tapi memberi segalanya untuk keluargamu', 'Marry someone who despises you in exchange for saving your entire family'], ['Hidup bebas tapi keluargamu menanggung beban berat selamanya', 'Walk free while your family carries a lifelong burden']],
-  [['extreme'], ['Menekan tombol yang menghentikan seluruh penderitaan hewan, tapi daging tidak lagi ada di Bumi', 'End all animal suffering instantly, but meat ceases to exist forever'], ['Biarkan rantai makanan berjalan seperti sekarang', 'Leave the food chain as it is']],
-  [['freaky', 'extreme'], ['Semua riwayat tontonan dan pencarian dewasa kamu dipublikasikan dengan namamu', 'Your entire private adult search history is published under your real name'], ['Kamu dilarang merasakan ketertarikan fisik pada siapa pun seumur hidup', 'You lose all physical attraction and desire forever']],
-  [['extreme'], ['Menghapus seluruh seni, musik, dan film dari sejarah manusia untuk mengakhiri kelaparan', 'Erase all art, music, and cinema from history to end world hunger'], ['Mempertahankan seni dan keindahan meski kelaparan tetap ada', 'Keep art and beauty while hunger persists']],
-  [['friends', 'extreme'], ['Satu orang di meja ini harus mengulang hidupnya dari bayi tanpa mengenal kalian', 'One person at this table resets to infancy and never meets any of you'], ['Kalian semua tetap bersama tapi kehilangan 10 tahun ingatan terakhir', 'You all stay together but lose the last 10 years of memories']],
-  [['extreme'], ['Menjadi sangat jenius sampai tak ada satu pun manusia yang bisa memahami pikiranmu', 'Become so brilliant that no human can ever understand you'], ['Menjadi sangat sederhana dan bahagia tanpa pernah mempertanyakan makna hidup', 'Stay blissfully simple without ever questioning life’s meaning']],
-  [['gooey', 'extreme'], ['Makan sepiring penuh serangga hidup yang aman konsumsi', 'Eat a full plate of safe live insects'], ['Makan sepiring daging mentah dingin tanpa bumbu apa pun', 'Eat a full plate of cold raw unseasoned meat']],
-  [['politics', 'extreme'], ['Memerintahkan satu pengorbanan besar demi menyelamatkan 10 juta nyawa', 'Order one devastating sacrifice to save 10 million lives'], ['Menolak mengorbankan siapa pun dan membiarkan 10 juta orang tewas', 'Refuse to sacrifice anyone and let 10 million perish']],
-  [['extreme'], ['Tahu bahwa seluruh hidupmu selama ini hanyalah simulasi eksperimen', 'Learn your entire life has been a controlled simulation'], ['Tidak pernah tahu dan hidup tenang sampai akhir', 'Never find out and live peacefully until the end']],
-  [['couples', 'extreme'], ['Pasanganmu kembali dari koma tapi kepribadiannya berubah total jadi orang asing', 'Your partner wakes from a coma with a completely different personality'], ['Pasanganmu tidak pernah bangun tapi kamu bebas memulai hidup baru', 'They never wake up and you are free to move on']],
-  [['extreme'], ['Memiliki kemampuan memutar balik waktu 1 kali saja, tapi tidak tahu efek kupu-kupunya', 'Rewind time exactly once in your life with unpredictable butterfly effects'], ['Menjalani satu garis waktu tanpa tombol ulang sama sekali', 'Live one single timeline with zero do-overs']],
-  [['friends', 'extreme'], ['Seluruh anggota grup ini tahu nilai gaji/uang masing-masing secara transparan', 'Every person at this table sees each other’s exact bank balance and income'], ['Seluruh anggota grup ini tahu siapa yang paling tidak disukai di grup', 'Every person at this table sees an anonymous vote of who is liked least']],
-  [['extreme'], ['Hidup sebagai orang paling jujur di dunia (tak mampu berbohong sedikit pun)', 'Become physically incapable of telling even the smallest white lie'], ['Hidup sebagai orang yang semua ucapannya selalu dicurigai sebagai kebohongan', 'Everyone automatically assumes every word you say is a lie']],
-  [['freaky', 'extreme'], ['Bertukar tubuh dengan pasanganmu selama 1 bulan penuh', 'Swap bodies with your partner for 1 full month'], ['Bertukar tubuh dengan sahabat terdekatmu selama 1 minggu penuh', 'Swap bodies with your best friend for 1 full week']],
-  [['extreme'], ['Menghilangkan rasa malu dari otakmu secara permanen', 'Delete the emotion of shame from your brain permanently'], ['Menghilangkan rasa marah dari otakmu secara permanen', 'Delete the emotion of anger from your brain permanently']],
-  [['extreme'], ['Mendapat jawaban jujur atas 1 pertanyaan apa pun tentang alam semesta', 'Receive one 100% true answer to any question about the universe'], ['Mendapat kesempatan mengobrol 10 menit dengan dirimu di usia 80 tahun', 'Get a 10-minute conversation with your 80-year-old self']],
-  [['gooey', 'extreme'], ['Mencelupkan wajah ke dalam bak penuh jeli dingin berbau amis selama 15 detik', 'Dunk your face into a tub of cold fishy gelatin for 15 seconds'], ['Menahan es batu di dalam mulut sampai mencair sempurna 3 kali berturut-turut', 'Hold ice cubes in your mouth until fully melted 3 times in a row']],
-  [['politics', 'extreme'], ['Menghapus seluruh batas negara di dunia mulai besok pagi', 'Dissolve every national border on Earth tomorrow morning'], ['Membuat setiap negara tertutup total dan mandiri tanpa interaksi luar', 'Seal every nation off completely with zero cross-border travel']],
-  [['friends', 'extreme'], ['Harus memilih satu orang di meja ini untuk menjadi rekan bertahan hidup di kiamat', 'Pick one person at this table as your sole apocalypse partner (everyone else is gone)'], ['Menjalani kiamat sendirian agar tak melihat siapa pun pergi', 'Face the apocalypse alone so you never watch anyone die']],
-  [['extreme'], ['Mengetahui hari dan jam persis kamu akan menyesali keputusan terbesarmu', 'Know the exact day you will regret your biggest life decision'], ['Menyesalinya di akhir hayat tanpa pernah sempat memperbaiki', 'Only regret it on your deathbed too late to fix']],
-  [['couples', 'extreme'], ['Cinta sejatimu baru muncul di usia 65 tahun', 'Meet the true love of your life at age 65'], ['Merasakan cinta luar biasa di usia 20-an tapi berpisah selamanya sebelum usia 30', 'Experience epic love in your 20s only to lose it forever before 30']],
-  [['extreme'], ['Menjadi terkenal di seluruh dunia karena sesuatu yang memalukan', 'Become world-famous for something deeply humiliating'], ['Tetap tidak dikenal siapa pun meski menciptakan karya luar biasa', 'Die completely unknown despite creating a masterpiece']],
-  [['freaky', 'extreme'], ['Membaca seluruh pikiran liar pasanganmu selama 24 jam', 'Hear every unfiltered desire in your partner’s head for 24 hours'], ['Pasanganmu membaca seluruh pikiran liarmu selama 24 jam', 'Your partner hears every unfiltered desire in your head for 24 hours']],
-  [['extreme'], ['Menghapus internet dari dunia selamanya agar manusia kembali tatap muka', 'Shut down the entire internet forever so humans reconnect in person'], ['Membiarkan internet berkembang sampai manusia hidup di dunia virtual', 'Let the internet evolve until humans live inside virtual reality']],
-  [['extreme'], ['Mengulang malam ini bersama orang-orang di meja ini selamanya dalam time-loop bahagia', 'Relive tonight with everyone at this table in a happy eternal time-loop'], ['Terus melangkah ke masa depan dengan segala ketidakpastiannya', 'Step forward into an uncertain future where everything changes']],
-]);
+export const gunInsanityCards: GunCard[] = [
+  ...gunInsanityPart1,
+  ...gunInsanityPart2,
+  ...gunInsanityPart3,
+];

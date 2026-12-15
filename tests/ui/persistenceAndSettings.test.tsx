@@ -34,7 +34,7 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
       graphicsTier: 'lite',
       confirmMode: 'hold',
       sfxEnabled: false,
-      insanityEnabled: false,
+      randomTurnOrder: false,
       players: [
         { id: 'p1', name: 'Adi', romanceStatus: 'taken', familyRole: 'child' },
         { id: 'p2', name: 'Budi', romanceStatus: 'single_no_ex', familyRole: 'child' },
@@ -77,7 +77,7 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     expect(restored).toBe(activePromptText);
   });
 
-  it('Gun to Your Head clears all cards immediately during revolver firing animation and omits (Keluar)', () => {
+  it('Would You Rather clears all cards immediately during revolver firing animation and omits (Keluar)', () => {
     render(<GunToYourHeadGame onBack={vi.fn()} onOpenSettings={vi.fn()} scene={noopScene} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
@@ -104,31 +104,29 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     expect(screen.getByText(/cabut dari meja/i)).toBeTruthy();
   });
 
-  it('Settings omits dark theme & 3D Full, uses Low Graphics toggle + casual ID labels, and hides 18+ badge on top bar', () => {
-    useAppStore.setState({ insanityEnabled: true });
-
+  it('Settings omits dark theme, 3D Full, and Insanity toggle, using Low Graphics + casual ID labels', () => {
     render(
       <>
-        <TabletopShell title="Gun to Your Head" onOpenSettings={vi.fn()}>
+        <TabletopShell title="Would You Rather" onOpenSettings={vi.fn()}>
           <div />
         </TabletopShell>
         <SettingsModal onClose={vi.fn()} />
       </>,
     );
 
-    // Top bar has NO 18+ status badge even when insanityEnabled is true
+    // Top bar has NO 18+ status badge
     expect(screen.queryByText('18+')).toBeNull();
 
-    // Settings has no dark mode / Suasana Meja and no 3D Penuh
+    // Settings has no dark mode / Suasana Meja, no 3D Penuh, and no Kartu Insanity (moved to game setup)
     expect(screen.queryByText(/Suasana Meja/i)).toBeNull();
     expect(screen.queryByText(/Senja Malam/i)).toBeNull();
     expect(screen.queryByText(/3D Penuh/i)).toBeNull();
+    expect(screen.queryByText(/Kartu Insanity/i)).toBeNull();
 
     // Casual Indonesian labels without "Mode" or English parentheticals
     expect(screen.getByText('Ukuran Teks')).toBeTruthy();
     expect(screen.getByText('Kurangi Gerak')).toBeTruthy();
     expect(screen.getByText('Suara Taktil')).toBeTruthy();
-    expect(screen.getByText('Kartu Insanity')).toBeTruthy();
     expect(screen.getByText('Tahan')).toBeTruthy();
     expect(screen.getByText('Klik 2x')).toBeTruthy();
 
@@ -139,19 +137,52 @@ describe('Session Persistence, Revolver Firing Clear-Screen & Clean Settings', (
     expect(useAppStore.getState().graphicsTier).toBe('2d');
   });
 
-  it('never leaks INSANITY or carryover tier labels on active cards, always showing the chosen game mode', () => {
-    useAppStore.setState({ insanityEnabled: true });
-
+  it('shows Insanity warning gate in game setup, hides category labels on active cards, and shows RoundBreakView between rounds', () => {
     render(<SpillOrThrillGame onBack={vi.fn()} onOpenSettings={vi.fn()} scene={noopScene} />);
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
+
+    // Insanity toggle is in setup_rules and opens a warning gate before enabling
+    const insanitySwitch = screen.getByRole('switch', { name: 'Kartu Insanity' });
+    fireEvent.click(insanitySwitch);
+    expect(screen.getByText(/lebih dewasa, vulgar, ekstrem/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Paham, Nyalakan/i }));
+    expect(insanitySwitch.getAttribute('aria-checked')).toBe('true');
+
     fireEvent.click(screen.getByRole('button', { name: 'Baper / Sparks' }));
     fireEvent.click(screen.getByRole('button', { name: /Mulai Main/i }));
+
+    // Turn 1 (Adi) -> Round 1/7
     fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
     fireEvent.click(screen.getByRole('button', { name: /SPILL/i }));
 
     const card = screen.getByRole('button', { name: /Selesai & Lanjut/i });
-    expect(card.textContent).toContain('Baper / Sparks');
+    expect(card.textContent).toContain('Adi');
+    expect(card.textContent).toContain('Putaran 1/7');
+    expect(card.textContent).not.toContain('Baper / Sparks');
     expect(card.textContent).not.toMatch(/INSANITY/i);
-    expect(card.className).not.toContain('cb-pattern-hatch');
+
+    // Complete all 3 players in Round 1 using double_tap or hold -> let's use hold button
+    for (let i = 0; i < 3; i++) {
+      if (i > 0) {
+        fireEvent.click(screen.getByRole('button', { name: /Lanjut, Gas!/i }));
+        fireEvent.click(screen.getByRole('button', { name: /SPILL/i }));
+      }
+      const holdBtn = screen.getByRole('button', { name: /Tahan untuk Lanjut/i });
+      fireEvent.pointerDown(holdBtn);
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      fireEvent.pointerUp(holdBtn);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+    }
+
+    // RoundBreakView appears for Putaran 2
+    expect(screen.getByText('Putaran 2')).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(2300);
+    });
+    expect(screen.getByRole('button', { name: /Lanjut, Gas!/i })).toBeTruthy();
   });
 });

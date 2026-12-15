@@ -45,4 +45,21 @@ describe('deckMixer', () => {
     expect(ids.size).toBe(result.length);
     expect(result.length).toBeGreaterThanOrEqual(20);
   });
+
+  it('supports 80/20 primary/carryover split when targetCount is omitted', () => {
+    const primary = Array.from({ length: 40 }, (_, i) => ({ id: `p-${i}` }));
+    const carryover = Array.from({ length: 40 }, (_, i) => ({ id: `c-${i}` }));
+
+    const result = buildWeightedMixedDeck({
+      primary,
+      carryover,
+      primaryRatio: 0.8,
+    });
+
+    const primaryCount = result.filter((x) => x.id.startsWith('p-')).length;
+    const carryoverCount = result.filter((x) => x.id.startsWith('c-')).length;
+    expect(primaryCount).toBe(40);
+    expect(carryoverCount).toBe(10);
+    expect(result).toHaveLength(50);
+  });
 });

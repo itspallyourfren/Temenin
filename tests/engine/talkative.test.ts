@@ -100,4 +100,58 @@ describe('talkative engine', () => {
     });
     expect(session.totalRounds).toBe(10);
   });
+
+  it('supports surprise mode excluding family cards and suppresses random cards when insanityEnabled is true', () => {
+    const extendedDeck: TalkativeCard[] = [
+      ...deck,
+      makeCard('scary-1', 'scary'),
+      makeCard('surp-1', 'surprise'),
+      makeCard('rand-1', 'random'),
+      makeCard('ins-scary', 'insanity', { isInsanity: true, insanityTheme: 'scary' }),
+    ];
+
+    const surpriseOff = createTalkativeSession({
+      mode: 'surprise',
+      playStyle: 'group',
+      players: [],
+      insanityEnabled: false,
+      cards: extendedDeck,
+    });
+    expect(surpriseOff.pool.some((c) => c.mode === 'family')).toBe(false);
+    expect(surpriseOff.pool.some((c) => c.id === 'surp-1')).toBe(true);
+    expect(surpriseOff.pool.some((c) => c.id === 'rand-1')).toBe(true);
+
+    const surpriseIns = createTalkativeSession({
+      mode: 'surprise',
+      playStyle: 'group',
+      players: [],
+      insanityEnabled: true,
+      cards: extendedDeck,
+    });
+    expect(surpriseIns.pool.some((c) => c.mode === 'random')).toBe(false);
+    expect(surpriseIns.pool.some((c) => c.isInsanity)).toBe(true);
+  });
+
+  it('supports randomTurnOrder in Turn play across rounds', () => {
+    let session = createTalkativeSession({
+      mode: 'default',
+      playStyle: 'turn',
+      players,
+      rounds: 2,
+      insanityEnabled: false,
+      randomTurnOrder: true,
+      cards: deck,
+    });
+
+    for (let r = 1; r <= 2; r++) {
+      const seen = new Set<number>();
+      for (let i = 0; i < players.length; i++) {
+        expect(session.currentRound).toBe(r);
+        seen.add(session.currentPlayerIndex);
+        session = advanceTalkativeTurn(session);
+      }
+      expect(seen.size).toBe(players.length);
+    }
+    expect(session.finished).toBe(true);
+  });
 });

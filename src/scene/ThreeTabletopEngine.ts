@@ -196,7 +196,7 @@ export class ThreeTabletopEngine {
     this.spillSpinCard.position.set(TABLE_SPILL_POS.x, TABLE_SPILL_POS.y + 0.35, TABLE_SPILL_POS.z);
     this.scene.add(this.spillSpinCard);
 
-    // Zone 2 (Far North): Gun to Your Head Table — Center Deck + Deal Cards A/B + Revolver
+    // Zone 2 (Far North): Would You Rather Table — Center Deck + Deal Cards A/B + Revolver
     this.gunDeckGroup.position.copy(TABLE_GUN_DECK_POS);
     this.gunDeckGroup.userData.propId = 'gun_deck';
     this.gunDeckGroup.add(buildProceduralCardDeck(this.mats));
@@ -930,7 +930,7 @@ export class ThreeTabletopEngine {
       if (t >= 1) this.spillSpinTime = -1;
     }
 
-    // 5. Gun to Your Head — Parabolic 180-Flip Deal Card A & B
+    // 5. Would You Rather — Parabolic 180-Flip Deal Card A & B
     if (this.dealATime >= 0 && this.dealADealt) {
       this.dealATime += dt;
       const t = Math.min(this.dealATime / 0.44, 1);
@@ -971,7 +971,7 @@ export class ThreeTabletopEngine {
       if (t >= 1) this.talkDrawTime = -1;
     }
 
-    // 7. Gun to Your Head — Revolver Pickup/Aim & Trigger Shot + Low-Poly Smoke Rings
+    // 7. Would You Rather — Revolver Pickup/Aim & Trigger Shot + Low-Poly Smoke Rings
     if (!this.lowMotion) {
       const targetBlend = this.revolverAimed || this.revolverShotTime >= 0 ? 1 : 0;
       if (Math.abs(this.revolverAimBlend - targetBlend) > 0.001) {

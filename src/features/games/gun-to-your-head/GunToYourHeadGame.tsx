@@ -5,7 +5,9 @@ import { sfxEngine } from '../../../audio/sfxEngine';
 import { ModalFrame } from '../../../components/layout/ModalFrame';
 import { TabletopShell } from '../../../components/layout/TabletopShell';
 import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
+import { InsanitySetupToggle } from '../../../components/shared/InsanitySetupToggle';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
+import { RoundBreakView } from '../../../components/shared/RoundBreakView';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { TurnAnnounceView } from '../../../components/shared/TurnAnnounceView';
 import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
@@ -41,6 +43,7 @@ interface GunToYourHeadGameProps {
 type GunPhase =
   | 'setup_players'
   | 'setup_rules'
+  | 'round_break'
   | 'turn_announce'
   | 'deck_reveal'
   | 'decision'
@@ -53,6 +56,7 @@ interface SavedGunState {
   categories: GunOptionalCategory[];
   gunEnabled: boolean;
   rounds: number;
+  insanityEnabled?: boolean;
   session: GunSessionState | null;
   activeCard: GunCard | null;
   revealStep: 0 | 1 | 2;
@@ -77,7 +81,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
   const players = useAppStore((s) => s.players);
-  const insanityEnabled = useAppStore((s) => s.insanityEnabled);
+  const randomTurnOrder = useAppStore((s) => s.randomTurnOrder);
   const lowMotion = useAppStore((s) => s.lowMotion);
 
   const [savedInit] = useState<SavedGunState | null>(() =>
@@ -86,7 +90,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
 
   const [phase, setPhase] = useState<GunPhase>(() => {
     const p = savedInit?.phase ?? 'setup_players';
-    return p === 'firing' ? 'decision' : p;
+    return p === 'firing' ? 'decision' : p === 'round_break' ? 'turn_announce' : p;
   });
   const [categories, setCategories] = useState<GunOptionalCategory[]>(
     () => savedInit?.categories ?? [],
@@ -95,6 +99,10 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const [shakingCat, setShakingCat] = useState<GunOptionalCategory | null>(null);
   const [gunEnabled, setGunEnabled] = useState(() => savedInit?.gunEnabled ?? true);
   const [rounds, setRounds] = useState(() => savedInit?.rounds ?? 7);
+  const [insanityEnabled, setInsanityEnabled] = useState<boolean>(
+    () => savedInit?.insanityEnabled ?? false,
+  );
+  const [pendingRoundBreak, setPendingRoundBreak] = useState(false);
 
   const [session, setSession] = useState<GunSessionState | null>(
     () => savedInit?.session ?? null,
@@ -116,10 +124,11 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
 
   useEffect(() => {
     saveGameState<SavedGunState>('gun_to_your_head', {
-      phase: phase === 'firing' ? 'decision' : phase,
+      phase: phase === 'firing' ? 'decision' : phase === 'round_break' ? 'turn_announce' : phase,
       categories,
       gunEnabled,
       rounds,
+      insanityEnabled,
       session,
       activeCard,
       revealStep,
@@ -131,6 +140,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     categories,
     gunEnabled,
     rounds,
+    insanityEnabled,
     session,
     activeCard,
     revealStep,
@@ -144,6 +154,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
   const [hintDismissed, setHintDismissed] = useState(false);
 
   const isMatchActive =
+    phase === 'round_break' ||
     phase === 'turn_announce' ||
     phase === 'deck_reveal' ||
     phase === 'decision' ||
@@ -188,6 +199,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
       gunEnabled,
       rounds,
       insanityEnabled,
+      randomTurnOrder,
       cards: ALL_GUN_CARDS,
     });
     scene.triggerDeckDeal('reset');
@@ -195,6 +207,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     setActiveCard(null);
     setRevealStep(0);
     setSelectedChoice(null);
+    setPendingRoundBreak(false);
     setPhase('turn_announce');
   };
 
@@ -264,11 +277,14 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
 
   const transitionToNextTurn = useCallback(
     (next: GunSessionState) => {
+      const prevRound = session?.currentRound ?? 1;
       const commit = () => {
         setSession(next);
         setCardExiting(false);
         if (next.finished) {
           setPhase('summary');
+        } else if (next.currentRound > prevRound) {
+          setPhase('round_break');
         } else {
           setPhase('turn_announce');
         }
@@ -280,7 +296,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
       setCardExiting(true);
       window.setTimeout(commit, 150);
     },
-    [lowMotion],
+    [lowMotion, session?.currentRound],
   );
 
   const handleGunConfirmChoice = useCallback(() => {
@@ -304,6 +320,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     const next = pullGunTrigger(session);
     setTriggerModalOpen(false);
     setEliminatedName(victimName);
+    setPendingRoundBreak(!next.finished && next.currentRound > session.currentRound);
 
     const finalize = () => {
       setSession(next);
@@ -387,15 +404,15 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
     friends: dict.gun.catFriends,
     couples: dict.gun.catCouples,
     politics: dict.gun.catPolitics,
+    scary: dict.gun.catScary,
     extreme: dict.gun.catExtreme,
     gooey: dict.gun.catGooey,
     freaky: dict.gun.catFreaky,
   };
 
-  const sessionModeLabel =
-    !session || session.categories.length === 0
-      ? dict.gun.catRandom
-      : session.categories.map((t) => categoryLabels[t]).join(' · ');
+  const roundLabel = session
+    ? `${dict.common.roundOf} ${session.currentRound}/${session.totalRounds}`
+    : '';
 
   return (
     <TabletopShell
@@ -478,21 +495,21 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
       {phase === 'setup_players' && (
         <StageTransition transitionKey="gun-players" variant="slide" className="pointer-events-auto">
           <div className="tactile-card mx-auto w-full max-w-4xl p-3 sm:p-5">
-            <PaginatedRosterSetup />
+            <PaginatedRosterSetup showRandomOrderToggle />
           </div>
         </StageTransition>
       )}
 
       {phase === 'setup_rules' && (
         <StageTransition transitionKey="gun-rules" variant="slide" className="pointer-events-auto">
-          <div className="tactile-card mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:gap-4 sm:p-5">
+          <div className="tactile-card mx-auto flex w-full max-w-3xl flex-col gap-2.5 p-3 sm:gap-3.5 sm:p-5">
             <div>
-              <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 {dict.gun.categoriesTitle}
               </p>
 
               {/* Built-in Always-Active Random Default Pool */}
-              <div className="mb-2 flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--accent-secondary)] bg-[var(--accent-secondary)]/12 px-3 py-1.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2 rounded-[6px] border-2 border-[var(--accent-secondary)] bg-[var(--accent-secondary)]/12 px-3 py-1">
                 <div className="min-w-0">
                   <span className="text-xs font-extrabold text-[var(--text-primary)] sm:text-sm">
                     {dict.gun.randomDefaultLabel}
@@ -504,7 +521,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                 <Check className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
                 {GUN_OPTIONAL_CATEGORIES.map((cat) => {
                   const active = categories.includes(cat);
                   const locked =
@@ -514,7 +531,7 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                       key={cat}
                       type="button"
                       onClick={() => handleToggleCat(cat)}
-                      className={`tactile-control btn-bouncy flex items-center justify-between gap-1.5 border-2 px-3 py-2 text-xs font-bold sm:text-sm ${
+                      className={`tactile-control btn-bouncy flex items-center justify-between gap-1.5 border-2 px-2.5 py-1.5 text-xs font-bold sm:px-3 sm:py-2 sm:text-sm ${
                         shakingCat === cat ? 'anim-shake' : ''
                       } ${
                         active
@@ -532,14 +549,16 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               </div>
 
               {lockedNotice && (
-                <div className="anim-stage-pop mt-2 flex items-start gap-2 rounded-[6px] border-2 border-[var(--accent-danger)] bg-[var(--bg-subtle)] p-2.5 text-xs font-medium text-[var(--text-primary)]">
+                <div className="anim-stage-pop mt-1.5 flex items-start gap-2 rounded-[6px] border-2 border-[var(--accent-danger)] bg-[var(--bg-subtle)] p-2 text-xs font-medium text-[var(--text-primary)]">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-danger)]" />
                   <span>{dict.gun.lockedNotice}</span>
                 </div>
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <InsanitySetupToggle enabled={insanityEnabled} onChange={setInsanityEnabled} />
+
+            <div className="grid gap-2.5 sm:grid-cols-4">
               <button
                 type="button"
                 onClick={() => {
@@ -593,6 +612,23 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
         </StageTransition>
       )}
 
+      {phase === 'round_break' && session && (
+        <StageTransition
+          transitionKey={`gun-break-${session.currentRound}`}
+          variant="pop"
+          className="pointer-events-auto"
+        >
+          <RoundBreakView
+            round={session.currentRound}
+            totalRounds={session.totalRounds}
+            onDone={() => {
+              setPendingRoundBreak(false);
+              setPhase('turn_announce');
+            }}
+          />
+        </StageTransition>
+      )}
+
       {phase === 'turn_announce' && session && (
         <StageTransition
           transitionKey={`gun-turn-${session.currentRound}-${session.currentPlayerIndex}`}
@@ -638,8 +674,8 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                 <span className="truncate font-display text-[var(--text-primary)]">
                   {dict.common.turnOf}: {currentPlayerName}
                 </span>
-                <span className="shrink-0 text-[11px] font-bold uppercase text-[var(--text-muted)]">
-                  {sessionModeLabel}
+                <span className="shrink-0 font-mono-num text-[11px] font-bold text-[var(--text-muted)]">
+                  {roundLabel}
                 </span>
               </>
             )}
@@ -694,7 +730,13 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                   </span>
                 )}
               </div>
-              <p className="fluid-prompt relative z-10 my-auto font-display font-bold text-[var(--text-primary)]">
+              <p
+                className={`${
+                  revealStep >= 1 && activeCard.optionA[locale].length > 110
+                    ? 'fluid-prompt-dilemma'
+                    : 'fluid-prompt'
+                } relative z-10 my-auto font-display font-bold text-[var(--text-primary)]`}
+              >
                 {revealStep >= 1 ? activeCard.optionA[locale] : '???'}
               </p>
               <span className="relative z-10 text-[11px] font-bold text-[var(--text-muted)]">
@@ -767,11 +809,17 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
                   </span>
                 )}
               </div>
-              <p className="fluid-prompt relative z-10 my-auto font-display font-bold text-[var(--text-primary)]">
+              <p
+                className={`${
+                  revealStep >= 2 && activeCard.optionB[locale].length > 110
+                    ? 'fluid-prompt-dilemma'
+                    : 'fluid-prompt'
+                } relative z-10 my-auto font-display font-bold text-[var(--text-primary)]`}
+              >
                 {revealStep >= 2 ? activeCard.optionB[locale] : '???'}
               </p>
-              <span className="relative z-10 text-[11px] font-bold text-[var(--text-muted)]">
-                {sessionModeLabel}
+              <span className="relative z-10 font-mono-num text-[11px] font-bold text-[var(--text-muted)]">
+                {roundLabel}
               </span>
             </button>
           </div>
@@ -815,7 +863,12 @@ export function GunToYourHeadGame({ onBack, onOpenSettings, scene }: GunToYourHe
               onClick={() => {
                 sfxEngine.playTap();
                 triggerHaptic('tap', lowMotion);
-                setPhase('turn_announce');
+                if (pendingRoundBreak) {
+                  setPendingRoundBreak(false);
+                  setPhase('round_break');
+                } else {
+                  setPhase('turn_announce');
+                }
               }}
               className="tactile-control btn-bouncy mt-5 h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--accent-primary)] font-bold text-[var(--text-on-accent)]"
             >

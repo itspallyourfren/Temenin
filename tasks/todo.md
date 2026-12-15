@@ -24,7 +24,7 @@
 - [x] 340+ bilingual cards (`default`, `sparks`, `extreme`, `insanity`)
 - [x] UI + House Rules + 3D D20 & Horizontal Card Spin
 
-## Phase 4: Gun to Your Head
+## Phase 4: Would You Rather
 - [x] `gunToYourHead.ts` + Vitest tests (Moral Brake, Escalation, Gun Survivor, Sequential Vote)
 - [x] 350+ bilingual dilemmas (`friends`, `couples`, `politics`, `extreme`, `gooey`, `freaky`, `insanity`)
 - [x] UI + Center Deck 2-Click + 3D Revolver Elimination

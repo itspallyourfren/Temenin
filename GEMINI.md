@@ -13,7 +13,8 @@
 - **LOW MOTION COMPLIANCE**: Respect `prefers-reduced-motion` and user `lowMotion` toggle. Disable camera spring glides, 3D bounces, parallax, and micro-shakes when active.
 
 ## 3. HARD CONTENT & LOCALIZATION RULES
-- **UNTRANSLATED GAME TITLES**: `Spill or Thrill`, `Gun to Your Head`, `Talkative`, `Quest Me`, `Undercover`, `Werewolf`, `Charades` MUST remain identical in both `id` and `en`.
+- **UNTRANSLATED GAME TITLES**: `Spill or Thrill`, `Would You Rather`, `Talkative`, `Quest Me`, `Undercover`, `Werewolf`, `Charades` MUST remain identical in both `id` and `en`.
+- **DEPRECATED TITLE BAN**: Never use the former `Gun-to-Your-Head` title anywhere in UI, copy, metadata, comments, or documentation; always use **`Would You Rather`**.
 - **DEFAULT LOCALE**: Indonesian (`id`), with instant `ID / EN` switching.
 - **100% BILINGUAL PARITY**: Every UI key and every card must have valid, natural `id` and `en` text.
 - **MINIMUM DECK VOLUME**: At least 1,000 unique bilingual cards across the 3 active games.

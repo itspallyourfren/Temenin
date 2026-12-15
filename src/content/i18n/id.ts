@@ -25,7 +25,7 @@ export interface I18nDictionary {
   };
   games: {
     spillOrThrill: { title: 'Spill or Thrill'; sub: string; players: string };
-    gunToYourHead: { title: 'Gun to Your Head'; sub: string; players: string };
+    gunToYourHead: { title: 'Would You Rather'; sub: string; players: string };
     talkative: { title: 'Talkative'; sub: string; players: string };
     questMe: { title: 'Quest Me'; sub: string; players: string };
     undercover: { title: 'Undercover'; sub: string; players: string };
@@ -36,6 +36,8 @@ export interface I18nDictionary {
     title: string;
     playerCount: string;
     shuffle: string;
+    randomOrderLabel: string;
+    randomOrderHint: string;
     page: string;
     placeholderPrefix: string;
     romanceStatusLabel: string;
@@ -98,6 +100,9 @@ export interface I18nDictionary {
     summaryTitle: string;
     roundsPlayed: string;
     playersCount: string;
+    roundBreakTitle: string;
+    roundBreakSub: string;
+    tapToSkip: string;
   };
   spill: {
     choiceModeTitle: string;
@@ -135,6 +140,7 @@ export interface I18nDictionary {
     catFriends: string;
     catCouples: string;
     catPolitics: string;
+    catScary: string;
     catExtreme: string;
     catGooey: string;
     catFreaky: string;
@@ -176,6 +182,8 @@ export interface I18nDictionary {
       friendship: { label: string; desc: string };
       deepSelf: { label: string; desc: string };
       family: { label: string; desc: string };
+      scary: { label: string; desc: string };
+      surprise: { label: string; desc: string };
       random: { label: string; desc: string };
     };
     groupTableLabel: string;
@@ -356,7 +364,7 @@ export const idDict: I18nDictionary = {
       players: '2–20 Orang',
     },
     gunToYourHead: {
-      title: 'Gun to Your Head',
+      title: 'Would You Rather',
       sub: 'Pilih salah satu, atau tarik pelatuk',
       players: '2–20 Orang',
     },
@@ -390,6 +398,8 @@ export const idDict: I18nDictionary = {
     title: 'Siapa Aja yang Main?',
     playerCount: 'Jumlah Orang',
     shuffle: 'Acak Urutan',
+    randomOrderLabel: 'Urutan Acak',
+    randomOrderHint: 'Urutan pemain diacak ulang tiap putaran',
     page: 'Hal',
     placeholderPrefix: 'Player',
     romanceStatusLabel: 'Status',
@@ -426,11 +436,11 @@ export const idDict: I18nDictionary = {
     confirmDoubleTap: 'Klik 2x',
     sfx: 'Suara Taktil',
     insanityMode: 'Kartu Insanity',
-    insanityDesc: 'Buka kartu ekstrem tanpa batas di semua permainan.',
-    insanityGateTitle: 'Buka Kartu Insanity?',
+    insanityDesc: 'Isinya lebih dewasa, vulgar, blak-blakan, dan tanpa sensor.',
+    insanityGateTitle: 'Nyalakan Mode Insanity?',
     insanityGateBody:
-      'Kartu Insanity isinya pertanyaan dan tantangan dewasa tanpa sensor. Pastikan semua yang main sudah cukup umur dan sama-sama oke.',
-    insanityGateConfirm: 'Paham, Buka Aja',
+      'Peringatan: kartu di mode ini lebih dewasa, vulgar, ekstrem, dan tanpa filter. Pastikan semua pemain di meja sudah cukup umur dan sama-sama nyaman.',
+    insanityGateConfirm: 'Paham, Nyalakan',
     insanityGateCancel: 'Nanti Dulu',
     on: 'Nyala',
     off: 'Mati',
@@ -454,6 +464,9 @@ export const idDict: I18nDictionary = {
     summaryTitle: 'Seru Banget, Selesai!',
     roundsPlayed: 'Putaran',
     playersCount: 'Yang Ikut Main',
+    roundBreakTitle: 'Putaran',
+    roundBreakSub: 'Siap-siap, masuk ke putaran berikutnya...',
+    tapToSkip: 'Ketuk untuk lanjut',
   },
   spill: {
     choiceModeTitle: 'Pilih atau Acak?',
@@ -496,6 +509,7 @@ export const idDict: I18nDictionary = {
     catFriends: 'Friends',
     catCouples: 'Couples',
     catPolitics: 'Politics',
+    catScary: 'Scary',
     catExtreme: 'Extreme',
     catGooey: 'Gooey',
     catFreaky: 'Freaky',
@@ -539,6 +553,8 @@ export const idDict: I18nDictionary = {
       friendship: { label: 'Friendship', desc: 'Biar makin kenal dan jujur sama teman sendiri' },
       deepSelf: { label: 'Deep-Self', desc: 'Ngobrol agak dalem soal diri sendiri dan hidup' },
       family: { label: 'Keluarga', desc: 'Obrolan hangat bareng orang tua dan keluarga' },
+      scary: { label: 'Scary', desc: 'Cerita horor, hantu, dan ketegangan thriller' },
+      surprise: { label: 'Surprise', desc: 'Campuran seru, sedih, kocak, dan tak terduga' },
       random: { label: 'Random', desc: 'Pertanyaan kocak dan absurd buat mancing ketawa' },
     },
     groupTableLabel: 'Obrolan Bareng',

@@ -24,7 +24,7 @@ export interface PovStation {
  * Spacious 7-table Cozy Dusk Boardgame Lounge camera stations (18.4m x 15.6m room):
  * - menu: Bartender Counter (South, z=+4.8) looking across the grand room at all 7 decorated tables
  * - spill: West Front (-5.2, 0.785, +0.6) — Spill or Thrill octagonal table (6-sided S/T Die)
- * - gun: Center Mid (0.0, 0.785, -2.2) — Gun to Your Head duel table (Deck + Revolver)
+ * - gun: Center Mid (0.0, 0.785, -2.2) — Would You Rather duel table (Deck + Revolver)
  * - talkative: East Front (+5.2, 0.785, +0.6) — Talkative café table (Center Deck)
  * - Coming Soon tables visible & glanced from Main Menu:
  *   Quest Me (-6.0, -4.4), Undercover (-2.5, -6.2), Werewolf (+2.5, -6.2), Charades (+6.0, -4.4)

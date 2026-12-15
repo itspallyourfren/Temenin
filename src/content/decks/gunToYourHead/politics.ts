@@ -1,68 +1,10 @@
-import type { GunCard, GunIntensity } from '../../../engine/gunToYourHead';
+import type { GunCard } from '../../../engine/gunToYourHead';
+import { gunPoliticsPart1 } from './politics/part1';
+import { gunPoliticsPart2 } from './politics/part2';
+import { gunPoliticsPart3 } from './politics/part3';
 
-const pack = (rows: Array<[GunIntensity, [string, string], [string, string]]>): GunCard[] =>
-  rows.map(([intensity, [aId, aEn], [bId, bEn]], idx) => ({
-    id: `gtyh-pol-${idx + 1}`,
-    tags: ['politics'],
-    intensity,
-    optionA: { id: aId, en: aEn },
-    optionB: { id: bId, en: bEn },
-  }));
-
-export const gunPoliticsCards: GunCard[] = pack([
-  [1, ['Transportasi umum gratis tapi pajak penghasilan naik 5%', 'Free public transit everywhere, but income tax rises 5%'], ['Pajak tetap rendah tapi biaya jalan tol & parkir mahal', 'Keep taxes low, but pay steep tolls and parking']],
-  [1, ['Kota bebas kendaraan bermotor di akhir pekan', 'Car-free city centers every weekend'], ['Semua jalan dibuka tapi batas kecepatan sangat rendah', 'Keep all roads open with ultra-low speed limits']],
-  [2, ['Wajib lapor seluruh harta pejabat ke publik secara real-time', 'Real-time public disclosure of all officials’ assets'], ['Gaji pejabat tinggi agar tidak tergoda suap', 'Pay officials top-tier salaries to deter bribery']],
-  [2, ['Semua sekolah negeri punya fasilitas setara tapi tanpa sekolah swasta', 'Equalized public schools only with private schools banned'], ['Sekolah swasta bebas berkembang tapi jurang kualitas melebar', 'Allow elite private schools while quality gaps widen']],
-  [2, ['Hari kerja 4 hari seminggu dengan jam kerja 10 jam', '4-day workweek with 10-hour shifts'], ['Hari kerja 5 hari dengan jam kerja 7 jam', '5-day workweek with 7-hour shifts']],
-  [2, ['Media sosial wajib verifikasi KTP agar bebas akun anonim', 'Require national ID verification to ban anonymous social accounts'], ['Anonimitas tetap dijaga meski hoaks & buzzer lebih susah dilacak', 'Preserve online anonymity even if bots and hoaxes spread']],
-  [2, ['Subsidi penuh untuk energi hijau meski harga listrik awal naik', 'Full green energy transition even if initial power bills rise'], ['Harga listrik murah sekarang tapi polusi batu bara berlanjut', 'Keep electricity cheap now while coal pollution continues']],
-  [3, ['Hukum denda progresif sesuai jumlah kekayaan pelanggar', 'Fines scaled proportionally to a person’s wealth'], ['Hukum denda nominal sama rata untuk semua warga', 'Flat identical fines for every citizen']],
-  [3, ['Wajib militer atau pengabdian sipil 1 tahun setelah lulus SMA', 'Mandatory 1-year civic or military service after high school'], ['Bebas penuh tapi bantuan kuliah dikurangi', 'Full freedom, but reduced public university subsidies']],
-  [3, ['AI menggantikan hakim untuk kasus hukum ringan agar bebas suap', 'AI judges handle minor legal cases to eliminate bribery'], ['Tetap hakim manusia meski rawan bias & lobi', 'Keep human judges despite bias and lobbying risks']],
-  [3, ['Pembatasan maksimal kepemilikan rumah per orang agar harga turun', 'Cap residential home ownership per person to lower housing costs'], ['Pasar properti bebas tanpa batas kepemilikan', 'Keep property ownership completely unrestricted']],
-  [3, ['Voting pemilu wajib bagi seluruh warga negara (denda jika golput)', 'Mandatory election voting with fines for abstaining'], ['Voting tetap sukarela meski partisipasi bisa rendah', 'Keep voting voluntary even if turnout drops']],
-  [4, ['Menghapus seluruh uang tunai agar transaksi korupsi mudah dilacak', 'Abolish physical cash so corruption is fully traceable'], ['Tetap ada uang tunai demi privasi finansial warga', 'Keep physical cash to protect citizen financial privacy']],
-  [4, ['Memilih pemimpin yang jujur tapi kurang cakap secara teknis', 'Elect a deeply honest leader who lacks technical competence'], ['Memilih pemimpin yang sangat kompeten tapi punya rekam jejak abu-abu', 'Elect a hyper-competent leader with a shady track record']],
-  [4, ['Prioritaskan pertumbuhan ekonomi cepat meski merusak sebagian alam', 'Prioritize rapid economic growth at some environmental cost'], ['Lindungi alam secara ketat meski pertumbuhan melambat bertahun-tahun', 'Protect nature strictly even if growth stalls for years']],
-  [4, ['Kebebasan berpendapat mutlak termasuk ujaran yang menyinggung', 'Absolute free speech including deeply offensive rhetoric'], ['Pembatasan ketat ujaran kebencian dengan risiko disalahgunakan penguasa', 'Strict speech limits risking abuse by those in power']],
-  [5, ['Menyelamatkan 1.000 orang asing atau 1 anggota keluargamu sendiri', 'Save 1,000 strangers or 1 member of your own family'], ['Keputusan dilakukan lewat undian acak tanpa pilihan', 'Let a blind coin flip decide without choosing']],
-  [5, ['Sistem meritokrasi ketat di mana kecerdasan menentukan hak suara', 'Strict technocracy where test scores weight voting power'], ['Satu orang satu suara setara meski rentan populisme', 'One person one equal vote despite populism risks']],
-  [1, ['Anggaran negara fokus ke olahraga & budaya', 'State budget prioritizes arts, culture, and sports'], ['Anggaran negara fokus ke riset sains & infrastruktur dasar', 'State budget prioritizes science R&D and basic roads']],
-  [2, ['Kota melarang total iklan rokok dan makanan ultra-proses', 'City bans all tobacco and ultra-processed food ads'], ['Bebas beriklan asal pajak kesehatannya sangat tinggi', 'Allow ads freely with steep health taxes']],
-  [2, ['Semua data kamera pengawas jalanan bisa diakses publik', 'All street CCTV feeds made publicly viewable'], ['Hanya aparat yang boleh mengakses dengan izin pengadilan', 'Only police access them with a court warrant']],
-  [3, ['Melarang politisi menjabat lebih dari 2 kali seumur hidup di level mana pun', 'Ban politicians from holding any public office more than twice in a lifetime'], ['Tidak ada batas asal rakyat terus memilih', 'No term limits as long as voters keep electing them']],
-  [3, ['Semua perusahaan besar wajib membagi 20% saham ke karyawannya', 'All major firms must grant 20% equity to workers'], ['Perusahaan bebas penuh tapi upah minimum dinaikkan tinggi', 'Firms keep full equity with a much higher minimum wage']],
-  [3, ['Pajak warisan 50% untuk kekayaan di atas 50 miliar', '50% inheritance tax on estates above $3M'], ['Nol pajak warisan agar hasil kerja keluarga utuh', 'Zero inheritance tax to keep family wealth intact']],
-  [4, ['Mengorbankan privasi data pribadi demi zero crime di kota', 'Give up personal data privacy for near-zero street crime'], ['Menjaga privasi penuh meski kejahatan siber & jalanan lebih sulit dicegah', 'Guard full privacy even if crime is harder to prevent']],
-  [4, ['Bantuan sosial diberikan dalam bentuk barang kebutuhan pokok saja', 'Social welfare given strictly as essential goods'], ['Bantuan sosial diberikan tunai langsung meski berisiko salah pakai', 'Social welfare given as direct cash despite misuse risk']],
-  [5, ['Menjadi whistleblower dan hidup dalam pelarian selamanya', 'Become a whistleblower and live on the run forever'], ['Diam dan hidup nyaman sambil melihat ketidakadilan terjadi', 'Stay silent and live comfortably watching injustice']],
-  [1, ['Wajib daur ulang sampah rumah tangga dengan denda', 'Mandatory household recycling with strict fines'], ['Sukarela tapi dapat insentif diskon tagihan listrik', 'Voluntary recycling with utility bill discounts']],
-  [2, ['Jam operasional tempat hiburan malam dibatasi sampai jam 12', 'Curfew nightlife venues at midnight'], ['Buka 24 jam dengan zona khusus jauh dari perumahan', 'Open 24/7 in designated non-residential zones']],
-  [2, ['Semua layanan pemerintah wajib 100% digital tanpa loket fisik', '100% digital government services with zero physical counters'], ['Tetap pertahankan loket fisik meski antrean lebih lambat', 'Keep physical counters even if lines move slower']],
-  [3, ['Melarang kepemilikan senjata api sipil 100%', '100% ban on civilian firearm ownership'], ['Mengizinkan kepemilikan terbatas dengan tes psikologi tahunan', 'Allow limited ownership with strict annual psych evals']],
-  [3, ['Subsidi penuh untuk kereta cepat antarkota', 'Full subsidies for high-speed intercity rail'], ['Subsidi penuh untuk internet cepat gratis di seluruh desa', 'Full subsidies for free high-speed rural internet']],
-  [4, ['Negara menerapkan batas maksimal jam penggunaan media sosial untuk anak di bawah 18 tahun', 'State enforces hard daily social-media caps for under-18s'], ['Sepenuhnya tanggung jawab orang tua tanpa campur tangan hukum', 'Leave it 100% to parents with zero state regulation']],
-  [4, ['Menghapus hukuman mati dan menggantinya dengan seumur hidup', 'Abolish the death penalty in favor of life imprisonment'], ['Mempertahankan hukuman mati khusus untuk kasus korupsi & kejahatan berat', 'Keep capital punishment for grand corruption and heinous crimes']],
-  [5, ['Menciptakan dunia yang 100% setara tapi tanpa kebebasan memilih profesi', 'Create a 100% equal society with zero career choice'], ['Menerima ketimpangan ekonomi demi kebebasan penuh menentukan nasib', 'Accept economic inequality for total personal freedom']],
-  [1, ['Taman kota diperbanyak dengan menggusur lahan parkir', 'Replace downtown parking lots with public parks'], ['Parkir diperbanyak agar pengunjung toko mudah datang', 'Expand parking to boost local storefront traffic']],
-  [2, ['Semua rapat dewan rakyat wajib disiarkan langsung tanpa edit', 'Livestream every legislative committee meeting unedited'], ['Rapat tertutup agar politisi bisa bernegosiasi tanpa pencitraan', 'Allow closed-door talks so politicians don’t just perform for cameras']],
-  [2, ['Pajak tinggi pada barang mewah untuk membiayai kesehatan gratis', 'High luxury taxes to fund universal free healthcare'], ['Asuransi kesehatan berjenjang sesuai pilihan masing-masing', 'Tiered private-public healthcare based on personal choice']],
-  [3, ['Melarang iklan politik berbayar di media sosial', 'Ban all paid political advertising on social media'], ['Mengizinkan iklan politik asal sumber dananya terbuka', 'Allow political ads as long as funding sources are public']],
-  [3, ['Upah minimum ditentukan seragam secara nasional', 'Set a single uniform national minimum wage'], ['Upah minimum ditentukan berbeda per daerah sesuai biaya hidup', 'Vary minimum wage strictly by local cost of living']],
-  [4, ['Membuka perbatasan seluas-luasnya untuk tenaga kerja global', 'Open borders widely for global skilled and general labor'], ['Memprioritaskan 90% lapangan kerja untuk warga lokal', 'Reserve 90% of jobs strictly for local citizens']],
-  [4, ['Menghukum perusahaan yang mencemari sungai dengan menutup izin usahanya langsung', 'Shut down polluting factories immediately'], ['Memberi denda besar dan waktu 3 tahun untuk berbenah agar pekerja tidak di-PHK', 'Fine heavily and give 3 years to fix so workers aren’t laid off']],
-  [5, ['Mengubah 1 undang-undang paling tidak adil tapi tidak ada yang tahu kamu pelakunya', 'Fix one deeply unjust law anonymously with zero credit'], ['Menjadi tokoh terkenal yang menginspirasi jutaan orang tapi hukumnya belum berubah', 'Become a famous activist inspiring millions while the law stays unchanged']],
-  [1, ['Larangan plastik sekali pakai total di seluruh toko', 'Total ban on single-use plastics in all stores'], ['Boleh pakai plastik tapi berbayar sangat mahal per lembar', 'Allow single-use bags at a steep per-bag fee']],
-  [2, ['Semua buku & riset yang didanai negara wajib gratis diakses publik', 'All state-funded books and research must be free to the public'], ['Tetap berhak cipta berbayar agar penulis mendapat royalti besar', 'Keep paid copyright so authors earn higher royalties']],
-  [3, ['Batas usia pensiun dinaikkan ke 68 tahun agar dana pensiun aman', 'Raise retirement age to 68 to keep pension funds solvent'], ['Tetap 58 tahun tapi iuran bulanan pekerja naik', 'Keep retirement at 58 with higher monthly worker contributions']],
-  [3, ['Kota mengutamakan jalur sepeda di setiap jalan protokol', 'Dedicate prime lanes to bicycles on every major avenue'], ['Jalur tetap untuk kendaraan umum dan mobil', 'Keep major avenues dedicated to buses and cars']],
-  [4, ['Memilih sistem ekonomi kapitalis dengan jaring pengaman sosial kuat', 'Capitalist market with a strong social safety net'], ['Memilih sistem ekonomi koperasi & kepemilikan publik utama', 'Cooperative economy with public ownership of core industries']],
-  [4, ['Mengizinkan demonstrasi kapan saja tanpa perlu izin polisi', 'Allow peaceful protests anytime without police permits'], ['Wajib izin dan lokasi tertentu agar lalu lintas kota tidak lumpuh', 'Require permits and designated zones to prevent gridlock']],
-  [5, ['Memimpin negara yang makmur secara ekonomi tapi otoriter', 'Lead an economically prosperous yet authoritarian state'], ['Memimpin negara yang demokratis penuh tapi sering kacau dan lambat maju', 'Lead a vibrant democracy that is chaotic and slow to develop']],
-  [2, ['Semua pejabat wajib naik transportasi umum minimal 3 hari seminggu', 'Require all officials to commute by public transit 3 days a week'], ['Bebas naik kendaraan pribadi tapi tunjangan transport dihapus', 'Allow private cars with zero transport allowances']],
-  [3, ['Menghapus Ujian Nasional dan menggantinya dengan portofolio penuh', 'Abolish standardized national exams for full portfolio grading'], ['Tetap memakai ujian standar nasional agar objektif antar daerah', 'Keep standardized exams for fair regional comparison']],
-  [3, ['Memberi hak pilih mulai usia 16 tahun', 'Lower the voting age to 16'], ['Menaikkan batas usia pilih ke 21 tahun', 'Raise the voting age to 21']],
-  [4, ['Menghapus seluruh subsidi bahan bakar fosil dan alihkan ke bantuan tunai langsung', 'End all fossil-fuel subsidies and convert them to direct cash aid'], ['Mempertahankan subsidi BBM agar harga pangan tidak melonjak mendadak', 'Keep fuel subsidies so food prices do not spike overnight']],
-  [5, ['Mengorbankan kebebasan satu generasi demi kemakmuran tiga generasi berikutnya', 'Sacrifice one generation’s comfort for the next three generations'], ['Fokus pada kesejahteraan generasi yang hidup saat ini juga', 'Prioritize the well-being of the living generation right now']],
-]);
+export const gunPoliticsCards: GunCard[] = [
+  ...gunPoliticsPart1,
+  ...gunPoliticsPart2,
+  ...gunPoliticsPart3,
+];

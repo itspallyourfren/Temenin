@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Minus, Plus, Shuffle } from 'lucide-react';
+import { Dices, Minus, Plus, Shuffle } from 'lucide-react';
 import { sfxEngine } from '../../audio/sfxEngine';
 import { useI18n } from '../../content/i18n';
 import {
@@ -12,6 +12,7 @@ interface PaginatedRosterSetupProps {
   metaMode?: 'none' | 'romance' | 'family';
   minPlayers?: number;
   maxPlayers?: number;
+  showRandomOrderToggle?: boolean;
 }
 
 function getPageSizeForViewport(hasMeta: boolean): number {
@@ -28,12 +29,15 @@ export function PaginatedRosterSetup({
   metaMode = 'none',
   minPlayers = 2,
   maxPlayers = 20,
+  showRandomOrderToggle = false,
 }: PaginatedRosterSetupProps) {
   const dict = useI18n();
   const players = useAppStore((s) => s.players);
   const setPlayerCount = useAppStore((s) => s.setPlayerCount);
   const updatePlayer = useAppStore((s) => s.updatePlayer);
   const shufflePlayers = useAppStore((s) => s.shufflePlayers);
+  const randomTurnOrder = useAppStore((s) => s.randomTurnOrder);
+  const setRandomTurnOrder = useAppStore((s) => s.setRandomTurnOrder);
 
   useEffect(() => {
     if (players.length < minPlayers) {
@@ -118,6 +122,26 @@ export function PaginatedRosterSetup({
                 </button>
               ))}
             </div>
+          )}
+
+          {showRandomOrderToggle && (
+            <button
+              type="button"
+              aria-pressed={randomTurnOrder}
+              title={dict.roster.randomOrderHint}
+              onClick={() => {
+                sfxEngine.playTap();
+                setRandomTurnOrder(!randomTurnOrder);
+              }}
+              className={`tactile-control flex h-8 items-center gap-1.5 border-2 px-2.5 text-xs font-semibold ${
+                randomTurnOrder
+                  ? 'border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+              }`}
+            >
+              <Dices className="h-3.5 w-3.5" />
+              <span>{dict.roster.randomOrderLabel}</span>
+            </button>
           )}
 
           <button

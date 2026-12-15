@@ -27,7 +27,7 @@ export interface SettingsState {
   graphicsTier: GraphicsTier;
   confirmMode: ConfirmMode;
   sfxEnabled: boolean;
-  insanityEnabled: boolean;
+  randomTurnOrder: boolean;
 }
 
 interface AppStoreState extends SettingsState {
@@ -42,7 +42,7 @@ interface AppStoreState extends SettingsState {
   setGraphicsTier: (tier: GraphicsTier) => void;
   setConfirmMode: (mode: ConfirmMode) => void;
   setSfxEnabled: (enabled: boolean) => void;
-  setInsanityEnabled: (enabled: boolean) => void;
+  setRandomTurnOrder: (enabled: boolean) => void;
 
   setPlayerCount: (count: number) => void;
   updatePlayer: (index: number, patch: Partial<PlayerEntry>) => void;
@@ -76,7 +76,7 @@ export const useAppStore = create<AppStoreState>()(
       graphicsTier: 'lite',
       confirmMode: 'hold',
       sfxEnabled: true,
-      insanityEnabled: false,
+      randomTurnOrder: false,
       players: createDefaultPlayers(4),
 
       setActiveGame: (activeGame) => set({ activeGame }),
@@ -88,7 +88,7 @@ export const useAppStore = create<AppStoreState>()(
       setGraphicsTier: (graphicsTier) => set({ graphicsTier }),
       setConfirmMode: (confirmMode) => set({ confirmMode }),
       setSfxEnabled: (sfxEnabled) => set({ sfxEnabled }),
-      setInsanityEnabled: (insanityEnabled) => set({ insanityEnabled }),
+      setRandomTurnOrder: (randomTurnOrder) => set({ randomTurnOrder }),
 
       setPlayerCount: (count) =>
         set((state) => {
@@ -139,7 +139,7 @@ export const useAppStore = create<AppStoreState>()(
         graphicsTier: state.graphicsTier,
         confirmMode: state.confirmMode,
         sfxEnabled: state.sfxEnabled,
-        insanityEnabled: state.insanityEnabled,
+        randomTurnOrder: state.randomTurnOrder,
       }),
       merge: (persisted, current) => {
         const raw = (persisted ?? {}) as Partial<AppStoreState> & {

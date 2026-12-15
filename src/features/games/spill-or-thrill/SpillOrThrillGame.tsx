@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Dices, Flame, Hand, MessageCircle } from 'lucide-react';
+import { Dices, Flame, Hand, HelpCircle, MessageCircle } from 'lucide-react';
 import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
 import { ModalFrame } from '../../../components/layout/ModalFrame';
 import { TabletopShell } from '../../../components/layout/TabletopShell';
 import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
+import { InsanitySetupToggle } from '../../../components/shared/InsanitySetupToggle';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
+import { RoundBreakView } from '../../../components/shared/RoundBreakView';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { TurnAnnounceView } from '../../../components/shared/TurnAnnounceView';
 import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
@@ -37,6 +39,7 @@ interface SpillOrThrillGameProps {
 type SpillPhase =
   | 'setup_players'
   | 'setup_rules'
+  | 'round_break'
   | 'turn_announce'
   | 'choose_or_roll'
   | 'prompt_active'
@@ -47,6 +50,7 @@ interface SavedSpillState {
   choiceMode: SpillChoiceMode;
   tier: SpillTier;
   rounds: number;
+  insanityEnabled?: boolean;
   session: SpillSessionState | null;
   activeCard: SpillCard | null;
 }
@@ -55,7 +59,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
   const players = useAppStore((s) => s.players);
-  const insanityEnabled = useAppStore((s) => s.insanityEnabled);
+  const randomTurnOrder = useAppStore((s) => s.randomTurnOrder);
   const lowMotion = useAppStore((s) => s.lowMotion);
   const graphicsTier = useAppStore((s) => s.graphicsTier);
 
@@ -63,12 +67,18 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     loadSavedGameState<SavedSpillState>('spill_or_thrill'),
   );
 
-  const [phase, setPhase] = useState<SpillPhase>(() => savedInit?.phase ?? 'setup_players');
+  const [phase, setPhase] = useState<SpillPhase>(() => {
+    const p = savedInit?.phase ?? 'setup_players';
+    return p === 'round_break' ? 'turn_announce' : p;
+  });
   const [choiceMode, setChoiceMode] = useState<SpillChoiceMode>(
     () => savedInit?.choiceMode ?? 'self_choose',
   );
   const [tier, setTier] = useState<SpillTier>(() => savedInit?.tier ?? 'default');
   const [rounds, setRounds] = useState<number>(() => savedInit?.rounds ?? 7);
+  const [insanityEnabled, setInsanityEnabled] = useState<boolean>(
+    () => savedInit?.insanityEnabled ?? false,
+  );
   const [houseRulesOpen, setHouseRulesOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
@@ -83,17 +93,21 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
 
   useEffect(() => {
     saveGameState<SavedSpillState>('spill_or_thrill', {
-      phase,
+      phase: phase === 'round_break' ? 'turn_announce' : phase,
       choiceMode,
       tier,
       rounds,
+      insanityEnabled,
       session,
       activeCard,
     });
-  }, [phase, choiceMode, tier, rounds, session, activeCard]);
+  }, [phase, choiceMode, tier, rounds, insanityEnabled, session, activeCard]);
 
   const isMatchActive =
-    phase === 'turn_announce' || phase === 'choose_or_roll' || phase === 'prompt_active';
+    phase === 'round_break' ||
+    phase === 'turn_announce' ||
+    phase === 'choose_or_roll' ||
+    phase === 'prompt_active';
 
   const handleRequestBack = () => {
     if (isMatchActive) {
@@ -112,6 +126,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
       tier,
       rounds,
       insanityEnabled,
+      randomTurnOrder,
       cards: ALL_SPILL_CARDS,
     });
     setSession(next);
@@ -178,12 +193,15 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
   const handleCompleteTurn = useCallback(() => {
     if (!session || cardExiting) return;
     const finishAdvance = () => {
+      const prevRound = session.currentRound;
       const next = advanceSpillTurn(session);
       setSession(next);
       setActiveCard(null);
       setCardExiting(false);
       if (next.finished) {
         setPhase('summary');
+      } else if (next.currentRound > prevRound) {
+        setPhase('round_break');
       } else {
         setPhase('turn_announce');
       }
@@ -209,12 +227,6 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
     ? (session.players[session.currentPlayerIndex] ?? 'Player')
     : '';
 
-  const tierLabel = (t: SpillTier): string => {
-    if (t === 'sparks') return dict.spill.tierSparks;
-    if (t === 'extreme') return dict.spill.tierExtreme;
-    return dict.spill.tierDefault;
-  };
-
   return (
     <TabletopShell
       title={dict.games.spillOrThrill.title}
@@ -229,6 +241,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
         choiceMode === 'self_choose' ? (
           <button
             type="button"
+            aria-label={dict.spill.houseRulesBtn}
             onClick={() => {
               sfxEngine.playTap();
               triggerHaptic('tap', lowMotion);
@@ -236,7 +249,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
             }}
             className="tactile-control btn-bouncy flex h-9 items-center gap-1.5 border-2 border-[var(--accent-warm)] bg-[var(--bg-surface)] px-2.5 text-xs font-bold text-[var(--accent-warm)]"
           >
-            <BookOpen className="h-3.5 w-3.5" />
+            <HelpCircle className="h-4 w-4" />
             <span className="hidden sm:inline">{dict.spill.houseRulesBtn}</span>
           </button>
         ) : null
@@ -304,7 +317,7 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
       {phase === 'setup_players' && (
         <StageTransition transitionKey="spill-players" variant="slide" className="pointer-events-auto">
           <div className="tactile-card mx-auto w-full max-w-4xl p-3 sm:p-5">
-            <PaginatedRosterSetup />
+            <PaginatedRosterSetup showRandomOrderToggle />
           </div>
         </StageTransition>
       )}
@@ -392,7 +405,9 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               </div>
             </div>
 
-            {/* 3. Rounds + Optional House Rules shortcut */}
+            {/* 3. Insanity Deck + Rounds + Optional House Rules shortcut */}
+            <InsanitySetupToggle enabled={insanityEnabled} onChange={setInsanityEnabled} />
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex-1">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -430,12 +445,26 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
                   }}
                   className="tactile-control btn-bouncy flex h-10 shrink-0 items-center justify-center gap-2 border-2 border-[var(--accent-warm)] bg-[var(--bg-subtle)] px-3.5 text-xs font-bold text-[var(--accent-warm)]"
                 >
-                  <BookOpen className="h-4 w-4" />
+                  <HelpCircle className="h-4 w-4" />
                   <span>{dict.spill.houseRulesBtn}</span>
                 </button>
               )}
             </div>
           </div>
+        </StageTransition>
+      )}
+
+      {phase === 'round_break' && session && (
+        <StageTransition
+          transitionKey={`spill-break-${session.currentRound}`}
+          variant="pop"
+          className="pointer-events-auto"
+        >
+          <RoundBreakView
+            round={session.currentRound}
+            totalRounds={session.totalRounds}
+            onDone={() => setPhase('turn_announce')}
+          />
         </StageTransition>
       )}
 
@@ -553,11 +582,11 @@ export function SpillOrThrillGame({ onBack, onOpenSettings, scene }: SpillOrThri
               {activeCard.text[locale]}
             </p>
 
-            {/* Clean Card Footer: Session Mode + Round */}
+            {/* Clean Card Footer: Player Turn & Round (no category/tier label) */}
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
-              <span>{tierLabel(session.tier)}</span>
+              <span>{currentPlayerName}</span>
               <span className="font-mono-num">
-                {session.currentRound}/{session.totalRounds}
+                {dict.common.roundOf} {session.currentRound}/{session.totalRounds}
               </span>
             </div>
           </div>

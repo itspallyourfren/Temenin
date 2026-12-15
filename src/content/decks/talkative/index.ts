@@ -6,6 +6,8 @@ import { talkFriendshipCards } from './friendship';
 import { talkInsanityCards } from './insanity';
 import { talkRandomCards } from './random';
 import { talkRomanceCards } from './romance';
+import { talkScaryCards } from './scary';
+import { talkSurpriseCards } from './surprise';
 
 export const ALL_TALKATIVE_CARDS: TalkativeCard[] = [
   ...talkDefaultCards,
@@ -13,6 +15,8 @@ export const ALL_TALKATIVE_CARDS: TalkativeCard[] = [
   ...talkFriendshipCards,
   ...talkDeepSelfCards,
   ...talkFamilyCards,
+  ...talkScaryCards,
+  ...talkSurpriseCards,
   ...talkRandomCards,
   ...talkInsanityCards,
 ];
@@ -23,6 +27,8 @@ export {
   talkFriendshipCards,
   talkDeepSelfCards,
   talkFamilyCards,
+  talkScaryCards,
+  talkSurpriseCards,
   talkRandomCards,
   talkInsanityCards,
 };

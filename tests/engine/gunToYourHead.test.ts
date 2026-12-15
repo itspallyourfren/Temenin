@@ -128,4 +128,84 @@ describe('gunToYourHead engine', () => {
     expect(next.currentPlayerIndex).toBe(1);
     expect(next.currentVotes).toEqual({});
   });
+
+  it('allows scary independently without requiring extreme', () => {
+    const res = toggleGunCategory(['friends'], 'scary');
+    expect(res.blockedReason).toBeUndefined();
+    expect(res.categories).toContain('scary');
+  });
+
+  it('caps random carryover at <= 10% and splits active categories equally', () => {
+    const richDeck: GunCard[] = [
+      ...Array.from({ length: 30 }, (_, i) => makeDilemma(`rand-${i}`, ['random'], 2)),
+      ...Array.from({ length: 20 }, (_, i) => makeDilemma(`fr-${i}`, ['friends'], 2)),
+      ...Array.from({ length: 10 }, (_, i) => makeDilemma(`sc-${i}`, ['scary'], 2)),
+    ];
+
+    const session = createGunSession({
+      players: ['Adi', 'Budi'],
+      categories: ['friends', 'scary'],
+      gunEnabled: true,
+      insanityEnabled: false,
+      cards: richDeck,
+    });
+
+    const randomCount = session.pool.filter((c) => c.tags.every((t) => t === 'random')).length;
+    const friendsCount = session.pool.filter((c) => c.tags.includes('friends')).length;
+    const scaryCount = session.pool.filter((c) => c.tags.includes('scary')).length;
+
+    expect(friendsCount).toBe(10);
+    expect(scaryCount).toBe(10);
+    expect(randomCount / session.pool.length).toBeLessThanOrEqual(0.1);
+  });
+
+  it('prioritizes insanity cards and suppresses random when insanityEnabled is true', () => {
+    const insDeck: GunCard[] = [
+      ...Array.from({ length: 15 }, (_, i) => makeDilemma(`rand-${i}`, ['random'], 2)),
+      ...Array.from({ length: 10 }, (_, i) => makeDilemma(`ext-${i}`, ['extreme'], 3)),
+      makeDilemma('ins-ext', ['extreme'], 5, true),
+      makeDilemma('ins-scary', ['scary'], 5, true),
+    ];
+
+    const session = createGunSession({
+      players: ['Adi', 'Budi'],
+      categories: ['extreme', 'scary'],
+      gunEnabled: true,
+      insanityEnabled: true,
+      cards: insDeck,
+    });
+
+    const randomCount = session.pool.filter((c) => c.tags.every((t) => t === 'random')).length;
+    expect(randomCount).toBe(0);
+
+    // Insanity cards are eligible in Round 1 and prioritized at the front of the pool
+    const first = drawGunCard(session).card;
+    expect(first.isInsanity).toBe(true);
+  });
+
+  it('supports randomTurnOrder with advanceGunTurn and pullGunTrigger', () => {
+    let session = createGunSession({
+      players: ['Adi', 'Budi', 'Citra', 'Dina'],
+      categories: ['friends'],
+      gunEnabled: true,
+      rounds: 3,
+      insanityEnabled: false,
+      randomTurnOrder: true,
+      cards: deck,
+    });
+
+    const seenR1 = new Set<number>();
+    for (let i = 0; i < 4; i++) {
+      expect(session.currentRound).toBe(1);
+      seenR1.add(session.currentPlayerIndex);
+      session = advanceGunTurn(session);
+    }
+    expect(seenR1.size).toBe(4);
+    expect(session.currentRound).toBe(2);
+
+    const beforeElim = session.aliveIndices.length;
+    session = pullGunTrigger(session);
+    expect(session.aliveIndices.length).toBe(beforeElim - 1);
+    expect(session.finished).toBe(false);
+  });
 });

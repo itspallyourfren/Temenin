@@ -1,7 +1,3 @@
-import { useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { triggerHaptic } from '../../audio/haptics';
-import { sfxEngine } from '../../audio/sfxEngine';
 import { ModalFrame } from '../../components/layout/ModalFrame';
 import { SegmentedSlider } from '../../components/ui/SegmentedSlider';
 import { TactileSwitch } from '../../components/ui/TactileSwitch';
@@ -20,45 +16,10 @@ interface SettingsModalProps {
 export function SettingsModal({ onClose }: SettingsModalProps) {
   const dict = useI18n();
   const state = useAppStore();
-  const [showInsanityGate, setShowInsanityGate] = useState(false);
 
   return (
     <ModalFrame title={dict.settings.title} onClose={onClose} closeLabel={dict.settings.close}>
-      {showInsanityGate ? (
-        <div className="anim-stage-pop flex flex-col gap-3 rounded-[8px] border-2 border-[var(--accent-insanity)] bg-[var(--bg-subtle)] p-4">
-          <div className="flex items-center gap-2 text-[var(--accent-insanity)]">
-            <AlertTriangle className="h-5 w-5 shrink-0" />
-            <h3 className="font-display text-base font-extrabold">{dict.settings.insanityGateTitle}</h3>
-          </div>
-          <p className="text-sm text-[var(--text-primary)]">{dict.settings.insanityGateBody}</p>
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                sfxEngine.playTap();
-                triggerHaptic('tap', state.lowMotion);
-                setShowInsanityGate(false);
-              }}
-              className="tactile-control btn-bouncy border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-bold text-[var(--text-primary)]"
-            >
-              {dict.settings.insanityGateCancel}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sfxEngine.playConfirmDone();
-                triggerHaptic('confirm', state.lowMotion);
-                state.setInsanityEnabled(true);
-                setShowInsanityGate(false);
-              }}
-              className="tactile-control btn-bouncy border-2 border-[var(--border-ink)] bg-[var(--accent-insanity)] px-3 py-2 text-xs font-bold text-[var(--text-on-accent)]"
-            >
-              {dict.settings.insanityGateConfirm}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
           {/* Language */}
           <section className="flex flex-col gap-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -160,30 +121,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               />
             </section>
           </div>
-
-          {/* Insanity Mode */}
-          <section className="flex items-center justify-between gap-3 rounded-[8px] border-2 border-[var(--accent-insanity)] bg-[var(--bg-subtle)] p-3">
-            <div>
-              <div className="text-sm font-extrabold text-[var(--accent-insanity)]">
-                {dict.settings.insanityMode}
-              </div>
-              <div className="text-xs text-[var(--text-muted)]">{dict.settings.insanityDesc}</div>
-            </div>
-            <TactileSwitch
-              ariaLabel={dict.settings.insanityMode}
-              checked={state.insanityEnabled}
-              accentVar="var(--accent-insanity)"
-              onChange={(next) => {
-                if (!next) {
-                  state.setInsanityEnabled(false);
-                } else {
-                  setShowInsanityGate(true);
-                }
-              }}
-            />
-          </section>
-        </div>
-      )}
+      </div>
     </ModalFrame>
   );
 }

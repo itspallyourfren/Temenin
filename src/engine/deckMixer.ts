@@ -34,19 +34,32 @@ export function buildWeightedMixedDeck<T extends { id: string }>({
   if (cShuffled.length === 0) return pShuffled;
   if (pShuffled.length === 0) return cShuffled;
 
-  const clampedPrimaryRatio = Math.max(0.4, Math.min(0.6, primaryRatio));
+  const clampedPrimaryRatio = Math.max(0, Math.min(1, primaryRatio));
   const maxPossible = pShuffled.length + cShuffled.length;
-  const total = Math.min(targetCount ?? maxPossible, maxPossible);
 
-  let wantPrimary = Math.round(total * clampedPrimaryRatio);
-  let wantCarryover = total - wantPrimary;
+  let wantPrimary: number;
+  let wantCarryover: number;
 
-  if (wantPrimary > pShuffled.length) {
+  if (targetCount !== undefined) {
+    const total = Math.min(targetCount, maxPossible);
+    wantPrimary = Math.round(total * clampedPrimaryRatio);
+    wantCarryover = total - wantPrimary;
+
+    if (wantPrimary > pShuffled.length) {
+      wantPrimary = pShuffled.length;
+      wantCarryover = Math.min(total - wantPrimary, cShuffled.length);
+    } else if (wantCarryover > cShuffled.length) {
+      wantCarryover = cShuffled.length;
+      wantPrimary = Math.min(total - wantCarryover, pShuffled.length);
+    }
+  } else {
+    if (clampedPrimaryRatio >= 1) return pShuffled;
+    if (clampedPrimaryRatio <= 0) return cShuffled;
     wantPrimary = pShuffled.length;
-    wantCarryover = Math.min(total - wantPrimary, cShuffled.length);
-  } else if (wantCarryover > cShuffled.length) {
-    wantCarryover = cShuffled.length;
-    wantPrimary = Math.min(total - wantCarryover, pShuffled.length);
+    wantCarryover = Math.min(
+      cShuffled.length,
+      Math.round(wantPrimary * ((1 - clampedPrimaryRatio) / clampedPrimaryRatio)),
+    );
   }
 
   const seen = new Set<string>();

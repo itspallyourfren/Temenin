@@ -108,7 +108,7 @@ describe('Direct Card Press Confirmation across all active games', () => {
     expect(screen.getByText('3/50')).toBeTruthy();
   });
 
-  it('Gun to Your Head: holding Card A confirms directly; in double_tap, switching A->B does not prematurely advance', () => {
+  it('Would You Rather: holding Card A confirms directly; in double_tap, switching A->B does not prematurely advance', () => {
     render(<GunToYourHeadGame onBack={vi.fn()} onOpenSettings={vi.fn()} scene={noopScene} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Lanjut/i }));
@@ -157,6 +157,10 @@ describe('Direct Card Press Confirmation across all active games', () => {
       vi.advanceTimersByTime(300);
     });
     fireEvent.click(nextB);
+    expect(screen.getByText('Putaran 2')).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(2300);
+    });
     expect(screen.getByRole('button', { name: /Lanjut, Gas!/i })).toBeTruthy();
   });
 });

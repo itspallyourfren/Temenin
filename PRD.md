@@ -26,7 +26,7 @@ Berbeda dari game digital yang menyedot perhatian ke layar masing-masing, Temeni
    - **Durasi**: Default **7 putaran** (opsi `5 / 7 / 10`), semua pemain mendapat giliran.
    - **Alur Giliran**: `Info Giliran Pemain` → `Pilih / Roll 3D` → `Kartu Arahan` → `Konfirmasi Anti-Salah-Klik` → `Pemain Berikutnya`.
 
-2. **`Gun to Your Head`** *(Aktif MVP — This or That / Would You Prefer)* · `2–20 Pemain` · *Rekomendasi: Landscape*
+2. **`Would You Rather`** *(Aktif MVP — This or That / Would You Prefer)* · `2–20 Pemain` · *Rekomendasi: Landscape*
    - **Category Matrix + Moral Brake**: `Friends`, `Couples`, `Politics`, `Extreme`, `Gooey` *(terkunci hingga Extreme aktif)*, `Freaky` *(terkunci hingga Extreme aktif)*.
    - **Moral Brake Strict**: Kartu bertag ganda (mis. `['freaky', 'extreme']`) hanya muncul jika **semua** tag-nya aktif. Mencoba mencentang `Gooey`/`Freaky` saat `Extreme` mati memunculkan panel edukasi kesadaran konteks ekstrem.
    - **Gun Mode (`ON` / `OFF`)**:

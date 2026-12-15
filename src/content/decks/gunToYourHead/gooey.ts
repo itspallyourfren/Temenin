@@ -1,58 +1,10 @@
-import type { GunCard, GunIntensity } from '../../../engine/gunToYourHead';
+import type { GunCard } from '../../../engine/gunToYourHead';
+import { gunGooeyPart1 } from './gooey/part1';
+import { gunGooeyPart2 } from './gooey/part2';
+import { gunGooeyPart3 } from './gooey/part3';
 
-const pack = (rows: Array<[GunIntensity, [string, string], [string, string]]>): GunCard[] =>
-  rows.map(([intensity, [aId, aEn], [bId, bEn]], idx) => ({
-    id: `gtyh-goo-${idx + 1}`,
-    tags: ['gooey', 'extreme'],
-    intensity,
-    optionA: { id: aId, en: aEn },
-    optionB: { id: bId, en: bEn },
-  }));
-
-export const gunGooeyCards: GunCard[] = pack([
-  [2, ['Minum satu gelas air bekas cucian piring berminyak', 'Drink a full glass of greasy dirty dishwater'], ['Minum satu gelas kuah bakso yang sudah basi 3 hari', 'Drink a glass of 3-day-old spoiled noodle broth']],
-  [2, ['Menginjak kecoak hidup tanpa alas kaki', 'Step on a live cockroach completely barefoot'], ['Memegang cacing tanah licin selama 2 menit penuh', 'Hold a handful of slimy earthworms for 2 minutes']],
-  [3, ['Mengunyah satu sendok pasta gigi campur bawang putih mentah', 'Chew a spoonful of toothpaste mixed with raw garlic'], ['Mengunyah kulit pisang busuk yang sudah menghitam', 'Chew a blackened rotting banana peel']],
-  [3, ['Memakai kaus kaki basah bekas orang asing seharian penuh', 'Wear a stranger’s wet socks all day long'], ['Memakai baju bau keringat kemarin ke acara pernikahan', 'Wear yesterday’s sweat-soaked shirt to a wedding']],
-  [3, ['Menjilat pegangan tiang KRL/bus umum yang penuh orang', 'Lick a crowded subway or bus handrail'], ['Menjilat sol sepatu sendiri setelah jalan di pasar basah', 'Lick the bottom of your own shoe after walking through a wet market']],
-  [3, ['Mengorek saluran wastafel dapur yang tersumbat rambut dan sisa makanan dengan tangan kosong', 'Unclog a kitchen sink drain full of wet hair and food scraps bare-handed'], ['Membersihkan tempat sampah berulat tanpa sarung tangan', 'Clean out a maggot-filled trash bin without gloves']],
-  [4, ['Menelan satu kecoak goreng renyah', 'Swallow one crispy fried cockroach'], ['Menelan tiga ulat sagu hidup sekaligus', 'Swallow three live grubs in one gulp']],
-  [4, ['Mandi menggunakan air comberan lalu tidak boleh bilas selama 3 jam', 'Shower in murky gutter water and wait 3 hours to rinse'], ['Tidur di kasur penuh remah makanan dan bau apek selama 1 minggu', 'Sleep on a bed full of damp crumbs and mildew for 1 week']],
-  [4, ['Meminum segelas susu yang sudah menggumpal asam', 'Drink a glass of chunky spoiled milk'], ['Memakan telur busuk berbau belerang', 'Eat a sulfur-smelling rotten egg']],
-  [4, ['Menggunakan sikat gigi milik orang asing yang baru saja dipakai', 'Use a stranger’s toothbrush right after they used it'], ['Memakai handuk basah milik 10 orang di gym', 'Dry your face with a damp gym towel shared by 10 people']],
-  [5, ['Berenang di kolam penuh lendir bekicot selama 5 menit', 'Swim in a tub of snail slime for 5 minutes'], ['Berendam di bak penuh mayones hangat dan cuka selama 5 menit', 'Sit in a tub of warm mayonnaise and vinegar for 5 minutes']],
-  [3, ['Mencium bau kaus kaki olahraga yang belum dicuci sebulan selama 30 detik', 'Sniff unwashed 1-month-old gym socks for 30 seconds'], ['Mencium bau tempat sampah ikan pasar selama 30 detik', 'Sniff a fish-market dumpster up close for 30 seconds']],
-  [3, ['Makan nasi putih hangat disiram minyak jelantah bekas gorengan', 'Eat warm rice soaked in old burnt frying oil'], ['Makan roti tawar yang sebagiannya sudah berjamur hijau (bagian bersihnya saja)', 'Eat bread from a loaf that has green mold on the other half']],
-  [4, ['Menelan sesendok penuh minyak ikan cod campur kecap asin', 'Swallow a tablespoon of cod liver oil mixed with soy sauce'], ['Menelan sesendok penuh air perasan pare mentah', 'Swallow a tablespoon of raw bitter-melon juice']],
-  [4, ['Menginjak kotoran anjing di jalan lalu harus masuk mobil teman', 'Step in dog poop barefoot and hop into a friend’s car'], ['Kejatuhan kotoran burung tepat di bibirmu saat menguap', 'Get hit by bird poop right on your lip while yawning']],
-  [3, ['Memasukkan tangan ke dalam toples penuh belatung selama 10 detik', 'Dip your hand into a jar of wriggling maggots for 10 seconds'], ['Memasukkan kaki ke dalam baskom penuh lintah selama 10 detik', 'Dip your foot into a basin of leeches for 10 seconds']],
-  [4, ['Minum air sisa es batu dari gelas orang lain di restoran', 'Drink leftover melted ice water from a stranger’s restaurant glass'], ['Makan sisa makanan dari piring meja sebelah yang baru pergi', 'Eat leftover fries from the table next to you after they leave']],
-  [5, ['Mencicipi satu sendok makanan kucing/anjing kalengan basah', 'Eat one spoonful of wet canned dog or cat food'], ['Minum segelas air rebusan kaus kaki bersih tapi bau sabun', 'Drink a glass of soapy water boiled with clean socks']],
-  [3, ['Memegang tisu basah bekas ingus orang lain', 'Hold someone else’s soggy used tissue for 30 seconds'], ['Menyentuh permen karet basah di bawah meja restoran', 'Scrape wet chewed gum from under a restaurant table bare-handed']],
-  [4, ['Berjalan di lumpur rawa hitam setinggi lutut tanpa sepatu', 'Wade knee-deep through black swamp mud barefoot'], ['Membersihkan selokan mampet penuh lumut dengan tangan', 'Scoop slimy moss out of a clogged street gutter bare-handed']],
-  [4, ['Mengoleskan pasta ikan teri busuk ke wajah seperti masker selama 5 menit', 'Rub fermented fish paste on your face like a mask for 5 minutes'], ['Mengoleskan telur mentah campur tepung ke rambut selama 1 jam', 'Coat your hair in raw egg and flour for 1 hour']],
-  [3, ['Menghirup bau mulut orang yang baru makan jengkol dan bawang mentah', 'Have someone breathe raw garlic and durian right in your face'], ['Terjebak di toilet umum yang mampet selama 15 menit', 'Trapped inside a clogged public restroom for 15 minutes']],
-  [4, ['Menjilat baterai 9V sampai lidah terasa logam menyengat', 'Lick a 9V battery for 3 seconds'], ['Menggigit sepotong jahe mentah utuh seperti apel', 'Take a big bite out of a raw ginger root like an apple']],
-  [5, ['Makan satu sendok selai kacang yang ternyata penuh semut hitam', 'Eat a spoonful of peanut butter crawling with black ants'], ['Minum kopi panas yang di dasarnya ada dua lalat mati', 'Drink hot coffee after realizing two dead flies are at the bottom']],
-  [3, ['Tidur tanpa mandi 5 hari di cuaca panas lembap', 'Go 5 days without showering in humid tropical heat'], ['Tidak sikat gigi selama 4 hari berturut-turut', 'Go 4 days straight without brushing your teeth']],
-  [4, ['Menelan satu siung bawang putih mentah utuh dengan dikunyah', 'Chew and swallow a whole raw garlic clove'], ['Minum dua sendok makan cuka apel murni tanpa air', 'Drink two tablespoons of pure vinegar straight']],
-  [4, ['Memakai celana dalam yang masih lembap dan bau apek seharian', 'Wear damp, musty underwear all day'], ['Memakai sepatu basah kehujanan yang bau kaki selama 12 jam', 'Wear soaked, smelly rain shoes for 12 hours']],
-  [5, ['Mengeluarkan muntahan kucing/anjing dari karpet dengan tangan kosong', 'Scoop pet vomit off a rug with your bare hands'], ['Membersihkan kulkas mati listrik yang dagingnya membusuk 2 minggu', 'Clean out a dead fridge full of 2-week-rotten meat']],
-  [3, ['Makan keripik yang jatuh di karpet berdebu ruang tamu', 'Eat a chip that fell into a dusty living-room rug'], ['Minum dari botol minum yang sudah berlumut tipis di dalamnya', 'Drink from a water bottle with visible green algae inside']],
-  [4, ['Menyentuh katak berlendir besar dan membiarkannya di lenganmu', 'Let a large slimy toad sit on your bare arm for 1 minute'], ['Membiarkan sepuluh siput merayap di punggung tanganmu', 'Let ten garden snails crawl across the back of your hand']],
-  [4, ['Mencuci wajah dengan air kolam ikan yang keruh', 'Wash your face with murky fish-pond water'], ['Berkumur dengan air garam super asin hangat', 'Gargle with super-salty warm brine for 30 seconds']],
-  [5, ['Menelan satu sendok teh wasabi murni sekaligus', 'Swallow a full teaspoon of pure wasabi paste in one go'], ['Mengunyah satu cabai rawit merah penuh tanpa minum selama 3 menit', 'Chew a whole fiery red chili without water for 3 minutes']],
-  [3, ['Menginjak genangan air misterius di toilet umum hanya pakai kaus kaki', 'Step in a mystery puddle in a public bathroom wearing only socks'], ['Duduk di kursi basah misterius di angkutan umum', 'Sit in a mystery wet seat on a crowded bus']],
-  [4, ['Mencium aroma keju paling bau di dunia selama 1 menit penuh', 'Smell the stinkiest fermented cheese in the world for 1 minute'], ['Makan satu potong besar durian campur terasi', 'Eat a spoonful of fermented shrimp paste mixed with durian']],
-  [4, ['Menghabiskan semangkuk sup yang ada rambut panjangnya tanpa tahu milik siapa', 'Finish a bowl of soup after pulling a long mystery hair out of it'], ['Menemukan setengah ulat di buah apel yang baru saja kamu gigit', 'Find half a worm in the apple you just bit into']],
-  [5, ['Makan satu porsi makanan berlendir (natto + okra mentah + putih telur)', 'Eat a bowl of raw okra, natto, and raw egg whites'], ['Minum smoothie campuran bayam, tuna kaleng, dan pisang', 'Drink a blended smoothie of spinach, canned tuna, and banana']],
-  [3, ['Mengupil tanpa sadar saat sedang direkam kamera presentasi', 'Caught picking your nose on a live presentation camera'], ['Mengeluarkan ingus keras saat bersin di depan gebetan', 'Sneeze a huge mess right in front of your crush']],
-  [4, ['Menggunakan handuk kaki keset kamar mandi untuk mengelap wajah tanpa sadar', 'Accidentally dry your face with the bathroom floor mat'], ['Minum dari gelas yang ternyata dipakai untuk kumur seseorang', 'Sip from a cup someone had just used to rinse their mouth']],
-  [4, ['Memungut uang kertas 100 ribu yang jatuh ke dalam kloset umum yang kotor', 'Reach into a dirty public toilet to grab a dropped $100 bill'], ['Membiarkan uang itu hanyut dan rugi besar', 'Flush it away and take the loss']],
-  [5, ['Makan jangkrik goreng satu mangkuk penuh', 'Eat an entire bowl of fried crickets'], ['Minum segelas jus pare campur kuning telur mentah', 'Drink a glass of bitter-melon juice with a raw egg yolk']],
-  [3, ['Kuku kakimu tersangkut dan terlepas sebagian di tengah jalan', 'Stub your toe so hard the nail partially lifts mid-walk'], ['Lidahmu tergigit keras saat makan pedas', 'Bite your tongue hard right while eating spicy food']],
-  [4, ['Mengendus bagian ketiak baju olahraga teman setelah futsal', 'Sniff the armpit of a friend’s jersey right after soccer'], ['Menjilat jari setelah mengupas bawang merah dan cabai', 'Rub your eye right after chopping chilies']],
-  [4, ['Makan es krim rasa bawang putih dan ikan teri', 'Eat a full cone of garlic-and-anchovy ice cream'], ['Minum soda rasa saus tomat dan mustard', 'Drink a full bottle of ketchup-and-mustard soda']],
-  [5, ['Menyentuh kotoran hidung kering yang menempel di kursi bioskop', 'Touch dried mystery crust on a movie theater armrest'], ['Menginjak permen karet panas yang menempel di aspal dengan telapak kaki', 'Step barefoot onto hot melted gum on asphalt']],
-  [4, ['Memakai masker wajah dari lumpur kali yang bau tanah menyengat', 'Apply a smelly river-mud face mask for 10 minutes'], ['Berkumur dengan air dingin es selama 1 full menit sampai ngilu', 'Hold ice-cold water in your mouth for 60 full seconds']],
-]);
+export const gunGooeyCards: GunCard[] = [
+  ...gunGooeyPart1,
+  ...gunGooeyPart2,
+  ...gunGooeyPart3,
+];

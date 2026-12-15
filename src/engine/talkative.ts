@@ -8,6 +8,8 @@ export type TalkativeMode =
   | 'friendship'
   | 'deep_self'
   | 'family'
+  | 'scary'
+  | 'surprise'
   | 'random';
 
 export type TalkativePlayStyle = 'group' | 'turn';
@@ -21,13 +23,17 @@ export type TalkativePromptType =
   | 'fill_blank'
   | 'open';
 
+export type TalkativeIntensity = 1 | 2 | 3 | 4 | 5;
+
 export interface TalkativeCard {
   id: string;
   mode: TalkativeMode | 'insanity';
   promptType: TalkativePromptType;
+  intensity?: TalkativeIntensity;
   targetStatuses?: RomanceStatus[];
   targetRoles?: FamilyRole[];
   isInsanity?: boolean;
+  insanityTheme?: 'scary';
   text: BilingualText;
 }
 
@@ -37,6 +43,7 @@ export interface TalkativeSessionConfig {
   players: PlayerEntry[];
   rounds?: number;
   insanityEnabled: boolean;
+  randomTurnOrder?: boolean;
   cards: readonly TalkativeCard[];
 }
 
@@ -48,6 +55,9 @@ export interface TalkativeSessionState {
   currentRound: number;
   currentPlayerIndex: number;
   currentCardIndex: number;
+  randomTurnOrder: boolean;
+  turnOrder: number[];
+  turnPosition: number;
   pool: TalkativeCard[];
   usedIds: string[];
   finished: boolean;
@@ -73,22 +83,42 @@ export function buildTalkativePool(
   mode: TalkativeMode,
   insanityEnabled: boolean,
 ): TalkativeCard[] {
-  const primary = cards.filter((c) => c.mode === mode && !c.isInsanity);
-  const def = cards.filter((c) => c.mode === 'default' && !c.isInsanity);
+  const nonInsanity = cards.filter(
+    (c) => !c.isInsanity && (!insanityEnabled || c.mode !== 'random'),
+  );
+  const def = nonInsanity.filter((c) => c.mode === 'default');
   const insanity = insanityEnabled ? cards.filter((c) => c.isInsanity) : [];
 
-  let basePool =
-    mode === 'default'
-      ? shuffleArray(def)
-      : buildWeightedMixedDeck({
-          primary,
-          carryover: def,
-          primaryRatio: 0.6,
-        });
+  let basePool: TalkativeCard[];
+  if (mode === 'surprise') {
+    const surpriseEligible = nonInsanity.filter(
+      (c) =>
+        c.mode !== 'family' &&
+        (c.mode !== 'romance' || !c.targetStatuses || c.targetStatuses.length === 0),
+    );
+    basePool = shuffleArray(surpriseEligible);
+  } else if (mode === 'default' || (mode === 'random' && insanityEnabled)) {
+    basePool = shuffleArray(def);
+  } else {
+    const primary = nonInsanity.filter((c) => c.mode === mode);
+    basePool = buildWeightedMixedDeck({
+      primary,
+      carryover: def,
+      primaryRatio: 0.6,
+    });
+  }
 
   if (insanity.length > 0) {
     const insTarget = Math.min(insanity.length, Math.max(4, Math.round(basePool.length * 0.25)));
-    basePool = shuffleArray([...basePool, ...shuffleArray(insanity).slice(0, insTarget)]);
+    let pickedInsanity: TalkativeCard[];
+    if (mode === 'scary') {
+      const scaryIns = shuffleArray(insanity.filter((c) => c.insanityTheme === 'scary'));
+      const otherIns = shuffleArray(insanity.filter((c) => c.insanityTheme !== 'scary'));
+      pickedInsanity = [...scaryIns, ...otherIns].slice(0, insTarget);
+    } else {
+      pickedInsanity = shuffleArray(insanity).slice(0, insTarget);
+    }
+    basePool = shuffleArray([...basePool, ...pickedInsanity]);
   }
 
   return basePool;
@@ -97,15 +127,23 @@ export function buildTalkativePool(
 export const TALKATIVE_GROUP_CARD_LIMIT = 50;
 
 export function createTalkativeSession(config: TalkativeSessionConfig): TalkativeSessionState {
+  const activePlayers = config.playStyle === 'turn' ? config.players : [];
+  const baseIndices = activePlayers.map((_, i) => i);
+  const randomTurnOrder = Boolean(config.randomTurnOrder);
+  const turnOrder = randomTurnOrder ? shuffleArray(baseIndices) : baseIndices;
+
   return {
     mode: config.mode,
     playStyle: config.playStyle,
-    players: config.playStyle === 'turn' ? config.players : [],
+    players: activePlayers,
     totalRounds:
       config.playStyle === 'group' ? TALKATIVE_GROUP_CARD_LIMIT : (config.rounds ?? 7),
     currentRound: 1,
-    currentPlayerIndex: 0,
+    currentPlayerIndex: turnOrder[0] ?? 0,
     currentCardIndex: 0,
+    randomTurnOrder,
+    turnOrder,
+    turnPosition: 0,
     pool: buildTalkativePool(config.cards, config.mode, config.insanityEnabled),
     usedIds: [],
     finished: false,
@@ -158,11 +196,17 @@ export function advanceTalkativeTurn(state: TalkativeSessionState): TalkativeSes
     };
   }
 
-  const nextPlayer = state.currentPlayerIndex + 1;
-  if (nextPlayer < state.players.length) {
+  const baseIndices = state.players.map((_, i) => i);
+  const order = state.turnOrder?.length ? state.turnOrder : baseIndices;
+  const pos = state.turnPosition ?? order.indexOf(state.currentPlayerIndex);
+
+  if (pos + 1 < order.length) {
+    const nextPos = pos + 1;
     return {
       ...state,
-      currentPlayerIndex: nextPlayer,
+      turnOrder: order,
+      turnPosition: nextPos,
+      currentPlayerIndex: order[nextPos]!,
       currentCardIndex: state.currentCardIndex + 1,
     };
   }
@@ -175,10 +219,13 @@ export function advanceTalkativeTurn(state: TalkativeSessionState): TalkativeSes
     };
   }
 
+  const nextOrder = state.randomTurnOrder ? shuffleArray(baseIndices) : baseIndices;
   return {
     ...state,
     currentRound: nextRound,
-    currentPlayerIndex: 0,
+    turnOrder: nextOrder,
+    turnPosition: 0,
+    currentPlayerIndex: nextOrder[0] ?? 0,
     currentCardIndex: state.currentCardIndex + 1,
   };
 }

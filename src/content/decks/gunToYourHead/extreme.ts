@@ -1,70 +1,10 @@
-import type { GunCard, GunCategory, GunIntensity } from '../../../engine/gunToYourHead';
+import type { GunCard } from '../../../engine/gunToYourHead';
+import { gunExtremePart1 } from './extreme/part1';
+import { gunExtremePart2 } from './extreme/part2';
+import { gunExtremePart3 } from './extreme/part3';
 
-const pack = (
-  rows: Array<[GunIntensity, GunCategory[], [string, string], [string, string]]>,
-): GunCard[] =>
-  rows.map(([intensity, tags, [aId, aEn], [bId, bEn]], idx) => ({
-    id: `gtyh-ext-${idx + 1}`,
-    tags,
-    intensity,
-    optionA: { id: aId, en: aEn },
-    optionB: { id: bId, en: bEn },
-  }));
-
-export const gunExtremeCards: GunCard[] = pack([
-  [3, ['extreme'], ['Kehilangan indra perasa selamanya (semua makanan hambar)', 'Lose your sense of taste forever (all food tastes like cardboard)'], ['Kehilangan indra penciuman selamanya', 'Lose your sense of smell forever']],
-  [3, ['extreme'], ['Setiap kali bohong, hidungmu langsung berdarah di depan orang', 'Every time you lie, your nose immediately bleeds in public'], ['Setiap kali marah, suara berubah jadi cempreng seperti helium', 'Every time you get angry, your voice turns squeaky like helium']],
-  [3, ['extreme'], ['Tahu tanggal pasti kematianmu', 'Know the exact date of your death'], ['Tahu penyebab pasti kematianmu', 'Know the exact cause of your death']],
-  [3, ['extreme', 'friends'], ['Semua chat pribadi dengan sahabatmu bocor ke grup kantor/kampus', 'All private chats with your best friend leak to your work/school group'], ['Semua riwayat pencarian Google-mu dikirim ke orang tuamu', 'Your entire Google search history gets sent to your parents']],
-  [3, ['extreme'], ['Terjebak di lift mati selama 12 jam sendirian tanpa HP', 'Stuck in a dead elevator for 12 hours alone with no phone'], ['Tersesat di hutan gelap selama 6 jam dengan baterai senter sisa 5%', 'Lost in a dark forest for 6 hours with 5% flashlight battery']],
-  [4, ['extreme'], ['Hidup 100 tahun tapi selalu melarat', 'Live to 100 in constant poverty'], ['Hidup kaya raya tanpa batas tapi berakhir di usia 45 tahun', 'Live wildly rich but die at age 45']],
-  [4, ['extreme', 'couples'], ['Pasanganmu melupakan seluruh wujud dan namamu dalam semalam', 'Your partner forgets your face and name overnight'], ['Pasanganmu mengingat semua tapi tidak lagi merasakan cinta apa pun', 'Your partner remembers everything but feels zero love']],
-  [4, ['extreme'], ['Tidak bisa merasakan sakit fisik sama sekali (berisiko cedera tak sadar)', 'Feel zero physical pain (risking unnoticed fatal injuries)'], ['Merasakan setiap rasa sakit 3 kali lipat lebih perih dari normal', 'Feel every physical pain 3x sharper than normal']],
-  [4, ['extreme'], ['Menghabiskan 1 tahun di penjara meski tidak bersalah demi membersihkan nama keluarga', 'Spend 1 year in prison innocent to clear your family’s name'], ['Hidup bebas tapi seluruh kota mengira kamu pelaku kejahatan', 'Walk free while the whole town believes you are guilty']],
-  [4, ['extreme', 'friends'], ['Mengkhianati 1 sahabat terbaik demi menyelamatkan seluruh aset keluargamu', 'Betray 1 best friend to save your entire family’s livelihood'], ['Kehilangan seluruh harta keluarga demi menjaga kesetiaan pada sahabat', 'Lose your family’s livelihood to stay loyal to your best friend']],
-  [4, ['extreme'], ['Selalu mendengar isi pikiran jujur orang lain tentang dirimu', 'Always hear everyone’s unfiltered thoughts about you'], ['Semua orang selalu mendengar isi pikiran jujurmu saat kamu menatap mereka', 'Everyone hears your unfiltered thoughts whenever you look at them']],
-  [4, ['extreme'], ['Kehilangan satu jari kelingking demi mendapat 5 miliar rupiah', 'Lose one pinky finger for $350,000'], ['Kehilangan penglihatan di satu mata demi mendapat 50 miliar rupiah', 'Lose vision in one eye for $3.5 million']],
-  [5, ['extreme'], ['Menghapus ingatan paling bahagia demi menghapus trauma terberat', 'Erase your happiest memory to erase your worst trauma'], ['Menyimpan keduanya dan merasakannya setiap hari', 'Keep both and relive them daily']],
-  [5, ['extreme'], ['Menyelamatkan nyawa 1 orang yang kamu cintai tapi 50 orang asing tewas', 'Save 1 person you love while 50 strangers perish'], ['Menyelamatkan 50 orang asing dan merelakan 1 orang yang kamu cintai', 'Save 50 strangers and lose the 1 person you love']],
-  [5, ['extreme', 'politics'], ['Mengakhiri seluruh kemiskinan dunia tapi kebebasan pribadi hilang total', 'End all world poverty at the cost of all personal freedom'], ['Mempertahankan kebebasan manusia meski penderitaan terus ada', 'Keep human freedom while poverty and suffering persist']],
-  [3, ['extreme'], ['Tidak boleh tidur lebih dari 3 jam sehari selama setahun', 'Sleep no more than 3 hours a day for a full year'], ['Tidur 16 jam sehari selama setahun dan kehilangan waktu produktif', 'Sleep 16 hours a day for a full year']],
-  [3, ['extreme'], ['Seluruh dunia lupa siapa dirimu besok pagi', 'Everyone in the world forgets who you are tomorrow morning'], ['Kamu lupa siapa seluruh orang yang kamu kenal besok pagi', 'You forget everyone you know tomorrow morning']],
-  [4, ['extreme'], ['Harus memakan daging mentah setiap hari selama sebulan', 'Eat raw meat every day for a month'], ['Hanya boleh minum air putih dan makan roti tawar selama 6 bulan', 'Eat only plain bread and water for 6 months']],
-  [4, ['extreme'], ['Mengulang hari terburuk dalam hidupmu 10 kali berturut-turut', 'Relive the worst day of your life 10 times in a row'], ['Melupakan seluruh masa kecilmu secara permanen', 'Lose all memories of your childhood permanently']],
-  [4, ['extreme'], ['Berjalan tanpa alas kaki di atas kerikil tajam sejauh 2 km', 'Walk barefoot over sharp gravel for 2 km'], ['Berenang di air es bersuhu 2 derajat selama 4 menit', 'Stay submerged in 2°C ice water for 4 minutes']],
-  [5, ['extreme'], ['Hidup abadi tapi setiap orang yang kamu cintai tetap menua dan pergi', 'Live forever while everyone you love ages and dies'], ['Hidup normal tapi selalu tahu kapan setiap orang terdekatmu akan pergi', 'Live a normal span knowing the exact day each loved one dies']],
-  [3, ['extreme', 'friends'], ['Satu temanmu di meja ini harus membayar seluruh utangmu', 'One friend at this table must pay off your debts'], ['Kamu harus menanggung kesalahan hukum ringan salah satu temanmu', 'You must take the legal fall for a friend’s minor offense']],
-  [3, ['extreme'], ['Tidak pernah bisa mendengarkan musik lagi seumur hidup', 'Never hear music again for the rest of your life'], ['Tidak pernah bisa melihat warna lagi (hanya hitam-putih) selamanya', 'See the world strictly in black and white forever']],
-  [4, ['extreme'], ['Terjebak dalam mimpi buruk yang terasa nyata selama 1 minggu', 'Trapped in a hyper-real nightmare for a full week'], ['Tidak bisa bermimpi dan tidur nyenyak tanpa obat selama 1 tahun', 'Unable to dream or sleep deeply for a full year']],
-  [4, ['extreme'], ['Kehilangan seluruh kemampuan berbicara (bisu permanen)', 'Lose the ability to speak permanently'], ['Kehilangan seluruh kemampuan mendengar (tuli permanen)', 'Lose the ability to hear permanently']],
-  [5, ['extreme'], ['Mengulang hidup dari usia 10 tahun dengan ingatan sekarang tapi tak bisa mengubah kejadian besar', 'Restart life at age 10 with current memories but powerless to change major events'], ['Terus maju tanpa tahu apa pun yang menanti', 'Keep moving forward blind to the future']],
-  [3, ['extreme'], ['Selalu berkeringat deras dan bau badan saat gugup di acara penting', 'Sweat profusely with strong odor whenever nervous at big events'], ['Selalu cegukan keras tak terkendali setiap kali bicara dengan orang baru', 'Get loud uncontrollable hiccups whenever speaking to someone new']],
-  [3, ['extreme'], ['HP dan seluruh perangkat elektronikmu meledak setiap kali kamu menyentuhnya', 'Every electronic device you touch shorts out immediately'], ['Kamu hanya bisa berkomunikasi lewat tulisan tangan selamanya', 'You can only communicate through handwritten notes forever']],
-  [4, ['extreme'], ['Menghabiskan 6 bulan di ruang isolasi putih tanpa suara dan jendela', 'Spend 6 months in a silent white isolation room with no windows'], ['Menghabiskan 6 bulan di kapal kecil di tengah badai samudra', 'Spend 6 months on a small boat in stormy open ocean']],
-  [4, ['extreme', 'couples'], ['Pasanganmu selingkuh 1 kali dan sangat menyesal seumur hidup', 'Your partner cheats once and deeply regrets it forever'], ['Pasanganmu setia secara fisik tapi hatinya mencintai orang lain diam-diam', 'Your partner stays physically faithful while secretly loving someone else']],
-  [5, ['extreme'], ['Memiliki tombol yang menghentikan waktu tapi memperpendek umurmu 1 hari per detik', 'Have a button that freezes time but costs 1 day of your life per second'], ['Memiliki tombol yang mengulang 5 menit terakhir tapi menghilangkan 1 ingatan acak', 'Have a button that rewinds 5 minutes but erases 1 random memory']],
-  [3, ['extreme'], ['Semua orang bisa melihat angka sisa harimu di atas kepala', 'Everyone can see your remaining days counter floating above your head'], ['Kamu bisa melihat angka sisa hari semua orang tapi tak bisa memberi tahu siapa pun', 'You see everyone else’s remaining days but can never tell a soul']],
-  [4, ['extreme'], ['Harus memilih satu tangan yang tidak bisa digunakan lagi selama 5 tahun', 'Lose the use of one hand for 5 years'], ['Harus memakai kursi roda selama 5 tahun meski kakimu sehat', 'Use a wheelchair for 5 years despite healthy legs']],
-  [4, ['extreme'], ['Seluruh rahasia keluargamu diterbitkan menjadi buku best-seller', 'Your entire family’s darkest secrets become a best-selling book'], ['Kamu bangkrut total tapi nama baik keluarga tetap bersih', 'Go completely bankrupt while keeping the family name spotless']],
-  [5, ['extreme'], ['Menekan tombol yang memberi semua orang di Bumi 1 miliar, tapi 1.000 orang acak langsung lenyap', 'Press a button giving everyone $100k, but 1,000 random people vanish'], ['Tidak menekan tombol dan dunia berjalan apa adanya', 'Refuse to press it and leave the world as it is']],
-  [3, ['extreme'], ['Selalu merasakan sensasi jatuh dari ketinggian setiap kali memejamkan mata', 'Feel the sensation of falling every time you close your eyes'], ['Selalu mendengar bisikan namamu dari sudut ruangan yang kosong', 'Always hear your name whispered from empty corners']],
-  [4, ['extreme'], ['Menghabiskan seluruh sisa hidup di gurun panas tanpa AC', 'Spend the rest of your life in a scorching desert with no AC'], ['Menghabiskan seluruh sisa hidup di kutub dingin dengan matahari cuma 2 jam', 'Spend the rest of your life in the freezing Arctic']],
-  [4, ['extreme'], ['Semua foto dan video memalukanmu di masa lalu muncul di billboard kota 1 hari', 'All your embarrassing past photos appear on city billboards for 1 day'], ['Kamu harus memakai kostum badut ke setiap acara penting selama 2 tahun', 'Wear a full clown suit to every formal event for 2 years']],
-  [5, ['extreme'], ['Membawa kembali satu orang yang sudah tiada tapi menggantinya dengan umurmu 20 tahun lebih pendek', 'Bring back one lost loved one at the cost of 20 years off your life'], ['Menerima kehilangan dan menjalani hidup penuhmu', 'Accept the loss and live out your full span']],
-  [3, ['extreme'], ['Tidak pernah bisa tertawa lagi seumur hidup', 'Never able to laugh again for life'], ['Tidak pernah bisa menangis lagi meski hati hancur', 'Never able to cry again even when heartbroken']],
-  [4, ['extreme'], ['Mengalami sleep paralysis (ketindihan) setiap malam selama 1 tahun', 'Experience terrifying sleep paralysis every night for 1 year'], ['Mengalami mimpi buruk yang sama persis setiap malam selama 3 tahun', 'Have the exact same nightmare every night for 3 years']],
-  [4, ['extreme', 'friends'], ['Salah satu temanmu di meja ini menghilang tanpa jejak selamanya', 'One friend at this table vanishes without a trace forever'], ['Kalian semua tetap ada tapi melupakan seluruh persahabatan kalian', 'You all stay alive but completely forget each other']],
-  [5, ['extreme'], ['Menjadi penyebab terungkapnya kejahatan besar tapi kamu kehilangan seluruh keluargamu', 'Expose a massive crime at the cost of losing your entire family'], ['Melindungi keluargamu dan membiarkan kejahatan itu terus memakan korban', 'Protect your family while the crime keeps claiming victims']],
-  [3, ['extreme'], ['Setiap makanan yang kamu makan terasa seperti bawang mentah', 'Every bite of food tastes like raw onion'], ['Setiap minuman yang kamu minum terasa seperti air laut asin', 'Every sip of liquid tastes like salty seawater']],
-  [4, ['extreme'], ['Tiba-tiba bisa membaca kapan seseorang akan mengkhianatimu', 'Instantly sense whenever someone is about to betray you'], ['Tiba-tiba tahu kapan seseorang berbohong dalam 1 detik', 'Instantly detect every single lie within 1 second']],
-  [4, ['extreme'], ['Terkunci di rumah berhantu sungguhan selama 3 malam tanpa lampu', 'Locked in a genuinely haunted house for 3 nights with no lights'], ['Terkunci di kapal selam sempit di dasar laut selama 3 hari', 'Locked in a cramped submarine at the ocean floor for 3 days']],
-  [5, ['extreme'], ['Menghapus seluruh rasa takut dari otakmu (berisiko nekat fatal)', 'Delete all fear from your brain (risking fatal recklessness)'], ['Merasakan kecemasan konstan tapi selalu waspada dan aman', 'Feel constant anxiety yet stay hyper-alert and safe']],
-  [3, ['extreme'], ['Mengaku salah atas kejahatan kecil yang tidak kamu lakukan demi uang 500 juta', 'Take the blame for a minor crime you didn’t commit for $35k'], ['Menolak dan hidup pas-pasan', 'Refuse and live paycheck to paycheck']],
-  [4, ['extreme'], ['Kehilangan seluruh kemampuan membaca dan menulis secara tiba-tiba', 'Suddenly lose all ability to read and write'], ['Kehilangan seluruh kemampuan berhitung dan mengenali angka', 'Suddenly lose all ability to count or recognize numbers']],
-  [5, ['extreme'], ['Menjadi orang terakhir yang hidup di Bumi selama 10 tahun sebelum akhir dunia', 'Be the last human alive on Earth for 10 years'], ['Pergi paling awal sebelum siapa pun di sekitarmu pergi', 'Be the first to go before anyone you care about']],
-  [3, ['extreme'], ['Seluruh gigi depanmu tanggal sekarang dan baru tumbuh lagi 1 tahun', 'Lose your front teeth for a full year'], ['Seluruh rambut dan alismu rontok total selama 1 tahun', 'Lose all your hair and eyebrows completely for 1 year']],
-  [4, ['extreme'], ['Terkurung di lift bersama orang yang paling kamu benci selama 24 jam', 'Stuck in an elevator with your worst enemy for 24 hours'], ['Terkurung di lift bersama mantan terburukmu selama 24 jam', 'Stuck in an elevator with your worst ex for 24 hours']],
-  [4, ['extreme'], ['Menjalani operasi darurat tanpa bius selama 10 menit', 'Endure 10 minutes of emergency surgery with zero anesthesia'], ['Mengalami keracunan makanan parah selama 2 minggu penuh', 'Endure 2 full weeks of severe food poisoning']],
-  [5, ['extreme'], ['Mengetahui kebenaran mutlak tentang alam semesta tapi menjadi gila karenanya', 'Learn the ultimate truth of the universe and lose your sanity'], ['Tetap waras selamanya dalam ketidaktahuan', 'Stay sane forever in comforting ignorance']],
-  [4, ['extreme'], ['Kehilangan satu indra pilihanmu secara acak', 'Lose one of your five senses at random'], ['Mempertahankan semua indra tapi umurmu berkurang 15 tahun', 'Keep all five senses but lose 15 years off your lifespan']],
-]);
+export const gunExtremeCards: GunCard[] = [
+  ...gunExtremePart1,
+  ...gunExtremePart2,
+  ...gunExtremePart3,
+];

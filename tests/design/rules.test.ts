@@ -38,6 +38,14 @@ describe('Temenin Hard Design Rules Audit', () => {
           /\bdilem+a\b/i,
         );
       }
+      expect(content, `deprecated game title found in ${file}`).not.toMatch(
+        /gun\s+to\s+your\s+head/i,
+      );
     }
+
+    const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(indexHtml, 'deprecated game title found in index.html').not.toMatch(
+      /gun\s+to\s+your\s+head/i,
+    );
   });
 });

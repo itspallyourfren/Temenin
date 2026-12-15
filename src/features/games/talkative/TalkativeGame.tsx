@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Compass,
+  Ghost,
+  Gift,
   Heart,
   Home,
   Lock,
@@ -13,7 +15,9 @@ import { triggerHaptic } from '../../../audio/haptics';
 import { sfxEngine } from '../../../audio/sfxEngine';
 import { TabletopShell } from '../../../components/layout/TabletopShell';
 import { ExitGameConfirmModal } from '../../../components/shared/ExitGameConfirmModal';
+import { InsanitySetupToggle } from '../../../components/shared/InsanitySetupToggle';
 import { PaginatedRosterSetup } from '../../../components/shared/PaginatedRosterSetup';
+import { RoundBreakView } from '../../../components/shared/RoundBreakView';
 import { RoundSummaryView } from '../../../components/shared/RoundSummaryView';
 import { CardConfirmOverlay } from '../../../components/ui/CardConfirmOverlay';
 import { HoldConfirmButton } from '../../../components/ui/HoldConfirmButton';
@@ -40,12 +44,13 @@ interface TalkativeGameProps {
   scene: SceneTriggers;
 }
 
-type TalkPhase = 'setup_mode' | 'setup_style' | 'setup_roster' | 'play' | 'summary';
+type TalkPhase = 'setup_mode' | 'setup_style' | 'setup_roster' | 'round_break' | 'play' | 'summary';
 
 interface SavedTalkativeState {
   phase: TalkPhase;
   mode: TalkativeMode;
   rounds: number;
+  insanityEnabled?: boolean;
   session: TalkativeSessionState | null;
   activeCard: TalkativeCard | null;
 }
@@ -54,7 +59,7 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
   const dict = useI18n();
   const locale = useAppStore((s) => s.locale);
   const players = useAppStore((s) => s.players);
-  const insanityEnabled = useAppStore((s) => s.insanityEnabled);
+  const randomTurnOrder = useAppStore((s) => s.randomTurnOrder);
   const lowMotion = useAppStore((s) => s.lowMotion);
   const graphicsTier = useAppStore((s) => s.graphicsTier);
 
@@ -62,9 +67,15 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
     loadSavedGameState<SavedTalkativeState>('talkative'),
   );
 
-  const [phase, setPhase] = useState<TalkPhase>(() => savedInit?.phase ?? 'setup_mode');
+  const [phase, setPhase] = useState<TalkPhase>(() => {
+    const p = savedInit?.phase ?? 'setup_mode';
+    return p === 'round_break' ? 'play' : p;
+  });
   const [mode, setMode] = useState<TalkativeMode>(() => savedInit?.mode ?? 'default');
   const [rounds, setRounds] = useState(() => savedInit?.rounds ?? 7);
+  const [insanityEnabled, setInsanityEnabled] = useState<boolean>(
+    () => savedInit?.insanityEnabled ?? false,
+  );
   const [exitModalOpen, setExitModalOpen] = useState(false);
 
   const [session, setSession] = useState<TalkativeSessionState | null>(
@@ -77,16 +88,17 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
 
   useEffect(() => {
     saveGameState<SavedTalkativeState>('talkative', {
-      phase,
+      phase: phase === 'round_break' ? 'play' : phase,
       mode,
       rounds,
+      insanityEnabled,
       session,
       activeCard,
     });
-  }, [phase, mode, rounds, session, activeCard]);
+  }, [phase, mode, rounds, insanityEnabled, session, activeCard]);
 
   const handleRequestBack = () => {
-    if (phase === 'play') {
+    if (phase === 'play' || phase === 'round_break') {
       setExitModalOpen(true);
     } else {
       onBack();
@@ -104,6 +116,8 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
     { id: 'friendship', ...dict.talkative.modes.friendship, icon: Users },
     { id: 'deep_self', ...dict.talkative.modes.deepSelf, icon: Compass },
     { id: 'family', ...dict.talkative.modes.family, icon: Home },
+    { id: 'scary', ...dict.talkative.modes.scary, icon: Ghost },
+    { id: 'surprise', ...dict.talkative.modes.surprise, icon: Gift },
     { id: 'random', ...dict.talkative.modes.random, icon: Sparkles },
   ];
 
@@ -120,6 +134,7 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
       players: resolvedPlayers,
       rounds,
       insanityEnabled,
+      randomTurnOrder,
       cards: ALL_TALKATIVE_CARDS,
     });
     const drawn = drawTalkativePrompt(init);
@@ -135,11 +150,18 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
   const handleNextCard = useCallback(() => {
     if (!session || cardExiting) return;
     const commit = () => {
+      const prevRound = session.currentRound;
       const advanced = advanceTalkativeTurn(session);
       if (advanced.finished) {
         setSession(advanced);
         setCardExiting(false);
         setPhase('summary');
+        return;
+      }
+      if (session.playStyle === 'turn' && advanced.currentRound > prevRound) {
+        setSession(advanced);
+        setCardExiting(false);
+        setPhase('round_break');
         return;
       }
       const drawn = drawTalkativePrompt(advanced);
@@ -159,6 +181,18 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
     setCardExiting(true);
     window.setTimeout(commit, 150);
   }, [cardExiting, lowMotion, scene, session]);
+
+  const handleRoundBreakDone = useCallback(() => {
+    if (!session) return;
+    const drawn = drawTalkativePrompt(session);
+    sfxEngine.playCardFlip();
+    triggerHaptic('deal', lowMotion);
+    scene.triggerTalkCardDraw();
+    setSession(drawn.nextState);
+    setActiveCard(drawn.card);
+    setCardExiting(false);
+    setPhase('play');
+  }, [lowMotion, scene, session]);
 
   const nextCardRef = useRef(handleNextCard);
   useEffect(() => {
@@ -246,11 +280,11 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
       {/* Step 1: Choose Mode FIRST */}
       {phase === 'setup_mode' && (
         <StageTransition transitionKey="talk-mode" variant="slide" className="pointer-events-auto">
-          <div className="tactile-card mx-auto flex w-full max-w-4xl flex-col gap-3 p-3 sm:p-5">
+          <div className="tactile-card mx-auto flex w-full max-w-4xl flex-col gap-2.5 p-3 sm:gap-3 sm:p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {dict.talkative.pickModeTitle}
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
               {modeCards.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -263,25 +297,26 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
                       setMode(item.id);
                       setPhase('setup_style');
                     }}
-                    className={`tactile-control btn-bouncy flex flex-col justify-between border-2 p-3 text-left ${
+                    className={`tactile-control btn-bouncy flex flex-col justify-between border-2 p-2.5 text-left sm:p-3 ${
                       mode === item.id
                         ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <Icon className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                      <span className="font-display text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
+                      <span className="font-display text-xs font-extrabold text-[var(--text-primary)] sm:text-sm">
                         {item.label}
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] text-[var(--text-muted)] sm:text-xs">
+                    <p className="mt-1 line-clamp-2 text-[10px] text-[var(--text-muted)] sm:text-[11px]">
                       {item.desc}
                     </p>
                   </button>
                 );
               })}
             </div>
+            <InsanitySetupToggle enabled={insanityEnabled} onChange={setInsanityEnabled} />
           </div>
         </StageTransition>
       )}
@@ -354,7 +389,7 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
       {phase === 'setup_roster' && (
         <StageTransition transitionKey="talk-roster" variant="slide" className="pointer-events-auto">
           <div className="tactile-card mx-auto flex w-full max-w-4xl flex-col gap-3 p-3 sm:p-5">
-            <PaginatedRosterSetup metaMode={rosterMeta} />
+            <PaginatedRosterSetup metaMode={rosterMeta} showRandomOrderToggle />
             <div className="flex items-center justify-between rounded-[6px] border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2">
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 {dict.spill.roundsTitle}
@@ -381,6 +416,20 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
               </div>
             </div>
           </div>
+        </StageTransition>
+      )}
+
+      {phase === 'round_break' && session && (
+        <StageTransition
+          transitionKey={`talk-break-${session.currentRound}`}
+          variant="pop"
+          className="pointer-events-auto"
+        >
+          <RoundBreakView
+            round={session.currentRound}
+            totalRounds={session.totalRounds}
+            onDone={handleRoundBreakDone}
+          />
         </StageTransition>
       )}
 
@@ -428,12 +477,12 @@ export function TalkativeGame({ onBack, onOpenSettings, scene }: TalkativeGamePr
               {activeCard.text[locale]}
             </p>
 
-            {/* Bottom-Left: Mode ONLY | Bottom-Right: Round info (50-card counter in Group) */}
+            {/* Bottom-Left: Player Name (if Turn mode) | Bottom-Right: Round info (no category label) */}
             <div className="relative z-10 flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
-              <span>{currentModeLabel}</span>
+              <span>{currentPlayer ? currentPlayer.name : dict.talkative.groupTableLabel}</span>
               <span className="font-mono-num">
                 {session.playStyle === 'turn'
-                  ? `${session.currentRound}/${session.totalRounds}`
+                  ? `${dict.common.roundOf} ${session.currentRound}/${session.totalRounds}`
                   : `${Math.min(session.currentCardIndex + 1, session.totalRounds)}/${session.totalRounds}`}
               </span>
             </div>

@@ -9,7 +9,7 @@ Temenin adalah web game open-source untuk menemani kumpul bareng tatap muka (*in
 2. **Lewat GitHub Issue / Pull Request**:
    - Semua PR **WAJIB** ditujukan ke branch **`development`** (jangan ke `main`).
    - Setiap kartu baru wajib memiliki **dua bahasa (`id` dan `en`)** yang natural (bukan terjemahan kaku).
-   - Untuk *Gun to Your Head*, pastikan tag kategori (`friends`, `couples`, `politics`, `extreme`, `gooey`, `freaky`) sesuai aturan Moral Brake (`gooey` dan `freaky` wajib menyertakan tag `extreme`).
+   - Untuk *Would You Rather*, pastikan tag kategori (`friends`, `couples`, `politics`, `scary`, `extreme`, `gooey`, `freaky`) sesuai aturan Moral Brake (`gooey` dan `freaky` wajib menyertakan tag `extreme`).
 
 ## Aturan Teknis Kontributor
 - Jalankan `pnpm run verify` (`typecheck`, `lint`, `vitest run`, `vite build`) sebelum membuka PR.
