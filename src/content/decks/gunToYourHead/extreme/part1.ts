@@ -288,7 +288,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     3,
     ['Mengaku bersalah atas pencurian ringan yang tak kamu lakukan dan dipenjara 3 bulan demi 1 miliar', 'Confess to a petty theft you didn’t commit and serve 3 months in jail for $70,000'],
-    ['Menolak tawaran itu tapi rekening tabunganmu langsung dibekukan dan dikuras habis hari ini', 'Refuse the deal, but your entire bank account is frozen and drained to zero today'],
+    ['Terbebas dari catatan kriminal seumur hidup, tapi seluruh rekening tabunganmu langsung dibekukan dan dikuras habis hari ini', 'Keep a spotless criminal record forever, but your entire bank account is frozen and drained to zero today'],
   ],
   [
     ['extreme'],

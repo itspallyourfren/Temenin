@@ -24,7 +24,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     4,
     ['Mengorbankan daun telinga kirimu dipotong rata demi menghapus seluruh utang KPR rumahmu', 'Have your left outer ear sliced off flush to wipe out your entire home mortgage'],
-    ['Membiarkan pipi kananmu dicap besi panas berinisial huruf X selebar 5 cm demi hal yang sama', 'Have your right cheek branded with a 5 cm hot iron X for the exact same debt wipeout'],
+    ['Membiarkan pipi kananmu dicap besi panas berinisial huruf X selebar 5 cm demi melunasi seluruh utangmu hari ini', 'Have your right cheek branded with a 5 cm hot iron X to wipe out all your debts today'],
   ],
   [
     ['extreme'],

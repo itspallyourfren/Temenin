@@ -18,6 +18,8 @@ export const enDict: I18nDictionary = {
     backToMenu: 'Main Menu',
     playNow: "Let's Play",
     swipeHint: 'Swipe cards or tap any table directly',
+    enterFullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit Fullscreen',
   },
   exitGuard: {
     title: 'Leaving the table?',

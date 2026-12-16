@@ -23,6 +23,21 @@ export const GUN_OPTIONAL_CATEGORIES: readonly GunOptionalCategory[] = [
 ];
 
 export type GunIntensity = 1 | 2 | 3 | 4 | 5;
+export type GunOptionValence = 'neg' | 'pos' | 'tradeoff';
+
+const REWARD_SIGNAL_RE =
+  /(rp\s?\d|juta|miliar|triliun|gratis|hadiah|kekuatan|kemampuan|bebas cicilan|bebas utang|gaji|bonus|lolos|kaya raya|selamat|kebal|\$\d|million|billion|free |reward|prize|power|ability|salary|bonus|rich|debt[- ]free|immunity)/i;
+const DOWNSIDE_SIGNAL_RE =
+  /(tapi|namun|kecuali|dengan syarat|sebagai gantinya|risiko|kehilangan|hancur|penjara|malu|sakit|but|however|unless|except|in exchange|risk|lose|losing|ruin|prison|pain|cost)/i;
+
+export function classifyOptionValence(text: BilingualText): GunOptionValence {
+  const combined = `${text.id} ${text.en}`;
+  const hasReward = REWARD_SIGNAL_RE.test(combined);
+  const hasDownside = DOWNSIDE_SIGNAL_RE.test(combined);
+  if (hasReward && hasDownside) return 'tradeoff';
+  if (hasReward) return 'pos';
+  return 'neg';
+}
 
 export interface GunCard {
   id: string;
@@ -212,35 +227,82 @@ export function createGunSession(config: GunSessionConfig): GunSessionState {
 }
 
 /**
- * Escalation Curve:
- * Round 1-2 prefers intensity 1-3, Round 3-4 prefers 2-4, Round 5+ prefers 3-5.
- * When insanityEnabled is true, insanity cards are eligible in every round.
+ * Escalation Curve + Dynamic Cross-Category Pairing:
+ * Splits all pool cards into standalone options, picks Option A matching the
+ * round's escalation window (prioritizing Insanity when active), and pairs it
+ * with an unused Option B of matching intensity & valence from another card.
  */
 export function drawGunCard(state: GunSessionState): {
   card: GunCard;
   nextState: GunSessionState;
 } {
+  const allOptions = state.pool.flatMap((c) => [
+    {
+      id: `${c.id}:A`,
+      sourceCardId: c.id,
+      tags: c.tags,
+      intensity: c.intensity,
+      isInsanity: Boolean(c.isInsanity),
+      valence: classifyOptionValence(c.optionA),
+      text: c.optionA,
+    },
+    {
+      id: `${c.id}:B`,
+      sourceCardId: c.id,
+      tags: c.tags,
+      intensity: c.intensity,
+      isInsanity: Boolean(c.isInsanity),
+      valence: classifyOptionValence(c.optionB),
+      text: c.optionB,
+    },
+  ]);
+
   const used = new Set(state.usedIds);
-  let unused = state.pool.filter((c) => !used.has(c.id));
+  let unused = allOptions.filter((o) => !used.has(o.id));
   let nextUsed = state.usedIds;
-  if (unused.length === 0) {
-    unused = state.pool;
+  if (unused.length < 2) {
+    unused = allOptions;
     nextUsed = [];
   }
 
   const minI = state.currentRound <= 2 ? 1 : state.currentRound <= 4 ? 2 : 3;
   const maxI = state.currentRound <= 2 ? 3 : state.currentRound <= 4 ? 4 : 5;
 
-  const tiered = unused.filter(
-    (c) => (state.insanityEnabled && c.isInsanity) || (c.intensity >= minI && c.intensity <= maxI),
+  const eligible = unused.filter(
+    (o) => (state.insanityEnabled && o.isInsanity) || (o.intensity >= minI && o.intensity <= maxI),
   );
-  const picked = (tiered.length > 0 ? tiered[0] : unused[0])!;
+  const poolA = eligible.length > 0 ? eligible : unused;
+  const insanityPoolA = state.insanityEnabled ? poolA.filter((o) => o.isInsanity) : [];
+  const candidatesA = insanityPoolA.length > 0 ? insanityPoolA : poolA;
+  const optA = candidatesA[Math.floor(Math.random() * candidatesA.length)]!;
+
+  const others = unused.filter((o) => o.id !== optA.id);
+  const diffSrc = others.filter((o) => o.sourceCardId !== optA.sourceCardId);
+  const pickB = (list: typeof others) =>
+    list.length > 0 ? list[Math.floor(Math.random() * list.length)] : undefined;
+
+  const optB =
+    pickB(diffSrc.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
+    pickB(others.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
+    pickB(diffSrc.filter((o) => o.intensity === optA.intensity)) ??
+    pickB(diffSrc.filter((o) => o.valence === optA.valence)) ??
+    pickB(diffSrc) ??
+    others[0]!;
+
+  const mergedTags = Array.from(new Set([...optA.tags, ...optB.tags]));
 
   return {
-    card: picked,
+    card: {
+      id: `${optA.id}+${optB.id}`,
+      tags: mergedTags,
+      intensity: optA.intensity,
+      isInsanity: optA.isInsanity || optB.isInsanity,
+      optionA: optA.text,
+      optionB: optB.text,
+    },
     nextState: {
       ...state,
-      usedIds: [...nextUsed, picked.id],
+      usedIds: [...nextUsed, optA.id, optB.id],
       currentVotes: {},
     },
   };

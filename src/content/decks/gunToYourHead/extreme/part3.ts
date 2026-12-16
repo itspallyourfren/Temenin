@@ -18,7 +18,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menahan tanganmu di atas bara api terbuka selama 20 detik penuh demi menyelamatkan anakmu', 'Hold your bare hand directly over burning coals for 20 seconds to save your child'],
-    ['Menahan kaki kirimu dicelupkan ke air mendidih selama 10 detik penuh demi hal yang sama', 'Plunge your left foot into boiling water for 10 full seconds for the exact same rescue'],
+    ['Menahan kaki kirimu dicelupkan ke air mendidih selama 10 detik penuh demi menyelamatkan satu nyawa orang terdekatmu', 'Plunge your left foot into boiling water for 10 full seconds to save the life of someone close to you'],
   ],
   [
     ['extreme'],
@@ -48,7 +48,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Kehilangan kemampuan menggerakkan kelima jari tangan kiri secara permanen demi kekebalan total dari semua penyakit dan Rp50 miliar tunai', 'Lose all movement in your five left fingers permanently in exchange for total immunity to all diseases and $3 million'],
-    ['Kehilangan kemampuan merasakan sentuhan di seluruh tubuh dari pinggang ke bawah demi mendapatkan hadiah kesehatan dan uang yang sama', 'Lose all physical sensation from the waist down permanently in exchange for the exact same immunity and $3 million'],
+    ['Kehilangan kemampuan merasakan sentuhan di seluruh tubuh dari pinggang ke bawah demi kekebalan total penyakit dan Rp50 miliar', 'Lose all physical sensation from the waist down permanently for total disease immunity and $3 million'],
   ],
   [
     ['extreme'],

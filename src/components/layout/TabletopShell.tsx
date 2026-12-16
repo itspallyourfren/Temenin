@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, BookHeart, Globe, Settings } from 'lucide-react';
+import { ArrowLeft, BookHeart, Globe, Maximize2, Minimize2, Settings } from 'lucide-react';
 import { triggerHaptic } from '../../audio/haptics';
 import { sfxEngine } from '../../audio/sfxEngine';
 import { useI18n } from '../../content/i18n';
+import { useFullscreen } from '../../hooks/useFullscreen';
 import { useAppStore } from '../../store/useAppStore';
 
 interface TabletopShellProps {
@@ -30,6 +31,8 @@ export function TabletopShell({
   const locale = useAppStore((s) => s.locale);
   const toggleLocale = useAppStore((s) => s.toggleLocale);
   const lowMotion = useAppStore((s) => s.lowMotion);
+  const { isSupported: fullscreenSupported, isFullscreen, toggleFullscreen } = useFullscreen();
+  const fullscreenLabel = isFullscreen ? dict.app.exitFullscreen : dict.app.enterFullscreen;
 
   return (
     <div className="pointer-events-none relative z-10 grid h-[100dvh] w-[100dvw] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden px-3 py-2 sm:px-5 sm:py-3">
@@ -86,6 +89,27 @@ export function TabletopShell({
             <Globe className="h-3.5 w-3.5" />
             <span>{locale.toUpperCase()}</span>
           </button>
+
+          {fullscreenSupported && (
+            <button
+              type="button"
+              onClick={() => {
+                sfxEngine.playTap();
+                triggerHaptic('toggle', lowMotion);
+                void toggleFullscreen();
+              }}
+              aria-label={fullscreenLabel}
+              aria-pressed={isFullscreen}
+              title={fullscreenLabel}
+              className="tactile-control btn-bouncy flex h-9 w-9 items-center justify-center border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-4 w-4" />
+              ) : (
+                <Maximize2 className="h-4 w-4" />
+              )}
+            </button>
+          )}
 
           {onOpenCredits && (
             <button

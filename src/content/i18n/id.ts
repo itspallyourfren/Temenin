@@ -16,6 +16,8 @@ export interface I18nDictionary {
     backToMenu: string;
     playNow: string;
     swipeHint: string;
+    enterFullscreen: string;
+    exitFullscreen: string;
   };
   exitGuard: {
     title: string;
@@ -402,6 +404,8 @@ export const idDict: I18nDictionary = {
     backToMenu: 'Ke Menu Utama',
     playNow: 'Gas Main',
     swipeHint: 'Geser kartu atau ketuk meja langsung',
+    enterFullscreen: 'Layar Penuh',
+    exitFullscreen: 'Keluar Layar Penuh',
   },
   exitGuard: {
     title: 'Udahan dulu?',

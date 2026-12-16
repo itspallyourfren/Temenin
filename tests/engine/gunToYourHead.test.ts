@@ -208,4 +208,93 @@ describe('gunToYourHead engine', () => {
     expect(session.aliveIndices.length).toBe(beforeElim - 1);
     expect(session.finished).toBe(false);
   });
+
+  it('dynamically pairs standalone options across active categories of matching intensity without repeating options', () => {
+    const crossDeck: GunCard[] = [
+      {
+        id: 'sc-1',
+        tags: ['scary'],
+        intensity: 3,
+        optionA: { id: 'Terkunci di kamar gelap berhantu', en: 'Locked in a haunted dark room' },
+        optionB: { id: 'Dikejar bayangan di lorong kosong', en: 'Chased by a shadow in an empty hall' },
+      },
+      {
+        id: 'fr-1',
+        tags: ['friends'],
+        intensity: 3,
+        optionA: { id: 'Semua chat grup bocor ke publik', en: 'All group chats leak to the public' },
+        optionB: { id: 'Saldo tabunganmu dibekukan sebulan', en: 'Your bank savings are frozen for a month' },
+      },
+    ];
+
+    let session = createGunSession({
+      players: ['Adi', 'Budi'],
+      categories: ['scary', 'friends'],
+      gunEnabled: true,
+      insanityEnabled: false,
+      cards: crossDeck,
+    });
+
+    const first = drawGunCard(session);
+    session = first.nextState;
+    expect(first.card.intensity).toBe(3);
+    // Option A and Option B should come from different source cards (cross-paired)
+    const [srcA, srcB] = first.card.id.split('+').map((part) => part.split(':')[0]);
+    expect(srcA).not.toBe(srcB);
+    expect(session.usedIds.length).toBe(2);
+
+    const second = drawGunCard(session);
+    expect(second.nextState.usedIds.length).toBe(4);
+    expect(second.card.optionA.id).not.toBe(first.card.optionA.id);
+    expect(second.card.optionB.id).not.toBe(first.card.optionB.id);
+  });
+
+  it('matches valence when dynamically pairing options (never pairs pure positive with pure negative)', () => {
+    const valenceDeck: GunCard[] = [
+      {
+        id: 'pos-1',
+        tags: ['random'],
+        intensity: 2,
+        optionA: { id: 'Dapat gaji Rp50 juta gratis tiap bulan', en: 'Get $3,000 free monthly salary' },
+        optionB: { id: 'Dapat kopi dan makan siang gratis selamanya', en: 'Get free coffee and lunch forever' },
+      },
+      {
+        id: 'pos-2',
+        tags: ['friends'],
+        intensity: 2,
+        optionA: { id: 'Menang hadiah liburan gratis keliling Eropa', en: 'Win a free Europe vacation prize' },
+        optionB: { id: 'Dapat bonus tahunan Rp100 juta langsung cair', en: 'Get a $6,000 instant annual bonus' },
+      },
+      {
+        id: 'neg-1',
+        tags: ['random'],
+        intensity: 2,
+        optionA: { id: 'Kehilangan sinyal internet di rumah selama sebulan', en: 'Lose home internet for a whole month' },
+        optionB: { id: 'Kena denda tilang Rp500 ribu tiap minggu', en: 'Get a $30 traffic ticket every week' },
+      },
+      {
+        id: 'neg-2',
+        tags: ['friends'],
+        intensity: 2,
+        optionA: { id: 'Harus mencuci piring kotor satu kafe seharian', en: 'Wash dirty dishes for a whole cafe all day' },
+        optionB: { id: 'Harus jalan kaki 10 km pulang kerja tiap malam', en: 'Walk 10 km home from work every night' },
+      },
+    ];
+
+    let session = createGunSession({
+      players: ['Adi', 'Budi'],
+      categories: ['friends'],
+      gunEnabled: true,
+      insanityEnabled: false,
+      cards: valenceDeck,
+    });
+
+    for (let i = 0; i < 4; i++) {
+      const { card, nextState } = drawGunCard(session);
+      session = nextState;
+      const srcA = card.id.split('+')[0]!.split('-')[0];
+      const srcB = card.id.split('+')[1]!.split('-')[0];
+      expect(srcA).toBe(srcB);
+    }
+  });
 });

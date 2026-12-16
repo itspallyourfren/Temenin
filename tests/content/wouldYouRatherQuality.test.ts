@@ -216,4 +216,21 @@ describe('Would You Rather Deck Quality & Expansion Audit', () => {
     }
     expect(violations, `Ethical/sensitivity violations:\n${violations.join('\n')}`).toEqual([]);
   });
+
+  it('ensures every option is 100% self-contained without referring to its paired option', () => {
+    const referentialRe =
+      /(demi hal yang sama|untuk hal yang sama|kontrak itu|tawaran itu|tawaran tersebut|hadiah kesehatan dan uang yang sama|exact same (debt|rescue|immunity|reward|prize)|refuse the (pact|deal))/i;
+
+    const hits: string[] = [];
+    for (const { name, cards } of DECKS) {
+      for (const c of cards) {
+        for (const [side, opt] of [['A', c.optionA], ['B', c.optionB]] as const) {
+          if (referentialRe.test(opt.id) || referentialRe.test(opt.en)) {
+            hits.push(`${name}/${c.id}.${side}`);
+          }
+        }
+      }
+    }
+    expect(hits, `Referential options found:\n${hits.join('\n')}`).toEqual([]);
+  });
 });

@@ -323,7 +323,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menandatangani kontrak abadi agar terbebas dari teror bayangan hitam, tapi jiwamu terikat menjadi penjaga makam gelap tanpa bisa keluar pagar', 'Sign an eternal pact to escape the shadow stalker, binding your soul forever as a silent warden trapped inside a dark cemetery'],
-    ['Menolak kontrak itu dan tetap hidup bebas di kota, tapi setiap jam 00.00 bayanganmu sendiri terlepas dari lantai dan mencekikmu 5 menit', 'Refuse the pact and walk free in the city, but every midnight your own shadow peels off the floor and chokes you for 5 minutes'],
+    ['Hidup bebas di kota besar dengan semua fasilitas, tapi setiap jam 00.00 bayanganmu sendiri terlepas dari lantai dan mencekikmu 5 menit', 'Live free in a bustling city, but every midnight your own shadow peels off the floor and chokes you for 5 minutes'],
   ],
   [
     5,
