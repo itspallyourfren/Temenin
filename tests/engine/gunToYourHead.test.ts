@@ -209,8 +209,8 @@ describe('gunToYourHead engine', () => {
     expect(session.finished).toBe(false);
   });
 
-  it('dynamically pairs standalone options across active categories of matching intensity without repeating options', () => {
-    const crossDeck: GunCard[] = [
+  it('dynamically pairs standalone options from different cards within the exact same tag set & intensity', () => {
+    const sameCatDeck: GunCard[] = [
       {
         id: 'sc-1',
         tags: ['scary'],
@@ -219,11 +219,25 @@ describe('gunToYourHead engine', () => {
         optionB: { id: 'Dikejar bayangan di lorong kosong', en: 'Chased by a shadow in an empty hall' },
       },
       {
+        id: 'sc-2',
+        tags: ['scary'],
+        intensity: 3,
+        optionA: { id: 'Cermin memantulkan sosok lain di belakangmu', en: 'Mirror reflects another figure behind you' },
+        optionB: { id: 'Suara ketukan dari dalam lemari terkunci', en: 'Knocking sound from inside a locked closet' },
+      },
+      {
         id: 'fr-1',
         tags: ['friends'],
         intensity: 3,
         optionA: { id: 'Semua chat grup bocor ke publik', en: 'All group chats leak to the public' },
         optionB: { id: 'Saldo tabunganmu dibekukan sebulan', en: 'Your bank savings are frozen for a month' },
+      },
+      {
+        id: 'fr-2',
+        tags: ['friends'],
+        intensity: 3,
+        optionA: { id: 'Rahasia memalukanmu dibaca di depan umum', en: 'Your embarrassing secret read aloud in public' },
+        optionB: { id: 'Dihapus dari seluruh grup tongkrongan selamanya', en: 'Removed from every friend group chat forever' },
       },
     ];
 
@@ -232,21 +246,21 @@ describe('gunToYourHead engine', () => {
       categories: ['scary', 'friends'],
       gunEnabled: true,
       insanityEnabled: false,
-      cards: crossDeck,
+      cards: sameCatDeck,
     });
 
-    const first = drawGunCard(session);
-    session = first.nextState;
-    expect(first.card.intensity).toBe(3);
-    // Option A and Option B should come from different source cards (cross-paired)
-    const [srcA, srcB] = first.card.id.split('+').map((part) => part.split(':')[0]);
-    expect(srcA).not.toBe(srcB);
-    expect(session.usedIds.length).toBe(2);
-
-    const second = drawGunCard(session);
-    expect(second.nextState.usedIds.length).toBe(4);
-    expect(second.card.optionA.id).not.toBe(first.card.optionA.id);
-    expect(second.card.optionB.id).not.toBe(first.card.optionB.id);
+    for (let i = 0; i < 4; i++) {
+      const { card, nextState } = drawGunCard(session);
+      session = nextState;
+      expect(card.intensity).toBe(3);
+      expect(card.tags.length).toBe(1);
+      const [idA, idB] = card.id.split('+');
+      const [srcA] = idA!.split(':');
+      const [srcB] = idB!.split(':');
+      expect(srcA).not.toBe(srcB);
+      expect(srcA!.slice(0, 2)).toBe(srcB!.slice(0, 2));
+    }
+    expect(session.usedIds.length).toBe(8);
   });
 
   it('matches valence when dynamically pairing options (never pairs pure positive with pure negative)', () => {

@@ -236,26 +236,31 @@ export function drawGunCard(state: GunSessionState): {
   card: GunCard;
   nextState: GunSessionState;
 } {
-  const allOptions = state.pool.flatMap((c) => [
-    {
-      id: `${c.id}:A`,
-      sourceCardId: c.id,
-      tags: c.tags,
-      intensity: c.intensity,
-      isInsanity: Boolean(c.isInsanity),
-      valence: classifyOptionValence(c.optionA),
-      text: c.optionA,
-    },
-    {
-      id: `${c.id}:B`,
-      sourceCardId: c.id,
-      tags: c.tags,
-      intensity: c.intensity,
-      isInsanity: Boolean(c.isInsanity),
-      valence: classifyOptionValence(c.optionB),
-      text: c.optionB,
-    },
-  ]);
+  const allOptions = state.pool.flatMap((c) => {
+    const tagSig = [...c.tags].sort().join('+');
+    return [
+      {
+        id: `${c.id}:A`,
+        sourceCardId: c.id,
+        tags: c.tags,
+        tagSig,
+        intensity: c.intensity,
+        isInsanity: Boolean(c.isInsanity),
+        valence: classifyOptionValence(c.optionA),
+        text: c.optionA,
+      },
+      {
+        id: `${c.id}:B`,
+        sourceCardId: c.id,
+        tags: c.tags,
+        tagSig,
+        intensity: c.intensity,
+        isInsanity: Boolean(c.isInsanity),
+        valence: classifyOptionValence(c.optionB),
+        text: c.optionB,
+      },
+    ];
+  });
 
   const used = new Set(state.usedIds);
   let unused = allOptions.filter((o) => !used.has(o.id));
@@ -278,14 +283,19 @@ export function drawGunCard(state: GunSessionState): {
 
   const others = unused.filter((o) => o.id !== optA.id);
   const diffSrc = others.filter((o) => o.sourceCardId !== optA.sourceCardId);
+  const sameTagDiff = diffSrc.filter((o) => o.tagSig === optA.tagSig);
+  const sameTagAll = others.filter((o) => o.tagSig === optA.tagSig);
   const pickB = (list: typeof others) =>
     list.length > 0 ? list[Math.floor(Math.random() * list.length)] : undefined;
 
   const optB =
-    pickB(diffSrc.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
-    pickB(others.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
-    pickB(diffSrc.filter((o) => o.intensity === optA.intensity)) ??
-    pickB(diffSrc.filter((o) => o.valence === optA.valence)) ??
+    pickB(sameTagDiff.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
+    pickB(sameTagAll.filter((o) => o.intensity === optA.intensity && o.valence === optA.valence)) ??
+    pickB(sameTagDiff.filter((o) => o.intensity === optA.intensity)) ??
+    pickB(sameTagAll.filter((o) => o.intensity === optA.intensity)) ??
+    pickB(sameTagDiff.filter((o) => o.valence === optA.valence)) ??
+    pickB(sameTagDiff) ??
+    pickB(sameTagAll) ??
     pickB(diffSrc) ??
     others[0]!;
 
