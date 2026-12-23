@@ -1,5 +1,5 @@
 import type { FamilyRole, PlayerEntry, RomanceStatus } from '../store/useAppStore';
-import { buildWeightedMixedDeck, shuffleArray } from './deckMixer';
+import { shuffleArray } from './deckMixer';
 import type { BilingualText } from './spillOrThrill';
 
 export type TalkativeMode =
@@ -83,29 +83,20 @@ export function buildTalkativePool(
   mode: TalkativeMode,
   insanityEnabled: boolean,
 ): TalkativeCard[] {
-  const nonInsanity = cards.filter(
-    (c) => !c.isInsanity && (!insanityEnabled || c.mode !== 'random'),
-  );
-  const def = nonInsanity.filter((c) => c.mode === 'default');
+  const nonInsanity = cards.filter((c) => !c.isInsanity);
   const insanity = insanityEnabled ? cards.filter((c) => c.isInsanity) : [];
 
   let basePool: TalkativeCard[];
   if (mode === 'surprise') {
     const surpriseEligible = nonInsanity.filter(
       (c) =>
+        (!insanityEnabled || c.mode !== 'random') &&
         c.mode !== 'family' &&
         (c.mode !== 'romance' || !c.targetStatuses || c.targetStatuses.length === 0),
     );
     basePool = shuffleArray(surpriseEligible);
-  } else if (mode === 'default' || (mode === 'random' && insanityEnabled)) {
-    basePool = shuffleArray(def);
   } else {
-    const primary = nonInsanity.filter((c) => c.mode === mode);
-    basePool = buildWeightedMixedDeck({
-      primary,
-      carryover: def,
-      primaryRatio: 0.6,
-    });
+    basePool = shuffleArray(nonInsanity.filter((c) => c.mode === mode));
   }
 
   if (insanity.length > 0) {

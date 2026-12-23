@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceTalkativeTurn,
+  buildTalkativePool,
   createTalkativeSession,
   drawTalkativePrompt,
   isTalkativeCardEligibleForPlayer,
   type TalkativeCard,
+  type TalkativeMode,
 } from '../../src/engine/talkative';
 import type { PlayerEntry } from '../../src/store/useAppStore';
 
@@ -130,6 +132,50 @@ describe('talkative engine', () => {
     });
     expect(surpriseIns.pool.some((c) => c.mode === 'random')).toBe(false);
     expect(surpriseIns.pool.some((c) => c.isInsanity)).toBe(true);
+  });
+
+  it('keeps each dedicated category strictly isolated (no cross-mode carryover, only optional insanity)', () => {
+    const dedicatedModes: TalkativeMode[] = [
+      'default',
+      'romance',
+      'friendship',
+      'deep_self',
+      'family',
+      'scary',
+      'random',
+    ];
+    const fullTestDeck: TalkativeCard[] = [
+      ...dedicatedModes.flatMap((m) => [makeCard(`${m}-1`, m), makeCard(`${m}-2`, m)]),
+      makeCard('surp-1', 'surprise'),
+      makeCard('ins-gen', 'insanity', { isInsanity: true }),
+      makeCard('ins-scary', 'insanity', { isInsanity: true, insanityTheme: 'scary' }),
+    ];
+
+    for (const mode of dedicatedModes) {
+      const purePool = buildTalkativePool(fullTestDeck, mode, false);
+      expect(purePool.length, `${mode} pure pool length`).toBe(2);
+      expect(
+        purePool.every((c) => c.mode === mode && !c.isInsanity),
+        `${mode} pure pool must contain only ${mode} cards`,
+      ).toBe(true);
+
+      const insPool = buildTalkativePool(fullTestDeck, mode, true);
+      expect(
+        insPool.some((c) => c.mode === mode),
+        `${mode} + insanity must still include ${mode} cards`,
+      ).toBe(true);
+      expect(
+        insPool.some((c) => c.isInsanity),
+        `${mode} + insanity must include insanity cards`,
+      ).toBe(true);
+      expect(
+        insPool.every((c) => c.mode === mode || Boolean(c.isInsanity)),
+        `${mode} + insanity must not leak other categories`,
+      ).toBe(true);
+    }
+
+    const scaryInsPool = buildTalkativePool(fullTestDeck, 'scary', true);
+    expect(scaryInsPool.some((c) => c.id === 'ins-scary')).toBe(true);
   });
 
   it('supports randomTurnOrder in Turn play across rounds', () => {
