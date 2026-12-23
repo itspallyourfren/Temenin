@@ -44,7 +44,7 @@ const rows: SimpleGunRow[] = [
   ],
   [
     1,
-    ['Menyadari jam tangan analogmu selalu mundur 10 menit setiap kali kamu masuk ke kamar mandi restoran tua itu', 'Notice your analog wristwatch ticks backward 10 minutes every time you step inside that old diner restroom'],
+    ['Menyadari jam tangan analogmu selalu mundur 10 menit setiap kali kamu masuk ke kamar mandi sebuah restoran tua', 'Notice your analog wristwatch ticks backward 10 minutes every time you step inside an old diner restroom'],
     ['Menyadari baterai HP-mu selalu turun dari 80% menjadi 1% setiap kali kamu melewati jembatan tua di pinggir kota', 'Notice your phone battery drops from 80% to 1% every single time you cross the old bridge outside town'],
   ],
   [
@@ -293,7 +293,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Memilih kehilangan satu jari tanganmu malam ini dengan pisau sendiri agar roh jahat melepaskan seluruh anggota keluargamu selamanya', 'Cut off one of your own fingers tonight with a kitchen knife so the demon releases your entire family forever'],
-    ['Membiarkan roh jahat itu merasuki tubuhmu selama 24 jam penuh setiap tahun tanpa tahu luka atau kejahatan apa yang akan diperbuatnya', 'Let the demon possess your body for 24 full hours once a year with zero memory of who you hurt or killed'],
+    ['Membiarkan roh jahat merasuki tubuhmu 24 jam penuh setiap tahun tanpa tahu luka atau kejahatan apa yang akan diperbuatnya', 'Allow a demon to possess your body for 24 full hours once a year with zero memory of who you hurt or killed'],
   ],
   [
     5,
@@ -328,7 +328,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menghancurkan cermin antik di kamarmu dan membuat 100 serpihannya memantulkan versi dirimu yang berlumuran darah dan siap melompat keluar', 'Shatter your cursed bedroom mirror and watch 100 jagged shards reflect blood-soaked versions of you ready to crawl out'],
-    ['Membiarkan cermin itu tetap utuh di kamarmu, tapi setiap minggu sosok di dalamnya menukar satu organ tubuhmu dengan miliknya yang dingin', 'Keep the cursed mirror intact, knowing its reflection swaps one of your warm organs for its ice-cold one every week'],
+    ['Membiarkan cermin antik terkutuk utuh di kamarmu, tapi tiap minggu sosok di dalamnya menukar satu organ tubuhmu', 'Leave a cursed antique mirror intact in your room, knowing its reflection swaps one of your warm organs every week'],
   ],
   [
     5,

@@ -186,7 +186,7 @@ export const gunRandomPart2 = packSimple(
     ],
     [
       3,
-      ['Setiap kali kamu mengkritik orang di belakangnya, suaramu otomatis terdengar lewat speaker HP orang tersebut', 'Every time you gossip behind someone back, your voice plays live through their phone speaker'],
+      ['Setiap kali kamu mengkritik orang di belakangnya, suaramu otomatis terdengar lewat speaker HP orang yang kamu kritik', 'Every time you gossip behind someone back, your voice plays live through their phone speaker'],
       ['Setiap kali kamu memuji orang di depan umum, detak jantungmu tampil besar di layar terdekat sehingga ketahuan tulus atau tidak', 'Every time you praise someone publicly, your lie-detector heart rate flashes on nearby screens'],
     ],
     [
@@ -228,7 +228,7 @@ export const gunRandomPart2 = packSimple(
     ],
     [
       4,
-      ['Setiap kali kamu masuk transportasi umum, semua penumpang di gerbong itu mendadak berdebat keras memihakmu atau memusuhimu', 'Every time you board transit, everyone in the car erupts into heated debate for or against you'],
+      ['Setiap kali kamu naik transportasi umum, semua penumpang satu gerbong mendadak berdebat keras memihakmu atau memusuhimu', 'Every time you board transit, everyone in the car erupts into heated debate for or against you'],
       ['Setiap kali kamu berjalan sendirian di malam hari, semua lampu jalan dalam radius 20 meter mati mendadak selama 10 detik', 'Every time you walk alone at night, every streetlight within 20 meters blacks out for 10 seconds'],
     ],
     [
@@ -238,7 +238,7 @@ export const gunRandomPart2 = packSimple(
     ],
     [
       4,
-      ['Setiap kali kamu mengucapkan kata "maaf", kamu wajib langsung mentransfer Rp250 ribu ke rekening orang itu', 'Every time you say "sorry", you must immediately wire $17 to that person bank account'],
+      ['Setiap kali kamu mengucapkan kata "maaf" ke siapa pun, kamu wajib langsung mentransfer Rp250 ribu ke rekening lawan bicaramu', 'Every time you say "sorry" to someone, you must immediately wire $17 to their bank account'],
       ['Setiap kali kamu mengucapkan kata "terima kasih", kamu wajib langsung menceritakan satu kelemahan terbesar dirimu', 'Every time you say "thank you", you must immediately confess one of your biggest flaws'],
     ],
     [
@@ -281,7 +281,7 @@ export const gunRandomPart2 = packSimple(
     [
       5,
       ['Bisa memutar balik waktu ke pagi hari sebelum kecelakaan orang tersayang, tapi kamu harus menggantikan posisinya di kecelakaan itu', 'Rewind time to the morning before a loved one fatal crash, but you must take their place inside it'],
-      ['Membiarkan takdir berjalan apa adanya, tapi kamu terus mendengar suara mereka di kepalamu setiap malam selama 5 tahun', 'Let fate play out unchanged, but hear their voice speaking inside your head every night for 5 years'],
+      ['Terus mendengar suara almarhum orang tersayang memanggil namamu di kepala setiap malam selama 5 tahun tanpa bisa berhenti', 'Hear the voice of a late loved one calling your name inside your head every night for 5 years'],
     ],
     [
       5,
@@ -311,7 +311,7 @@ export const gunRandomPart2 = packSimple(
     [
       5,
       ['Bisa menghidupkan kembali satu orang yang sudah meninggal selama 24 jam untuk berpamitan, tapi memotong 15 tahun usiamu', 'Bring back one deceased loved one for 24 hours to say goodbye, at the cost of 15 years of your life'],
-      ['Menjaga seluruh sisa usiamu utuh, tapi dilarang mengunjungi makam atau melihat foto orang itu lagi selamanya', 'Keep your full lifespan intact, but you are forbidden from visiting their grave or seeing their photos ever again'],
+      ['Menjaga seluruh sisa usiamu utuh, tapi dilarang mengunjungi makam atau melihat foto satu mendiang terdekatmu selamanya', 'Keep your full lifespan intact, but you are forbidden from visiting one late loved one grave or viewing their photos ever again'],
     ],
     [
       5,
@@ -336,7 +336,7 @@ export const gunRandomPart2 = packSimple(
     [
       5,
       ['Mengetahui siapa sahabatmu yang diam-diam akan mengkhianatimu 5 tahun lagi, tapi dilarang mengonfrontasinya sampai hari itu tiba', 'Know which close friend will betray you 5 years from now, forbidden from confronting them until it happens'],
-      ['Tidak tahu siapa pengkhianatnya, tapi kamu kehilangan kemampuan memercayai siapa pun di atas level kenalan biasa selamanya', 'Never learn who betrays you, but lose the ability to trust anyone beyond casual acquaintances forever'],
+      ['Tidak tahu sahabat mana yang akan mengkhianatimu, tapi kehilangan kemampuan memercayai siapa pun di atas level kenalan biasa selamanya', 'Never learn which friend will betray you, but lose the ability to trust anyone beyond casual acquaintances forever'],
     ],
   ],
   71,

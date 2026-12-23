@@ -199,7 +199,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Mengetahui temanmu selingkuh dari pasangannya yang juga sahabatmu, lalu kamu diancam kalau buka mulut', 'Find out your friend is cheating on their partner who is also your friend, and they threaten you'],
-    ['Tidak tahu apa-apa soal perselingkuhan itu, tapi dituduh bersekongkol dan diblokir oleh kedua belah pihak', 'Know nothing about the affair, yet get accused of covering it up and blocked by both sides'],
+    ['Dituduh bersekongkol menutupi perselingkuhan sahabatmu padahal tidak tahu apa-apa, lalu diblokir oleh kedua belah pihak', 'Get accused of covering up a friend’s affair you knew nothing about, then get blocked by both sides'],
   ],
   [
     3,
@@ -251,12 +251,12 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Sahabatmu mencuri ide proyek besarmu, mempresentasikannya ke klien, lalu mendapat bonus 50 juta sendirian', 'Your friend steals your big pitch, presents it to the client, and pockets the entire $3,000 bonus'],
-    ['Kalian berdua gagal mendapat proyek itu dan sama-sama kehilangan pekerjaan karena saling menjegal di rapat', 'You both lose the client and get fired after sabotaging each other during the pitch meeting'],
+    ['Gagal dapat proyek klien besar bareng sahabatmu karena saling menjegal di rapat, lalu kalian berdua dipecat', 'Both you and your friend lose a huge client and get fired after sabotaging each other during the pitch'],
   ],
   [
     4,
     ['Menghadapi langsung teman yang menjelekkan tubuh dan keluargamu di grup lain meski dia menangis minta maaf', 'Confront a friend who mocked your body and family in another chat even though they beg for mercy'],
-    ['Menelan semua hinaan itu sendirian dan tetap pura-pura tersenyum tiap kali dia memelukmu di tongkrongan', 'Swallow every insult silently and fake a smile every time they hug you at hangouts'],
+    ['Menelan diam-diam hinaan teman yang menjelekkan fisikmu di grup lain dan tetap pura-pura tersenyum saat ia memelukmu', 'Swallow a friend’s behind-your-back insults silently and fake a smile every time they hug you at hangouts'],
   ],
   [
     4,
@@ -266,7 +266,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Mengorbankan seluruh akhir pekan dan tabunganmu selama 6 bulan demi membantu teman bangkit dari kecanduan judi', 'Drain your weekends and savings for 6 months helping a friend recover from gambling addiction'],
-    ['Menolak memberi bantuan sepeser pun demi kesehatan mentalmu, lalu melihatnya tidur di jalanan bulan depan', 'Refuse to give a single cent for your own sanity, then watch them end up homeless next month'],
+    ['Menolak membantu teman pecandu judi demi kesehatan mentalmu, lalu melihatnya tidur di jalanan bulan depan', 'Turn down a gambling-addict friend for your own sanity, then watch them end up homeless next month'],
   ],
   [
     4,
@@ -286,7 +286,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Teman bisnismu menggelapkan kas perusahaan patungan kalian sebesar 100 juta dan kamu yang harus menanggung utang ke vendor', 'Your friend embezzles $6,000 from your joint business, leaving you to pay angry vendors alone'],
-    ['Membongkar penggelapan itu ke investor sampai bisnis kalian tutup permanen dan namamu ikut hancur di industri', 'Expose the embezzlement to investors, shutting down your company and ruining your own reputation'],
+    ['Membongkar penggelapan kas teman bisnismu ke investor sampai perusahaan patungan kalian tutup dan namamu hancur', 'Report your business partner’s embezzlement to investors, shutting down your joint firm and ruining your name'],
   ],
 
   // === INTENSITY 5 (14 cards) ===
@@ -298,7 +298,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Membongkar aib kriminal satu teman dekat ke publik demi menyelamatkan 4 teman lain dari jebakan hukumnya', 'Expose one close friend’s criminal scheme to save 4 other friends from getting indicted'],
-    ['Menutup mata dan membiarkan keempat temanmu ikut terseret penjara demi menjaga kesetiaan pada satu sahabat lama', 'Stay silent and let 4 friends get dragged to prison out of loyalty to one childhood friend'],
+    ['Memilih diam atas kasus kriminal sahabat lama sehingga 4 teman lain ikut terseret penjara demi menjaga kesetiaan', 'Stay silent over a childhood friend’s crime and let 4 other friends get dragged to prison out of loyalty'],
   ],
   [
     5,
@@ -313,7 +313,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Mengetahui tanggal pasti kapan seluruh grup pertemananmu bubar dan saling membenci karena perebutan uang warisan atau bisnis', 'Know the exact date your friend group will shatter and hate each other over money'],
-    ['Tidak tahu kapan bubarnya, tapi suatu malam kamu sadar grup chat kalian sudah sepi 3 tahun tanpa satu pun pesan', 'Never know when, until one night you realize the group chat has been dead for 3 straight years'],
+    ['Tidak tahu kapan grup pertemananmu bubar, sampai suatu malam sadar grup chat kalian sudah sepi 3 tahun tanpa satu pesan', 'Never know when your circle fades, until one night you see the group chat has been dead for 3 straight years'],
   ],
   [
     5,
@@ -323,17 +323,17 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Membongkar bukti bahwa sahabatmu mencuri kode sumber startup kalian dan menjualnya ke kompetitor seharga Rp3 miliar sebelum peluncuran', 'Expose proof that your best friend stole your startup’s source code and sold it to a rival for $200,000 before launch'],
-    ['Menutup mulut soal pencurian kode itu demi menerima jatah saham 25% di perusahaan barunya, meski dua co-founder lain bangkrut total', 'Stay silent about the stolen code for a 25% stake in their new firm while your two other co-founders go completely broke'],
+    ['Menutup mulut saat sahabatmu mencuri kode startup kalian demi saham 25% di perusahaan barunya, meski 2 co-founder bangkrut', 'Keep quiet about a friend stealing your startup code for a 25% stake in their new firm while 2 co-founders go broke'],
   ],
   [
     5,
     ['Menyerahkan rekaman CCTV kantor yang membuktikan sahabatmu menggelapkan dana kas Rp800 juta, membuatnya dipecat tidak hormat dan disita asetnya', 'Hand over office CCTV proving your best friend embezzled $50,000, getting them fired in disgrace with all assets seized'],
-    ['Menghapus rekaman CCTV itu dan menandatangani laporan audit palsu sebagai atasan langsungnya, sehingga kamu yang menanggung seluruh ganti rugi', 'Delete the CCTV footage and sign the falsified audit as their manager, making you personally liable for every cent'],
+    ['Menghapus rekaman CCTV penggelapan sahabatmu dan menandatangani audit palsu sebagai atasan sehingga kamu menanggung ganti rugi', 'Wipe CCTV of your friend’s embezzlement and sign a fake audit as manager, leaving you personally liable for every cent'],
   ],
   [
     5,
     ['Menghancurkan karier dan pernikahan sahabatmu dengan menyerahkan bukti pelecehan yang dilakukannya di tempat kerja', 'Destroy your best friend’s career and marriage by handing over proof of their workplace harassment'],
-    ['Membakar bukti itu demi menjaga keluarga kecilnya tetap utuh, meski korbannya terus diteror dan keluar dari pekerjaan', 'Burn the evidence to keep their family intact while the victim gets harassed out of their job'],
+    ['Membakar bukti pelecehan kerja sahabatmu demi menjaga keluarganya utuh, meski korbannya terus diteror dan keluar kerja', 'Destroy proof of a friend’s workplace harassment to keep their family intact while the victim is pushed out of their job'],
   ],
   [
     5,
@@ -353,12 +353,12 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menghadiri rapat direksi dan mempresentasikan ide proyek bernilai Rp2 miliar milik sahabatmu sebagai hasil kerjamu sendiri karena dia sedang di luar kota', 'Present your best friend’s $130,000 project pitch to the board as your own work while they are stuck out of town'],
-    ['Membela hak cipta sahabatmu di depan direksi dan menolak promosi jabatan itu, lalu melihat sahabatmu tetap memecatmu bulan depan setelah dia naik pangkat', 'Defend your friend’s credit to the board and refuse the promotion, only for them to fire you next month once promoted'],
+    ['Membela hak cipta sahabatmu di depan direksi dan melepas peluang promosi, lalu bulan depan dia tetap memecatmu', 'Defend your friend’s project credit to the board and give up a promotion, only for them to fire you next month'],
   ],
   [
     5,
     ['Membayar utang pinjol ilegal Rp350 juta milik sahabatmu dengan seluruh dana DP rumahmu agar dia tidak diteror penagih utang di kantornya', 'Pay off your friend’s $23,000 illegal loan-shark debt using your entire house down payment so collectors stop harassing them'],
-    ['Menolak meminjamkan uang DP rumahmu, lalu melihat nama dan fotomu ikut dipasang penagih utang di grup kantor karena dia mencantumkanmu sebagai penjamin', 'Refuse to lend your house down payment, and loan sharks blast your name and photo to your office because they listed you as guarantor'],
+    ['Menolak menalangi utang pinjol sahabat dengan DP rumahmu, lalu namamu dan fotomu dipasang penagih di grup kantor sebagai penjamin', 'Refuse to cover a friend’s loan-shark debt with your down payment, so collectors blast your name as guarantor at work'],
   ],
 ];
 

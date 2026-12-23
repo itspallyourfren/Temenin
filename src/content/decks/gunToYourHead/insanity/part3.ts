@@ -491,8 +491,8 @@ export const gunInsanityPart3: GunCard[] = packInsanity('gtyh-ins', [
       'Learn someone at this table secretly took and sold another player’s private photos online for cash',
     ],
     [
-      'Kamu menjadi orang yang dituduh melakukannya karena foto-foto itu ditemukan tersimpan di cloud HP-mu yang diretas',
-      'You get framed as the culprit when those stolen photos are found backed up on your hacked cloud drive',
+      'Difitnah menjual foto pribadi seorang teman di meja ini karena file curiannya ditemukan tersimpan di cloud HP-mu yang diretas',
+      'Get framed for selling a player’s private photos online when stolen files turn up backed up on your hacked cloud drive',
     ],
   ],
   [
@@ -513,8 +513,8 @@ export const gunInsanityPart3: GunCard[] = packInsanity('gtyh-ins', [
       'Land your $6,000/month dream job by stealing your best friend’s exact pitch deck and taking full credit',
     ],
     [
-      'Menyerahkan posisi itu ke sahabatmu dan melihat dia lupa daratan, sombong, lalu memutus hubungan denganmu dalam 6 bulan',
-      'Hand the job to your best friend only to watch them get arrogant, rich, and ghost you within 6 months',
+      'Mengalah menyerahkan tawaran posisi bergaji Rp100 juta ke sahabatmu, lalu melihat dia sombong dan memutus kontak dalam 6 bulan',
+      'Give up a $6k/month dream job offer to your best friend, only to watch them get arrogant and ghost you within 6 months',
     ],
   ],
   [
@@ -524,8 +524,8 @@ export const gunInsanityPart3: GunCard[] = packInsanity('gtyh-ins', [
       'Your best friend owes $12k to ruthless loan sharks and begs you to co-sign, putting your own safety at risk',
     ],
     [
-      'Menolak menandatangani dan mendengar besok pagi seluruh barang berharga sahabatmu disita paksa dan dia diusir ke jalanan',
-      'Refuse to co-sign and learn the next morning loan sharks seized everything your best friend owned and threw them on the street',
+      'Menolak menjadi penjamin utang rentenir sahabatmu dan besok mendengar seluruh hartanya disita serta dia diusir ke jalanan',
+      'Refuse to co-sign a friend’s loan-shark debt and hear next morning they lost everything and were thrown on the street',
     ],
   ],
   [
@@ -557,8 +557,8 @@ export const gunInsanityPart3: GunCard[] = packInsanity('gtyh-ins', [
       'Inherit $3 million from a late friend only if you marry the toxic ex they hated most within 30 days',
     ],
     [
-      'Menyerahkan seluruh warisan Rp50 miliar itu ke mantan toksik temanmu dan kamu tidak mendapat sepeser pun',
-      'Forfeit all $3 million straight to your late friend’s toxic ex while walking away with zero dollars',
+      'Merelakan seluruh warisan Rp50 miliar dari mendiang temanmu jatuh ke mantan toksiknya sementara kamu pulang tanpa sepeser pun',
+      'Walk away empty-handed letting a late friend’s $3M inheritance go straight to their toxic ex-partner',
     ],
   ],
 

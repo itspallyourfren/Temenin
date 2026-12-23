@@ -321,7 +321,7 @@ export const gunPoliticsPart3 = packSimple(
     [
       5,
       ['Pengadilan mengizinkan bukti yang didapat polisi lewat peretasan ilegal tetap dipakai untuk menghukum gembong perdagangan manusia', 'Allow illegally hacked police evidence in court to convict a brutal human-trafficking ring'],
-      ['Gugurkan bukti ilegal itu demi menjaga aturan hukum bersih, meski gembong perdagangan manusia langsung bebas melenggang', 'Throw out the tainted evidence to keep justice clean, letting the trafficking bosses walk free'],
+      ['Gugurkan bukti hasil peretasan ilegal polisi demi menjaga aturan hukum bersih, meski gembong perdagangan manusia bebas', 'Throw out illegally hacked police evidence to keep justice clean, letting trafficking bosses walk free'],
     ],
     [
       5,

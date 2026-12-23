@@ -60,7 +60,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Menghirup dalam-dalam kaus kaki olahraga yang belum dicuci sebulan selama 30 detik tapi mulutmu harus terbuka', 'Inhale 1-month-old unwashed gym socks for 30 seconds, but keep your mouth open the whole time'],
-    ['Menghirup uap tempat sampah sisa ikan pasar yang dijemur matahari selama 30 detik jika ingin keluar dari ruang itu', 'Inhale over a sun-baked fish-market dumpster for 30 seconds, but gagging resets the timer'],
+    ['Menghirup uap tempat sampah sisa ikan pasar yang dijemur matahari selama 30 detik sebelum boleh keluar ruangan', 'Inhale over a sun-baked fish-market dumpster for 30 seconds, but gagging resets the timer'],
   ],
   [
     3,

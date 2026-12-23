@@ -191,7 +191,7 @@ export const gunPoliticsPart2 = packSimple(
     ],
     [
       3,
-      ['Media massa yang menerima iklan pemerintah dilarang menerbitkan artikel opini yang menyerang kebijakan itu', 'Bar news outlets taking state ad money from publishing op-eds against state policy'],
+      ['Media massa yang menerima iklan pemerintah dilarang menerbitkan artikel opini yang menyerang kebijakan pemerintah', 'Bar news outlets taking state ad money from publishing op-eds against state policy'],
       ['Pemerintah dilarang pasang iklan di media komersial sama sekali, membuat banyak media lokal bangkrut', 'Ban all government ad spending in private media, pushing small local papers into bankruptcy'],
     ],
     [
@@ -276,7 +276,7 @@ export const gunPoliticsPart2 = packSimple(
     [
       5,
       ['Saat wabah mematikan menyebar, negara menyegel total satu kota berpenduduk 500 ribu orang agar virus berhenti', 'Seal off a city of 500,000 people with military cordons to stop a lethal outbreak'],
-      ['Biarkan warga kota itu keluar mengungsi mencari perawatan, meski wabah menyebar ke seluruh negeri', 'Let trapped residents flee for medical care, knowing the plague will spread nationwide'],
+      ['Biarkan warga kota yang terjangkit wabah keluar mengungsi mencari perawatan, meski virus menyebar ke seluruh negeri', 'Let residents of a plague-hit city flee for medical care, knowing the virus will spread nationwide'],
     ],
     [
       5,
@@ -311,7 +311,7 @@ export const gunPoliticsPart2 = packSimple(
     [
       5,
       ['Partai ekstremis yang menang pemilu secara sah langsung dibubarkan pengadilan sebelum sempat berkuasa', 'Have the supreme court ban an extremist party that won a fair election before it takes power'],
-      ['Lantik partai ekstremis itu sesuai suara rakyat, meski mereka berjanji menghapus pemilu berikutnya', 'Swear in the extremist winners to honor the vote, even as they vow to end future elections'],
+      ['Lantik partai ekstremis pemenang pemilu sah sesuai suara rakyat, meski mereka berjanji menghapus pemilu berikutnya', 'Swear in an extremist party that fairly won the election, even as they vow to end future elections'],
     ],
     [
       5,

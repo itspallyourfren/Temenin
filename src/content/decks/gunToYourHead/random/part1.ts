@@ -192,7 +192,7 @@ export const gunRandomPart1 = packSimple(
     [
       3,
       ['Pindah ke negara asing sendirian dengan visa kerja dan tabungan cukup untuk 6 bulan pertama', 'Move abroad solo on a work visa with savings covering only the first 6 months'],
-      ['Menetap di kota asal seumur hidup dekat keluarga, tapi penghasilanmu mentok di UMR daerah tersebut', 'Stay in your hometown forever near family, but your income is capped at local minimum wage'],
+      ['Menetap di kota asal seumur hidup dekat keluarga, tapi penghasilanmu mentok di UMR kota asalmu', 'Stay in your hometown forever near family, but your income is capped at local minimum wage'],
     ],
     [
       3,
@@ -341,7 +341,7 @@ export const gunRandomPart1 = packSimple(
     [
       5,
       ['Menyelamatkan 100 orang asing dari kebakaran gedung tanpa ada yang tahu jasamu, tapi wajahmu cacat permanen karena luka bakar', 'Save 100 strangers from a burning building anonymously, but suffer permanent facial burn scars'],
-      ['Menyelamatkan 1 orang paling kamu cintai di depan sorotan kamera, sementara 99 orang lain di gedung itu tewas', 'Save the 1 person you love most on live TV, while 99 others inside the building perish'],
+      ['Menyelamatkan 1 orang paling kamu cintai dari kebakaran gedung di depan kamera, sementara 99 orang lain tewas', 'Save the 1 person you love most from a burning building on live TV, while 99 others inside perish'],
     ],
     [
       5,

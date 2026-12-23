@@ -72,7 +72,7 @@ const rows: SimpleGunRow[] = [
   [
     2,
     ['Kamu harus membayarkan cicilan motor temanmu bulan ini sebesar 1,5 juta agar tidak ditarik leasing, tapi dia sering menghilang', 'Pay your friend’s $100 scooter payment this month so it is not repossessed, even though they ghost you'],
-    ['Kamu menolak membayar, dan motor itu ditarik tepat di depan rumahmu sehingga temanmu menumpang tidur di sofamu 2 bulan', 'Refuse to pay, so it gets repossessed outside your house and your friend crashes on your couch for 2 months'],
+    ['Menolak membayari cicilan motor teman, lalu motornya ditarik di depan rumahmu hingga dia menumpang tidur di sofamu 2 bulan', 'Refuse to cover a friend’s scooter payment, so it gets repossessed outside your door and they crash on your couch 2 months'],
   ],
   [
     2,
@@ -112,7 +112,7 @@ const rows: SimpleGunRow[] = [
   [
     2,
     ['Jika kamu mau uang tunai 3 juta malam ini, kamu harus mencium bibir teman di sebelah kananmu selama 10 detik penuh', 'Take $200 cash tonight, but you must kiss the friend on your right on the lips for 10 full seconds'],
-    ['Kamu menolak uang 3 juta itu, tapi kamu wajib mentraktir seluruh meja ini ronde minuman berikutnya dari uangmu sendiri', 'Turn down the $200 cash, and you must buy the entire table’s next round of drinks out of pocket'],
+    ['Menolak hadiah tunai Rp3 juta di meja ini, tapi kamu wajib mentraktir seluruh pemain ronde minuman berikutnya dari kantongmu', 'Turn down a $200 cash dare tonight, and you must buy the entire table’s next round of drinks out of pocket'],
   ],
   [
     2,
@@ -139,7 +139,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Kamu diberi pilihan: hapus 1 teman yang paling toxic dari grup chat sekarang, tapi seluruh isi chat pribadimu dengannya terbongkar ke meja', 'Kick the most toxic friend out of the group chat right now, but your private DMs with them get read aloud'],
-    ['Kamu membiarkannya tetap di grup chat, tapi kamu wajib mengajaknya berdua saja liburan akhir pekan ini dan menanggung semua biaya', 'Keep them in the chat, but you must take a solo weekend trip with them and pay 100% of the bill'],
+    ['Tetap mempertahankan satu teman paling toxic di grup chat, tapi wajib mengajaknya liburan berdua dan menanggung 100% biaya', 'Keep one toxic friend in your group chat, but you must take a solo weekend trip with them and pay 100% of the bill'],
   ],
   [
     3,
@@ -149,7 +149,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Kamu harus memilih: tiduri mantan sahabatmu malam ini dengan jaminan tidak ada yang tahu, atau cium pacar sahabatmu di depan meja sekarang', 'Choose: sleep with your best friend’s ex tonight in total secrecy, or kiss their current partner at this table'],
-    ['Kamu menolak keduanya, tapi kamu harus membacakan chat paling mesum di HP-mu keras-keras kepada semua orang di meja ini', 'Refuse both, and you must read your filthiest sext from your phone out loud to everyone at this table'],
+    ['Demi menghindari tantangan memalukan, kamu wajib membacakan chat paling mesum di HP-mu keras-keras kepada semua orang di meja ini', 'To dodge a brutal party dare, read the filthiest sext from your phone out loud to everyone at this table'],
   ],
   [
     3,
@@ -159,7 +159,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Jika ada teman di meja ini yang pernah kamu bicarakan kejelekannya minggu lalu, sebutkan namanya dan ulangi kalimatmu di depannya', 'If you talked trash about anyone at this table last week, name them and repeat your exact words to their face'],
-    ['Jika kamu diam saja malam ini, kamu wajib menyerahkan HP-mu tidak terkunci kepada orang di sebelahmu selama 15 menit penuh', 'Refuse to confess, and you must hand your unlocked phone to the person beside you for 15 straight minutes'],
+    ['Menghindari pengakuan aib di meja ini malam ini, tapi wajib menyerahkan HP-mu tidak terkunci ke teman di sebelahmu selama 15 menit', 'Dodge confessing a secret tonight, and you must hand your unlocked phone to the person beside you for 15 minutes'],
   ],
   [
     3,
@@ -169,7 +169,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Saat road trip 6 jam, mobil kalian menabrak pagar rumah warga karena temanmu mengantuk, dan dia memintamu mengaku sebagai sopirnya', 'On a road trip, your sleepy friend crashes into a fence and begs you to tell police you were driving'],
-    ['Kamu menolak mengaku sebagai sopir sehingga temanmu ditahan polisi semalaman, tapi besoknya dia menyebarkan rumor kamu kabur duluan', 'Refuse to take the blame so your friend gets arrested, and they tell everyone you abandoned them'],
+    ['Menolak mengaku sebagai sopir saat temanmu menabrak pagar hingga dia ditahan semalaman, lalu dia menyebar rumor kamu kabur', 'Refuse to take blame for a friend’s crash so they get arrested, and they tell everyone you abandoned them'],
   ],
   [
     3,
@@ -216,12 +216,12 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Teman dekatmu memohon agar kamu meminjamkan uang tabungan nikahmu 50 juta untuk membayar utang rentenir yang mengancam membunuhnya', 'Close friend begs for your $3,000 wedding savings to pay loan sharks threatening to break their legs tonight'],
-    ['Kamu menolak meminjamkan uang tabunganmu karena takut tidak kembali, lalu besok pagi kamu dengar dia ditemukan babak belur di rumah sakit', 'Refuse to lend your savings, and the next morning you hear they are in the ICU after getting jumped'],
+    ['Menolak meminjamkan tabunganmu untuk utang rentenir teman, lalu besok pagi kamu dengar dia ditemukan babak belur di rumah sakit', 'Refuse to lend your savings to a friend in loan-shark debt, and next morning hear they are in the ICU after getting jumped'],
   ],
   [
     4,
     ['Jika kamu mau seluruh utang keluargamu lunas malam ini, kamu harus membocorkan video aib seksual salah satu teman di meja ini ke grup kantor', 'Have your family’s entire debt erased tonight, if you leak one friend’s sex tape to their workplace group chat'],
-    ['Kamu menolak membocorkan video itu, tapi mulai besok seluruh tagihan cicilan temanmu ikut dibebankan ke rekening gajimu selama 3 tahun', 'Refuse to leak the tape, and starting tomorrow your friend’s loan payments get garnished from your paycheck for 3 years'],
+    ['Menolak membocorkan video aib teman ke kantor, tapi seluruh tagihan cicilan temanmu ikut dipotong dari gajimu selama 3 tahun', 'Refuse to leak a friend’s sex tape to their boss, and their loan payments get garnished from your paycheck for 3 years'],
   ],
   [
     4,
@@ -236,17 +236,17 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Teman bisnismu menipumu 150 juta lalu menyalahkanmu di depan investor, dan satu-satunya cara membela diri adalah menyerahkan chat pribadinya ke polisi', 'Business partner defrauds you of $9,000 and blames you to investors; your only proof is handing their private texts to police'],
-    ['Kamu menelan kerugian 150 juta itu sendirian agar tidak ada yang masuk penjara, tapi kamu harus menjual rumah atau mobilmu bulan ini', 'Swallow the $9,000 loss alone so nobody goes to jail, forcing you to sell your car or home this month'],
+    ['Menelan sendiri kerugian bisnis Rp150 juta agar tak ada teman dipenjara, tapi kamu wajib menjual rumah atau mobilmu bulan ini', 'Absorb a friend’s $9,000 business fraud loss alone so nobody goes to jail, forcing you to sell your car or home'],
   ],
   [
     4,
     ['Saat pesta ulang tahun, temanmu menaruh obat perangsang atau obat tidur ke minuman seorang tamu, dan kamu melihatnya tepat sebelum tamu itu minum', 'At a house party, catch your friend spiking a guest’s drink right before the guest takes a sip'],
-    ['Kamu langsung menumpahkan gelas itu dan meneriaki temanmu di depan semua tamu sampai dia kabur dan mengancam akan menghancurkan hidupmu', 'Slap the drink out of their hand and scream at your friend in front of everyone until they threaten your life'],
+    ['Menumpahkan gelas tamu yang diam-diam diberi obat temanmu di pesta, sampai dia kabur dan mengancam menghancurkan hidupmu', 'Knock away a spiked drink your friend poured at a party and scream at them until they threaten your life'],
   ],
   [
     4,
     ['Setiap bulan kamu menerima gaji tambahan 10 juta dari temanmu, tapi setiap kali menerima kamu harus memukuli anjing liar atau mencuri barang toko', 'Get $600 extra every month from a friend, but each payday you must shoplift or beat a stray dog on camera'],
-    ['Kamu menolak uang haram itu selamanya, tapi temanmu menyebarkan bukti lama keterlibatanmu dalam pencurian kecil ke HRD kantormu', 'Refuse the dirty money forever, and your friend emails old proof of your past petty theft to your HR department'],
+    ['Menolak uang haram dari teman selamanya, tapi dia menyebarkan bukti lama pencurian kecilmu ke HRD kantormu', 'Reject a friend’s illegal monthly payout forever, so they email old proof of your past petty theft to HR'],
   ],
   [
     4,
@@ -261,7 +261,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Sahabatmu memaksamu berbohong ke polisi bahwa kalian dirampok agar dia bisa mengklaim asuransi mobil 200 juta untuk melunasi utangnya', 'Best friend pressures you to file a false police robbery report so they can claim $12,000 car insurance'],
-    ['Kamu menolak tanda tangan laporan palsu itu sehingga sahabatmu ditangkap karena penipuan asuransi dan harus masuk penjara 2 tahun', 'Refuse to sign the false report, getting your best friend arrested for insurance fraud and jailed for 2 years'],
+    ['Menolak menandatangani laporan perampokan palsu demi klaim asuransi sahabat, hingga dia ditangkap dan dipenjara 2 tahun', 'Refuse to sign a friend’s fake robbery report for insurance fraud, getting them arrested and jailed for 2 years'],
   ],
   [
     4,
@@ -273,7 +273,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Kamu menemukan bukti sahabatmu diam-diam mendaftarkan merek dagang produkmu atas namanya sendiri, tapi dia memegang akses akun bank bisnismu', 'Find proof your best friend secretly trademarked your product under their own name, while they hold admin access to your business bank'],
-    ['Kamu memutus seluruh aksesnya malam ini dan menggugatnya di pengadilan hak cipta, menghancurkan persahabatan 12 tahun dan membekukan dana usaha selama 2 tahun', 'Revoke their access tonight and sue in copyright court, destroying a 12-year friendship and freezing business funds for 2 years'],
+    ['Memutus akses akun bank bisnis sahabat yang curang dan menggugatnya, merusak pertemanan 12 tahun dan membekukan modal 2 tahun', 'Revoke a cheating best friend’s business bank access and sue, ending 12 years of friendship and freezing funds 2 years'],
   ],
   [
     5,
@@ -288,12 +288,12 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Sahabatmu mengancam akan mempublikasikan rekaman audio rahasia kamu menjelek-jelekkan klien utama jika kamu tidak memberinya komisi 40% dari proyek barumu', 'Your best friend threatens to leak audio of you trash-talking your biggest client unless you hand over 40% of your new deal’s commission'],
-    ['Kamu menolak pemerasan itu dan mengaku duluan ke klien sambil meminta maaf terbuka, lalu mengakhiri kontak dengan sahabatmu di depan seluruh rekan kerja', 'Refuse the blackmail, confess to the client first with a public apology, and cut off your friend in front of all coworkers'],
+    ['Menolak pemerasan rekaman audio sahabatmu lalu mengaku duluan ke klien dan memutus kontak di depan seluruh rekan kerja', 'Reject a friend’s audio blackmail, confess to the client first publicly, and cut them off before all coworkers'],
   ],
   [
     5,
     ['Kamu dipaksa memilih: bongkar seluruh isi grup rahasia tempat teman-temanmu menyebarkan foto telanjang mantan-mantan mereka ke polisi, atau ikut dituduh sebagai adminnya', 'Choose: hand your friends’ secret revenge-porn group chat to the police, or take the fall as the group admin yourself'],
-    ['Kamu membakar HP barang bukti itu sebelum polisi datang, tapi semua korban terus meneror keluargamu karena tahu kamu melindungi para pelaku', 'Destroy the phone evidence before police arrive, leaving the victims to harass your family for protecting the abusers'],
+    ['Membakar HP bukti grup foto mantan teman-temanmu sebelum polisi datang, lalu para korban meneror keluargamu selamanya', 'Burn a phone holding friends’ illegal revenge-porn proof before police arrive, leaving victims to harass your family'],
   ],
   [
     5,
@@ -323,12 +323,12 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Seluruh teman di meja ini dipaksa memilih satu orang untuk menanggung seluruh dosa hukum dan utang finansial grup senilai 3 miliar atas namanya sendiri', 'Everyone at this table must vote on one person to legally absorb the group’s entire $200,000 debt and criminal charges'],
-    ['Kamu sukarela mengambil seluruh utang dan tuntutan hukum itu atas namamu sendiri dengan syarat seluruh teman di meja ini membayarmu 10% gaji mereka seumur hidup', 'Volunteer to take the entire debt and charges yourself, on the condition everyone here pays you 10% of their salary for life'],
+    ['Sukarela menanggung utang Rp3 miliar dan tuntutan hukum grup atas namamu dengan syarat semua teman bayar 10% gaji seumur hidup', 'Volunteer to absorb your group’s $200,000 debt and legal charges if every friend pays you 10% of their salary for life'],
   ],
   [
     5,
     ['Kamu memergoki sahabat sejatimu memalsukan tanda tanganmu di akta pinjaman modal Rp1,2 miliar atas nama perusahaan kalian berdua', 'Catch your ride-or-die best friend forging your signature on an $80,000 loan deed under your joint company name'],
-    ['Kamu melaporkan pemalsuan tanda tangan itu ke polisi dan bank esok pagi, mengakhiri persahabatan 15 tahun kalian di meja hijau pengadilan', 'Report the forged signature to police and the bank tomorrow morning, ending your 15-year friendship in a criminal courtroom'],
+    ['Melaporkan pemalsuan tanda tangan sahabatmu ke polisi dan bank besok pagi, mengakhiri persahabatan 15 tahun di pengadilan', 'Report a best friend who forged your signature to police and the bank tomorrow, ending 15 years of friendship in court'],
   ],
   [
     5,

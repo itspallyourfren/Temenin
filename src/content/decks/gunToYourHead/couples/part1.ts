@@ -271,7 +271,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Mengakui jujur bahwa kamu pernah ragu membatalkan lamaran seminggu sebelum acara', 'Confess you almost called off the engagement one week before the party'],
-    ['Menyimpan keraguan berat itu sendirian sampai hari pernikahan tiba', 'Carry that heavy doubt in silence all the way to the wedding day'],
+    ['Menyimpan keraguan berat untuk menikah sendirian sampai hari akad tiba', 'Carry severe secret doubts about marrying your partner all the way to the wedding day'],
   ],
   [
     4,
@@ -343,7 +343,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menandatangani perjanjian pranikah yang membuatmu pulang tanpa harta sepeser pun jika bercerai, meski kamu ikut membesarkan bisnis keluarga pasangan selama 10 tahun', 'Sign a prenup leaving you with zero marital assets in a divorce, even after spending 10 years helping build your partner’s family business'],
-    ['Menolak menandatangani perjanjian pranikah itu dan membatalkan pernikahan tiga hari sebelum resepsi di depan 500 tamu undangan', 'Refuse to sign the prenup and call off the wedding three days before the ceremony in front of 500 invited guests'],
+    ['Menolak menandatangani perjanjian pranikah sepihak dari keluarga pasangan dan membatalkan pernikahan 3 hari sebelum resepsi di depan 500 tamu', 'Walk away from an unfair prenup and call off your wedding three days before the ceremony in front of 500 invited guests'],
   ],
   [
     5,

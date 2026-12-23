@@ -219,18 +219,37 @@ describe('Would You Rather Deck Quality & Expansion Audit', () => {
 
   it('ensures every option is 100% self-contained without referring to its paired option', () => {
     const referentialRe =
-      /(demi hal yang sama|untuk hal yang sama|kontrak itu|tawaran itu|tawaran tersebut|hadiah kesehatan dan uang yang sama|exact same (debt|rescue|immunity|reward|prize)|refuse the (pact|deal))/i;
+      /(demi hal yang sama|untuk hal yang sama|kontrak itu|tawaran itu|tawaran tersebut|hadiah kesehatan dan uang yang sama|(bayaran|apartemen) yang sama|exact same (debt|rescue|immunity|reward|prize)|that same (apartment|payout)|refuse the (pact|deal|loan|bribe|injection|blackmail|dirty money|false report|promotion)|reject the (ai|in-laws)|turn down the (cash|dream job)|refuse both|menolak keduanya|menyimpan keduanya|tolak uangnya|membiarkannya (tetap|hidup)|menolak meminjamkannya|menolak menandatangani\b(?!\s+(perjanjian|izin|surat|laporan))|menolak membantu dan\b|menolak menyuntik\b|menolak membayar\b|menolak mengaku sebagai sopir sehingga|menolak membocorkan video itu|menolak menghapus log itu|menolak tanda tangan laporan palsu|menolak memalsukan|memutus seluruh aksesnya|seret ia ke pengadilan|tidak bisa melihat mereka|tidak pernah tahu kapan ia muncul|suara mereka di kepalamu|pengkhianatnya\b|kapan bubarnya\b|jika kamu diam saja malam ini|tetap tersenyum menjadi pengiring pengantin|berhenti mendonor hari ini|foto-foto itu ditemukan tersimpan|umr daerah tersebut|speaker hp orang tersebut|pasien tersebut|pekerja rel tersebut|menutup mata dan membiarkan keempat temanmu|tetap diam menjaga rahasia)/i;
+
+    const orphanDemonstrativeIdRe =
+      /\b(kotak|posisi|gedung|gerbong|hari paling memalukan|perselingkuhan|proyek|hinaan|penggelapan|kode|cctv|bukti|jabatan|foto|teman|haram|penunggak|data|laptop|voting|log|motor|juta|video|gelas|palsu|pemerasan|hukum|tangan|berat|pranikah|rumah|warisan|impian|menindas|kota|ekstremis|ilegal|ketukan|keramat|tua|jahat|cermin|doppelganger|besi|sosok|keji|kejahatan|obat|serum|tambang|aktivis|icu|asing|jenius|desa|blok|liar|berisiko|gratis|suap|ai|terakhir|ruang|fantasi|telanjang|fwb|anak|kutukan|dashcam|gosip|foto-foto|miliar|20-an|wajah)\s+itu\b/gi;
+
+    const orphanDemonstrativeEnRe =
+      /\b(that (humiliating day|person|deadbeat friend|heavy doubt|heinous crime|same apartment|same payout|patient|steel door|fantasy|explicit porn script|fwb|toxic gossip chat)|those (100 strangers|endangered species|stolen photos)|sink the box|hand the job|let the curse|let the demon|let the doppelganger|let the clone|keep the cursed mirror|burn the evidence|delete the cctv footage|destroy the phone evidence|stay silent about the stolen code|expose the embezzlement|hold the photo|smash the laptop|cancel the vote|report the data breach|swallow the \$9,000 loss|slap the drink|report the forged signature|refuse to sign the prenup|throw out the tainted evidence|swear in the extremist winners|cover up the cheating|hand the dashcam footage|forfeit all \$3 million)\b/i;
 
     const hits: string[] = [];
     for (const { name, cards } of DECKS) {
       for (const c of cards) {
         for (const [side, opt] of [['A', c.optionA], ['B', c.optionB]] as const) {
           if (referentialRe.test(opt.id) || referentialRe.test(opt.en)) {
-            hits.push(`${name}/${c.id}.${side}`);
+            hits.push(`${name}/${c.id}.${side} [ref]`);
+            continue;
+          }
+          if (orphanDemonstrativeEnRe.test(opt.en)) {
+            hits.push(`${name}/${c.id}.${side} [en-dem]`);
+            continue;
+          }
+          for (const m of opt.id.matchAll(orphanDemonstrativeIdRe)) {
+            const noun = m[1]!.toLowerCase();
+            const before = opt.id.slice(0, m.index).toLowerCase();
+            if (!before.includes(noun)) {
+              hits.push(`${name}/${c.id}.${side} [id-itu:${noun}]`);
+              break;
+            }
           }
         }
       }
     }
-    expect(hits, `Referential options found:\n${hits.join('\n')}`).toEqual([]);
+    expect(hits, `Referential options found (${hits.length}):\n${hits.join('\n')}`).toEqual([]);
   });
 });

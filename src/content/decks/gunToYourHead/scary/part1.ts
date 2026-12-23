@@ -149,7 +149,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Membuka pintu depan saat ada ketukan keras jam 2 pagi meski layar CCTV teras tidak memperlihatkan siapa pun', 'Open the front door to loud 2 AM knocking even though the porch camera shows an empty doorstep'],
-    ['Mengunci pintu rapat-rapat, tapi suara ketukan itu langsung berpindah ke kaca jendela kamarmu di lantai dua', 'Keep the door locked, but the loud knocking instantly shifts to your second-floor bedroom window'],
+    ['Mengunci pintu depan saat ada ketukan keras jam 2 pagi, tapi suara ketukannya langsung berpindah ke kaca jendela lantai dua', 'Keep your front door locked at 2 AM knocking, only for the tapping to shift instantly to your upstairs window'],
   ],
   [
     3,
@@ -184,7 +184,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Bisa melihat wujud hantu berwajah hancur secara jelas di jalanan setiap hari dan mereka sadar kamu melihatnya', 'See mangled ghosts clearly on every street daily, and every single one knows you can see them'],
-    ['Tidak bisa melihat mereka selamanya, tapi jari-jari sedingin es selalu meraba tengkuk dan bahumu tiap malam', 'Never see them, but ice-cold fingers slowly trace the back of your neck and shoulders every night'],
+    ['Tidak bisa melihat hantu di sekitarmu selamanya, tapi jari-jari sedingin es selalu meraba tengkuk dan bahumu tiap malam', 'Never see the ghosts around you, while ice-cold fingers slowly trace the back of your neck and shoulders nightly'],
   ],
   [
     3,
@@ -231,7 +231,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Mengetahui jadwal tepat jam berapa sosok penghuni rumahmu muncul setiap hari, tapi ia selalu duduk di dadamu 10 menit', 'Know the exact minute your house entity appears daily, as it sits silently on your chest for 10 minutes'],
-    ['Tidak pernah tahu kapan ia muncul, tapi ia selalu melompat keluar tepat dua inci di depan wajahmu saat gelap', 'Never know when it will appear, only that it lunges out two inches from your face in the dark'],
+    ['Tidak pernah tahu kapan sosok penghuni rumahmu muncul, tapi ia selalu melompat dua inci di depan wajahmu saat gelap', 'Never know when your house entity appears, only that it lunges two inches from your face whenever lights go out'],
   ],
   [
     4,
@@ -297,13 +297,13 @@ const rows: SimpleGunRow[] = [
   ],
   [
     5,
-    ['Menjual seluruh ingatan bahagiamu selama 3 tahun terakhir agar makhluk tanpa wajah itu berhenti memburu nyawamu', 'Trade away your last 3 years of happy memories so the faceless entity stops hunting you down'],
+    ['Menjual seluruh ingatan bahagiamu selama 3 tahun terakhir agar makhluk tanpa wajah berhenti memburu nyawamu', 'Trade away your last 3 years of happy memories so a faceless entity stops hunting you down'],
     ['Menghadapi teror fisik berupa cakaran dan cekikan setiap malam selama setahun penuh tanpa boleh bercerita ke siapa pun', 'Endure nightly clawing and choking from an unseen entity for a full year without telling a single soul'],
   ],
   [
     5,
-    ['Menyegel kutukan keluargamu selamanya dengan syarat kamu harus tinggal sendirian di rumah keramat itu hingga mati', 'Seal away your family curse forever, but you must live completely alone in the cursed house until death'],
-    ['Lolos dari rumah keramat itu dan hidup kaya raya, tapi setiap malam entitas tanpa wajah menempel di punggungmu dan mencuri 1 jam ingatanmu', 'Walk away rich from the cursed house, but a faceless entity clings to your back every midnight and steals 1 hour of memory'],
+    ['Menyegel kutukan keluargamu selamanya dengan syarat kamu harus tinggal sendirian di rumah keramat hingga mati', 'Seal away your family curse forever, but you must live completely alone in a cursed house until death'],
+    ['Lolos dari rumah keramat keluarga dan hidup kaya raya, tapi setiap malam entitas menempel di punggungmu mencuri 1 jam ingatan', 'Walk away rich from a cursed family house, but an entity clings to your back every midnight stealing 1 hour of memory'],
   ],
   [
     5,

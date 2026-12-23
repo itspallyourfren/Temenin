@@ -131,8 +131,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Save yourself on a sinking ship by ripping the last life-vest off a crying child',
     ],
     [
-      'Menyerahkan pelampungmu ke anak itu lalu tenggelam perlahan di air es sambil melihat kapal menjauh',
-      'Give the vest to the child and slowly drown in freezing water watching the lifeboats pull away',
+      'Menyerahkan pelampung terakhir ke seorang anak kecil di kapal tenggelam lalu tenggelam perlahan di air es',
+      'Give up your life-vest to a crying child on a sinking ship and slowly drown in freezing water',
     ],
   ],
   [
@@ -252,8 +252,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Personally sign the execution order for 1,000 innocent people to save 10 million other citizens',
     ],
     [
-      'Menolak menandatangani apa pun dan menonton 10 juta warga tewas perlahan karena wabah di siaran langsung',
-      'Refuse to sacrifice anyone and watch 10 million people die on live television from the outbreak',
+      'Menolak meneken perintah eksekusi massal dan menonton 10 juta warga tewas perlahan karena wabah di siaran langsung',
+      'Refuse to sign a mass-execution order and watch 10 million people die on live TV from a deadly outbreak',
     ],
   ],
   [
@@ -395,8 +395,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Meet your perfect soulmate at age 65 after enduring decades of brutal, lonely heartbreak',
     ],
     [
-      'Merasakan cinta paling gila dan intens di usia 20-an, tapi dia meninggal mendadak sebelum kamu genap 30 tahun',
-      'Experience the most intense, euphoric love in your 20s only to watch them die suddenly before age 30',
+      'Merasakan cinta paling gila dan intens di usia 20-an, tapi pasanganmu meninggal mendadak sebelum kamu genap 30 tahun',
+      'Experience intense, euphoric love in your 20s only to watch your partner die suddenly before you turn 30',
     ],
   ],
   [
@@ -473,8 +473,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Sacrifice one random stranger every year in your basement to keep your family safe from a lethal curse',
     ],
     [
-      'Membiarkan kutukan itu memburu dan mematahkan tulang orang-orang yang kamu cintai satu per satu di depanmu',
-      'Let the curse hunt down and snap the bones of everyone you love one by one right in front of you',
+      'Membiarkan kutukan maut memburu dan mematahkan tulang orang-orang yang kamu cintai satu per satu di depanmu',
+      'Allow a lethal curse to hunt down and snap the bones of everyone you love one by one right in front of you',
     ],
   ],
   [
@@ -517,8 +517,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Open a cursed box granting $60 million, but stealing 1 year of life from every person you touch',
     ],
     [
-      'Menenggelamkan kotak itu ke laut dalam, tapi bisikan menyuruh membunuh terus menggema di kepalamu sampai tua',
-      'Sink the box into the deep ocean, while relentless voices ordering you to kill echo in your skull until old age',
+      'Membuang kotak terkutuk berisi Rp1 triliun ke palung laut agar selamat, tapi bisikan menyuruh membunuh terus menggema sampai tua',
+      'Throw a cursed $60M box into the deep ocean to stay safe, while voices ordering you to kill echo in your skull until old age',
     ],
   ],
   [
@@ -672,8 +672,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Expose your best friend’s secret cheating to their partner tonight and lose your friendship forever',
     ],
     [
-      'Menutupi perselingkuhan itu selamanya, tapi pasangan mereka terus berterima kasih padamu sebagai teman paling jujur',
-      'Cover up the cheating forever while their clueless partner thanks you weekly for being so loyal',
+      'Menutupi perselingkuhan sahabat terdekatmu selamanya, tapi pasangannya terus berterima kasih padamu sebagai teman paling jujur',
+      'Hide your best friend’s affair forever while their clueless partner thanks you weekly for being so loyal',
     ],
   ],
   [
@@ -683,8 +683,8 @@ export const gunInsanityPart1: GunCard[] = packInsanity('gtyh-ins', [
       'Loan your wedding savings to a broke friend at this table knowing 90% you will never see a cent back',
     ],
     [
-      'Menolak meminjamkannya sambil menonton mereka diusir dari kontrakan malam ini dan grup kalian pecah permanen',
-      'Refuse the loan while watching them get evicted tonight as the entire friend group splits apart',
+      'Menolak meminjamkan tabungan ke teman bangkrut di meja ini sambil melihatnya diusir dari kontrakan dan grup pecah permanen',
+      'Refuse to loan savings to a broke friend here, watching them get evicted tonight as the whole group splits apart',
     ],
   ],
   [

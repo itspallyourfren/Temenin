@@ -144,7 +144,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Kamu melihat pacar sahabatmu berciuman di parkiran kelab malam, tapi sahabatmu sedang berjuang menghadapi ujian skripsi besok pagi', 'Catch your best friend’s partner making out in a club parking lot the night before their final thesis defense'],
-    ['Kamu menahan bukti foto itu sampai ujian selesai 3 hari lagi, tapi pacarnya menuduhmu berbohong karena terlalu lama diam', 'Hold the photo for 3 days until their defense ends, only for the partner to claim you faked it'],
+    ['Menahan bukti foto perselingkuhan pacar sahabat sampai ujian skripsinya selesai 3 hari lagi, lalu dituduh berbohong', 'Wait 3 days until a friend’s thesis ends before showing cheating photos, only for their partner to claim you faked them'],
   ],
   [
     3,
@@ -159,7 +159,7 @@ const rows: SimpleGunRow[] = [
   [
     3,
     ['Teman bisnismu meminta memalsukan kuitansi pengeluaran demi menggelembungkan tagihan ke klien sebesar 15 juta', 'Your business partner friend asks you to fake receipts to overcharge a client by $1,000'],
-    ['Kamu menolak memalsukan kuitansi, tapi dia mengancam membatalkan kerja sama dan menarik seluruh modalnya minggu ini', 'Refuse to fake the receipts, and your friend threatens to pull all their capital out of the business this week'],
+    ['Menolak permintaan teman bisnis untuk memalsukan kuitansi, tapi dia mengancam membatalkan kerja sama dan menarik modalnya', 'Refuse a business friend’s request to fake receipts, so they threaten to cancel the partnership and pull all capital'],
   ],
   [
     3,
@@ -221,7 +221,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Jika kamu berani jujur sekarang tentang aib terbesar salah satu teman di meja ini, seluruh utangmu ke grup dianggap lunas', 'Expose the darkest secret of one person at this table right now, and every cent you owe the group is erased'],
-    ['Kamu tetap diam menjaga rahasia teman itu, tapi mulai malam ini kamu wajib menanggung semua tagihan nongkrong selama 6 bulan', 'Keep their secret safe, but starting tonight you must pay the group’s entire hangout tab for 6 months'],
+    ['Menjaga rapat rahasia memalukan satu teman di meja ini, tapi kamu wajib menanggung semua tagihan nongkrong selama 6 bulan', 'Keep one table friend’s darkest secret safe, but you must pay the group’s entire hangout tab for 6 months'],
   ],
   [
     4,
@@ -246,7 +246,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Setiap kali salah satu temanmu berbuat curang dalam bisnis, kamu mendapat 20% uang hasil curangnya tapi namamu terikat di akta hukum', 'Every time your friend commits business fraud, you get a 20% cut, but your name is forged on the legal deed'],
-    ['Kamu menolak uang haram itu dan melaporkan kejahatannya, tapi dia membocorkan seluruh aib pribadimu ke kantor dan keluargamu', 'Refuse the dirty money and report them, and they leak every explicit secret of yours to your boss and family'],
+    ['Menolak uang hasil curang teman bisnis dan melaporkannya, tapi dia membocorkan seluruh aib pribadimu ke kantor dan keluarga', 'Turn down a business friend’s illegal cash and report them, so they leak your explicit secrets to your boss and family'],
   ],
   [
     4,
@@ -256,7 +256,7 @@ const rows: SimpleGunRow[] = [
   [
     4,
     ['Kamu harus memutuskan sekarang di meja ini: blokir 1 teman yang paling sering meminjam uang dan tak pernah bayar selama 5 tahun', 'Decide at this table right now to block the one friend who owes everyone money and never pays for 5 years'],
-    ['Kamu tidak boleh memblokir siapa pun, tapi kamu harus menalangi seluruh utang teman penunggak itu malam ini juga di meja', 'Refuse to block anyone, and you must pay off that deadbeat friend’s entire tab at this table tonight'],
+    ['Dilarang memblokir siapa pun di grup, tapi wajib menalangi seluruh utang seorang teman penunggak malam ini juga di meja', 'Never block anyone in the circle, and pay off one deadbeat friend’s entire unpaid tab at this table tonight'],
   ],
   [
     4,
@@ -288,7 +288,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Kamu tahu sahabat dekatmu diam-diam menjual data pribadi pelanggan perusahaan kalian ke broker gelap, tapi dia memegang bukti plagiarisme skripsimu', 'Know your close friend secretly sells company customer data to dark brokers, while they hold proof of your thesis plagiarism'],
-    ['Kamu melaporkan penjualan data itu ke bagian kepatuhan sampai izin profesinya dicabut, lalu dia mengirim bukti plagiarismemu ke rektor kampus', 'Report the data breach to compliance so their license is revoked, and they email your thesis plagiarism proof to the dean'],
+    ['Melaporkan teman yang menjual data kantor sampai izinnya dicabut, lalu dia mengirim bukti plagiarismemu ke rektor kampus', 'Report a friend selling customer data so their license is revoked, and they email your thesis plagiarism proof to the dean'],
   ],
   [
     5,
@@ -298,27 +298,27 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Teman bisnismu tertangkap korupsi dana bantuan bencana 2 miliar dan memalsukan tanda tanganmu sebagai penanggung jawab utama', 'Your business partner steals $120,000 in disaster relief funds and forges your signature as the sole owner'],
-    ['Kamu membocorkan rekening rahasianya ke KPK agar kamu bebas, tapi seluruh keluarga dan anak-anaknya yang masih kecil kehilangan tempat tinggal', 'Hand his secret accounts to federal prosecutors to clear your name, leaving his toddlers homeless'],
+    ['Membocorkan rekening rahasia teman bisnismu yang korupsi agar namamu bersih, tapi keluarganya kehilangan tempat tinggal', 'Hand a corrupt business partner’s secret accounts to prosecutors to clear your name, leaving their toddlers homeless'],
   ],
   [
     5,
     ['Di sebuah kecelakaan kapal, kamu hanya bisa menarik satu orang ke sekoci: sahabat sejatimu sejak kecil atau pasangan yang sedang hamil', 'In a sinking boat, you can only pull one person into the raft: your childhood best friend or your pregnant partner'],
-    ['Kamu menyerahkan kursimu sendiri di sekoci agar mereka berdua selamat, sementara kamu tenggelam sendirian di laut gelap', 'Give up your own spot in the raft so both of them live, while you drown alone in the freezing dark sea'],
+    ['Menyerahkan kursimu sendiri di sekoci darurat agar sahabat dan pasanganmu selamat, sementara kamu tenggelam di laut gelap', 'Give up your own spot in a sinking ship’s lifeboat so your friend and partner live while you drown in freezing water'],
   ],
   [
     5,
     ['Kamu menemukan folder berisi ribuan foto anak-anak di bawah umur di laptop sahabat terbaikmu saat memperbaiki Wi-Fi-nya', 'Find a folder of thousands of underage abuse images on your best friend’s laptop while fixing their Wi-Fi'],
-    ['Kamu memilih menghancurkan laptop itu dan tidak melapor karena takut keluargamu ikut hancur oleh balas dendamnya', 'Smash the laptop and stay silent out of fear their connected family will destroy your own life'],
+    ['Menghancurkan laptop sahabat berisi bukti kejahatan berat dan tidak melapor karena takut balas dendam keluarganya', 'Destroy a friend’s laptop holding proof of a severe crime and stay silent fearing their family’s retaliation'],
   ],
   [
     5,
     ['Seluruh teman di meja ini dipaksa menuliskan 1 nama teman yang paling pantas dikeluarkan dari lingkaran kalian dan langsung diumumkan sekarang', 'Everyone at this table must write down 1 friend to kick out of the group permanently and read the votes aloud'],
-    ['Kamu sukarela mengundurkan diri dari grup dan memblokir semua kontak di meja ini malam ini juga agar voting itu dibatalkan', 'Voluntarily quit the group and block everyone at this table tonight just to cancel the vote'],
+    ['Sukarela mundur dari grup dan memblokir semua teman di meja ini malam ini demi membatalkan voting pengusiran', 'Voluntarily quit the group and block everyone at this table tonight just to stop an expulsion vote'],
   ],
   [
     5,
     ['Sahabatmu memohon kamu menghapus seluruh catatan transaksi kripto ilegal senilai Rp1,5 miliar di server kantor sebelum tim audit pajak datang besok', 'Your friend begs you to wipe $100,000 in illegal crypto ledger logs from the office server before tax auditors arrive tomorrow'],
-    ['Kamu menolak menghapus log itu dan menyerahkan akses server ke auditor, menyebabkan sahabatmu bangkrut total dan didenda tiga kali lipat', 'Refuse to wipe the logs and hand server access to auditors, bankrupting your friend with triple tax penalties'],
+    ['Menyerahkan log transaksi kripto ilegal sahabatmu ke auditor pajak hingga dia bangkrut total dan didenda tiga kali lipat', 'Hand server access exposing a friend’s illegal crypto logs to tax auditors, bankrupting them with triple penalties'],
   ],
   [
     5,
@@ -328,12 +328,12 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Kamu dipaksa memilih: bongkar ke seluruh tamu resepsi bahwa sahabatmu menipu ratusan juta dari bisnis patungan kalian, atau relakan uangmu hangus selamanya', 'Choose at their wedding reception: expose that your friend scammed $40,000 from your joint business, or write off the loss forever'],
-    ['Kamu tetap tersenyum menjadi pengiring pengantin sepanjang acara, tapi esok harinya kamu langsung menyita seluruh aset usahanya lewat pengadilan niaga', 'Smile as best man all night, then seize every single asset of their business through commercial court the next morning'],
+    ['Tetap tersenyum jadi pengiring pengantin sahabat yang menipu uangmu, lalu besoknya menyita aset usahanya lewat pengadilan', 'Smile as best man for a friend who scammed your cash, then seize all their business assets through court next morning'],
   ],
   [
     5,
     ['Kamu berbohong di pengadilan bahwa temanmu berada bersamamu saat pembunuhan terjadi demi menyelamatkannya dari hukuman mati', 'Lie under oath in court that your friend was with you during a murder to save them from the death penalty'],
-    ['Kamu bersaksi jujur bahwa dia tidak bersamamu malam itu dan menonton langsung eksekusi matinya setahun kemudian', 'Testify truthfully that they were not with you and watch their execution live one year later'],
+    ['Bersaksi jujur di sidang pembunuhan bahwa temanmu tidak bersamamu malam kejadian, lalu menyaksikan eksekusi matinya setahun kemudian', 'Testify truthfully in a murder trial that your friend lacks an alibi and watch their execution one year later'],
   ],
 ];
 

@@ -288,7 +288,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Orang tua pasangan menuntut kalian pindah menetap di kota mereka untuk mengurus toko keluarga yang merugi jika ingin tetap mendapat warisan rumah', 'In-laws demand you quit your careers to move and run their failing family shop if you want to keep the house inheritance'],
-    ['Menolak syarat orang tua pasangan dan merelakan warisan rumah itu dicoret, tapi pasangan terus menyalahkanmu setiap kali membayar cicilan KPR', 'Reject the in-laws’ ultimatum and lose the house inheritance, while your partner blames you every month the mortgage is due'],
+    ['Menolak syarat pindah ke kota mertua dan merelakan warisan rumah dicoret, tapi pasangan terus menyalahkanmu setiap kali membayar cicilan KPR', 'Turn down your in-laws’ demand to relocate and forfeit a house inheritance, while your partner blames you every month the mortgage is due'],
   ],
   [
     5,
@@ -298,7 +298,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Pasangan mengaku menunggak utang judi online Rp900 juta dan meminta kamu menjual rumah warisan orang tuamu minggu ini untuk melunasinya', 'Partner confesses $60,000 in secret online gambling debt and asks you to sell your parents’ inherited house this week to clear it'],
-    ['Kamu menolak menjual rumah warisan itu dan membiarkan nama pasangan masuk daftar hitam bank selamanya, membuat kalian tidak bisa mengajukan KPR atau kredit apa pun', 'Refuse to sell the inherited house and let your partner get permanently blacklisted by banks, blocking you both from any future loans'],
+    ['Menolak menjual rumah warisan keluargamu untuk menutup utang judi pasangan dan membiarkan namanya masuk daftar hitam bank sehingga kredit kalian terkunci', 'Refuse to sell your inherited home for a partner’s gambling debt and let them get blacklisted by banks, blocking you both from future loans'],
   ],
   [
     5,
@@ -313,7 +313,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Mendapat tawaran kerja impian dengan gaji 4 kali lipat di luar negeri, tapi pasangan bersumpah menceraikanmu jika kamu berangkat karena menolak pindah', 'Land a dream job abroad paying 4x your salary, but your partner swears to divorce you if you take it because they refuse to relocate'],
-    ['Menolak tawaran kerja impian itu demi mempertahankan pernikahan, lalu menyadari pasanganmu diam-diam melamar pekerjaan di luar negeri tanpa mengajakmu', 'Turn down the dream job to save your marriage, then discover your partner secretly applied for jobs abroad without including you'],
+    ['Melepas tawaran kerja bergaji besar di luar negeri demi menjaga pernikahan, lalu mendapati pasangan diam-diam melamar ke luar negeri tanpa mengajakmu', 'Give up a lucrative job offer abroad to save your marriage, then discover your partner secretly applied for jobs overseas without including you'],
   ],
   [
     5,

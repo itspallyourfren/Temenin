@@ -298,7 +298,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menghancurkan jiwa doppelganger jahat yang mengambil tempatmu dengan cara memotong lidahmu sendiri di depan cermin darah tepat jam 03.00', 'Destroy the evil doppelganger stealing your life by slicing off your own tongue in front of a blood-smeared mirror at 3 AM'],
-    ['Membiarkan doppelganger itu mengambil seluruh hidupmu di dunia nyata sementara kesadaranmu terkurung selamanya di balik kaca cermin dingin tanpa suara', 'Let the doppelganger steal your entire real life while trapping your silent consciousness forever behind cold mirror glass'],
+    ['Membiarkan doppelganger jahat mencuri seluruh hidupmu sementara kesadaranmu terkurung selamanya di balik kaca cermin dingin', 'Allow an evil doppelganger to steal your whole life while trapping your consciousness forever behind cold mirror glass'],
   ],
   [
     5,
@@ -313,7 +313,7 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menekan kedua telapak tanganmu ke lempeng besi membara selama 10 detik agar pintu baja ruang penyekapan terbuka untuk seluruh penumpang lain', 'Press both bare palms onto a red-hot iron plate for 10 seconds to trigger the steel release lock so everyone else escapes'],
-    ['Menolak menyentuh besi membara dan lolos sendirian lewat pipa ventilasi sempit, tapi setiap malam suara gedoran pintu besi itu terus mengikutimu', 'Refuse the hot iron and squeeze alone through a narrow air vent, but every night the frantic banging on that steel door follows you'],
+    ['Kabur sendirian lewat pipa ventilasi ruang penyekapan, tapi setiap malam suara gedoran pintu besi terus menghantuimu', 'Escape a locked dungeon alone via an air vent, but frantic banging on a heavy steel door echoes behind you nightly'],
   ],
   [
     5,
@@ -323,12 +323,12 @@ const rows: SimpleGunRow[] = [
   [
     5,
     ['Menutup mata dan telingamu permanen dengan lilin panas agar terbebas dari suara iblis yang setiap detik menyuruhmu melompat dari lantai 20', 'Seal your own eyes and ears permanently with hot wax to block the demon screaming every second for you to jump off the 20th floor'],
-    ['Tetap mempertahankan penglihatan dan pendengaranmu, tapi setiap kali kamu sendirian lebih dari 5 menit sosok itu muncul mencekikmu hingga nyaris pingsan', 'Keep your sight and hearing, knowing the entity strangles you to the edge of blacking out whenever you are alone past 5 minutes'],
+    ['Tetap mempertahankan penglihatan dan pendengaranmu, tapi tiap kali sendirian 5 menit sesosok iblis mencekikmu hingga nyaris pingsan', 'Keep your sight and hearing, knowing a shadow demon strangles you near blacking out whenever you are alone past 5 minutes'],
   ],
   [
     5,
     ['Memilih membunuh kembaran tiruanmu yang baru saja lahir dari cermin tapi ia menangis memohon dan tahu seluruh kenangan masa kecilmu yang paling intim', 'Kill your newborn mirror clone with a crowbar while it weeps and begs using your most intimate childhood memories'],
-    ['Membiarkannya hidup tinggal serumah denganmu sebagai saudara rahasia, dengan risiko suatu malam ia membunuhmu untuk mengambil alih seluruh hidupmu', 'Let the clone live secretly in your house as a hidden twin, risking the night it murders you to steal your identity'],
+    ['Membiarkan kembaran tiruanmu dari cermin tinggal serumah sebagai saudara rahasia dengan risiko suatu malam ia membunuhmu', 'Allow a mirror clone of yourself to live secretly in your house, risking the night it murders you to steal your life'],
   ],
   [
     5,

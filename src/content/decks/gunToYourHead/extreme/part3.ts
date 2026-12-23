@@ -62,25 +62,25 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Mengalihkan generator listrik cadangan rumah sakit ke ruang ICU berisi 4 pasien kritis dan membiarkan ruang inkubasi riset medis padam total', 'Route the hospital backup generator to the ICU saving 4 critical strangers while shutting down a rare vaccine lab'],
-    ['Mempertahankan listrik di ruang riset vaksin yang menyelamatkan ribuan nyawa bulan depan meski 4 pasien ICU itu meninggal malam ini', 'Keep power on the vaccine lab that could save thousands next month while letting the 4 ICU patients die tonight'],
+    ['Menjaga listrik ruang riset vaksin untuk ribuan nyawa bulan depan meski 4 pasien kritis di ruang ICU meninggal malam ini', 'Keep backup power on a vaccine lab saving thousands next month while letting 4 critical ICU patients die tonight'],
   ],
   [
     ['extreme'],
     5,
     ['Menukar nyawa 100 warga kota asing yang tak kamu kenal agar 5 anggota keluarga inti selamat dari wabah', 'Trade the lives of 100 unknown strangers so your 5 immediate family members survive a plague'],
-    ['Menyelamatkan 100 warga asing itu dan memakamkan ke-5 anggota keluargamu minggu depan', 'Save those 100 strangers and bury all 5 of your immediate family members next week'],
+    ['Menyelamatkan 100 warga kota asing dari wabah mematikan dan memakamkan 5 anggota keluargamu minggu depan', 'Save 100 unknown strangers from a lethal plague and bury all 5 of your immediate family members next week'],
   ],
   [
     ['extreme'],
     4,
     ['Memilih menyelamatkan 1 dokter bedah saraf jenius dari gedung terbakar dan meninggalkan 2 lansia', 'Rescue 1 brilliant neurosurgeon from a burning building and leave 2 elderly residents behind'],
-    ['Menyelamatkan 2 lansia dari gedung terbakar dan membiarkan dokter bedah jenius itu mati terbakar', 'Rescue the 2 elderly residents and let the world-saving neurosurgeon burn to death inside'],
+    ['Menyelamatkan 2 lansia dari gedung terbakar dan membiarkan 1 dokter bedah saraf jenius mati di dalamnya', 'Rescue 2 elderly residents from a burning building and let 1 world-saving neurosurgeon perish inside'],
   ],
   [
     ['extreme'],
     5,
     ['Menjadi relawan tameng hidup dengan peluang selamat 30% demi mengevakuasi 200 warga desa', 'Act as a human decoy with a 30% survival chance to evacuate 200 trapped villagers'],
-    ['Kabur duluan lewat jalur aman dan mendengar 200 warga desa itu dibantai lewat radio', 'Escape first through the safe tunnel and hear all 200 villagers slaughtered over the radio'],
+    ['Kabur duluan lewat jalur aman saat serangan dan mendengar 200 warga desa terperangkap dibantai lewat radio', 'Escape first through a safe tunnel during an attack and hear 200 trapped villagers slaughtered over the radio'],
   ],
   [
     ['extreme'],
@@ -92,7 +92,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menyuntikkan racun mematikan ke terpidana mati secara langsung demi menggantikan algojo yang sakit', 'Personally inject lethal poison into a death-row inmate to replace the sick executioner'],
-    ['Menolak menyuntik tapi semua tahanan di blok itu dibiarkan kelaparan 3 hari sebagai hukuman', 'Refuse the injection, causing the entire prison block to be starved for 3 days as punishment'],
+    ['Menolak jadi algojo suntik mati, tapi seluruh tahanan satu blok penjara dibiarkan kelaparan 3 hari sebagai hukuman', 'Decline to act as executioner, causing an entire prison block to be starved for 3 days as collective punishment'],
   ],
   [
     ['extreme'],
@@ -104,13 +104,13 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Mengorbankan seluruh populasi badak dan harimau liar di Bumi agar 10 juta manusia bebas dari kelaparan', 'Wipe out every wild rhino and tiger on Earth to permanently end famine for 10 million humans'],
-    ['Menjaga kelestarian satwa liar itu sementara 10 juta manusia mati kelaparan tahun ini', 'Protect those endangered species while 10 million humans starve to death this year'],
+    ['Menjaga kelestarian badak dan harimau liar di Bumi sementara 10 juta manusia mati kelaparan tahun ini', 'Save every wild rhino and tiger from extinction while 10 million humans starve to death this year'],
   ],
   [
     ['extreme'],
     3,
     ['Menandatangani izin uji coba obat eksperimental pada 50 narapidana sukarelawan berisiko tinggi demi menghentikan wabah paru-paru mematikan', 'Approve high-risk experimental drug trials on 50 prison volunteers to stop a deadly lung outbreak'],
-    ['Menolak uji coba berisiko itu demi etika medis dan membiarkan wabah paru-paru menewaskan ribuan pasien dalam 3 bulan ke depan', 'Block the risky human trials on ethical grounds and let the lung outbreak kill thousands over the next 3 months'],
+    ['Menolak uji coba obat eksperimental pada narapidana demi etika medis meski wabah paru menewaskan ribuan pasien', 'Block risky prison drug trials on ethical grounds and let a deadly lung outbreak kill thousands in 3 months'],
   ],
 
   // Sub-domain 3: Hancurnya Reputasi Total
@@ -354,7 +354,7 @@ const rows: TaggedGunRow[] = [
     ['extreme', 'politics'],
     5,
     ['Menjabat wali kota dengan kuasa penuh menaikkan pajak 40% atau menutup seluruh rumah sakit gratis', 'As mayor, raise local taxes by 40% overnight or shut down every free public clinic'],
-    ['Menutup seluruh rumah sakit gratis itu tapi membiarkan anggaran sekolah dan jalan raya tetap utuh', 'Shut down all free public clinics while keeping school budgets and roads intact'],
+    ['Menutup seluruh rumah sakit gratis milik kota demi mempertahankan anggaran sekolah dan jalan raya tetap utuh', 'Shut down every free public clinic in your city while keeping school budgets and roads intact'],
   ],
   [
     ['extreme'],
@@ -378,7 +378,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Membayar 500 juta ke mafia organ agar ibumu naik ke urutan pertama daftar tunggu transplantasi jantung', 'Pay $35,000 to black-market brokers so your mother jumps to #1 on the heart transplant list'],
-    ['Menolak suap itu dan membiarkan ibumu berada di urutan ke-40 dengan peluang hidup di bawah 10%', 'Refuse the bribe and leave your mother at #40 with less than a 10% chance of surviving'],
+    ['Menolak menyuap mafia organ dan membiarkan ibumu di urutan ke-40 daftar tunggu jantung dengan peluang hidup di bawah 10%', 'Turn down black-market organ brokers and leave your mother at #40 on the transplant list with under 10% survival'],
   ],
   [
     ['extreme'],
@@ -396,13 +396,13 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Mengaktifkan sistem AI yang mencegah 99% kejahatan berat, tapi 5% orang tak bersalah ikut dipenjara otomatis', 'Activate an AI policing grid cutting violent crime 99%, but jailing 5% innocent people by error'],
-    ['Menolak sistem AI itu dan membiarkan angka pembunuhan serta perampokan kota melonjak tiga kali lipat', 'Reject the AI grid and watch city murders and violent robberies triple within a year'],
+    ['Menolak sistem AI pengawas kejahatan kota dan membiarkan angka pembunuhan serta perampokan melonjak 3 kali lipat', 'Block an AI policing grid for civil liberty and watch city murders and violent robberies triple within a year'],
   ],
   [
     ['extreme'],
     5,
     ['Memiliki kesempatan terakhir menelepon 1 orang sebelum kiamat dalam 5 menit tapi sambungan hanya 30 detik', 'Make one final 30-second phone call 5 minutes before an asteroid wipes out Earth'],
-    ['Menghabiskan 5 menit terakhir itu menulis surat perpisahan fisik yang tak akan pernah dibaca siapa pun', 'Spend your final 5 minutes writing a physical goodbye letter nobody will ever read'],
+    ['Menghabiskan 5 menit terakhir sebelum kiamat menulis surat perpisahan fisik yang tak akan pernah dibaca siapa pun', 'Spend your final 5 minutes before Earth ends writing a goodbye letter nobody will ever read'],
   ],
 ];
 

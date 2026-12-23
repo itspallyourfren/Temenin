@@ -316,7 +316,7 @@ export const gunPoliticsPart1 = packSimple(
     [
       5,
       ['Hapus 1 undang-undang paling menindas secara diam-diam tanpa pernah ada yang tahu itu jasamu', 'Erase one brutally unjust law in secret with zero credit ever reaching your name'],
-      ['Jadi aktivis paling dicintai jutaan orang, tapi hukum menindas itu tetap berlaku sampai kamu mati', 'Become a beloved activist inspiring millions while the unjust law stands until you die'],
+      ['Jadi aktivis paling dicintai jutaan orang, tapi hukum paling menindas di negaramu tetap berlaku sampai kamu mati', 'Become a beloved activist inspiring millions while your nation’s harshest oppressive law stands until you die'],
     ],
     [
       5,
@@ -361,7 +361,7 @@ export const gunPoliticsPart1 = packSimple(
     [
       5,
       ['Ampuni seluruh kejahatan perang diktator lama agar ia mau turun takhta damai tanpa perang saudara', 'Grant full immunity to a ruthless dictator so he steps down without a civil war'],
-      ['Tolak amnesti dan seret ia ke pengadilan, meski pendukungnya memicu perang saudara berdarah', 'Refuse immunity and prosecute him, knowing his loyalists will spark a bloody civil war'],
+      ['Tolak memberi amnesti dan seret mantan diktator kejam ke pengadilan, meski pendukungnya memicu perang saudara berdarah', 'Refuse immunity and prosecute a ruthless former dictator, knowing loyalists will spark a bloody civil war'],
     ],
   ],
   1,

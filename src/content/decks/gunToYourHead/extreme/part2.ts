@@ -62,7 +62,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menekan tuas untuk menyelamatkan 5 pekerja rel, tapi kereta menghancurkan satu-satunya truk pasokan obat darurat untuk 200 pasien', 'Pull the lever to save 5 rail workers, diverting the train to crush the only emergency medicine truck for 200 patients'],
-    ['Membiarkan truk obat itu lolos dengan selamat, tapi kamu menyaksikan langsung 5 pekerja rel tersebut tewas tertabrak di depan matamu', 'Let the medicine truck clear the crossing safely while watching all 5 rail workers get struck and killed on the main track'],
+    ['Membiarkan truk obat darurat untuk 200 pasien lolos, tapi kamu menyaksikan 5 pekerja rel tewas tertabrak di depanmu', 'Let an emergency medicine truck for 200 patients clear the crossing while watching 5 rail workers get killed'],
   ],
   [
     ['extreme'],
@@ -80,7 +80,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     4,
     ['Memberikan dosis terakhir serum anti-racun ke ilmuwan penemu vaksin atau ke wali kota yang memegang kode evakuasi kota', 'Give the last antidote dose to the sole vaccine scientist while the city mayor with the evacuation codes dies'],
-    ['Memberikan dosis terakhir serum itu ke wali kota demi menyelamatkan sistem evakuasi, dan membiarkan sang ilmuwan wafat sebelum resepnya selesai', 'Give the last antidote dose to the mayor to save the evacuation grid while letting the vaccine scientist die tonight'],
+    ['Memberikan dosis terakhir serum anti-racun ke wali kota demi evakuasi, dan membiarkan ilmuwan penemu vaksin wafat malam ini', 'Give the last antidote dose to the mayor to save evacuation plans while letting the sole vaccine scientist die tonight'],
   ],
   [
     ['extreme'],
@@ -98,13 +98,13 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menjatuhkan bom di kota berpenduduk 10.000 jiwa untuk menghentikan perang yang akan membunuh 1 juta orang', 'Bomb a city of 10,000 civilians to immediately end a war set to kill 1 million people'],
-    ['Menolak mengebom kota itu dan membiarkan perang berlarut menelan 1 juta nyawa dalam setahun', 'Refuse to bomb the city and let the war drag on to claim 1 million lives within a year'],
+    ['Menolak mengebom kota berpenduduk 10.000 jiwa dan membiarkan perang berlarut menelan 1 juta nyawa setahun', 'Refuse to bomb a city of 10,000 civilians and watch war drag on to claim 1 million lives within a year'],
   ],
   [
     ['extreme'],
     3,
     ['Menyumbangkan 1 liter darah setiap 2 minggu selama 3 tahun demi menopang nyawa 1 pasien langka', 'Donate 1 liter of blood every 2 weeks for 3 years to keep 1 rare-blood patient alive'],
-    ['Berhenti mendonor hari ini dan menandatangani surat kematian pasien tersebut secara langsung', 'Stop donating today and personally sign the death notice ending that patient’s life'],
+    ['Berhenti mendonorkan darah untuk pasien penyakit langka hari ini dan langsung menandatangani surat kematiannya', 'Stop donating blood to a rare-disease patient today and personally sign the notice ending their life'],
   ],
   [
     ['extreme'],
@@ -216,7 +216,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     4,
     ['Mewarisi perusahaan tambang raksasa senilai 500 miliar tapi aktivitasnya merusak sungai desa sekitar', 'Inherit a $35M mining empire whose toxic runoff slowly poisons nearby village rivers'],
-    ['Menutup tambang itu dan menjadi buruh harian miskin demi menyelamatkan air bersih 5.000 warga', 'Shut down the mine and live as a poor day laborer to keep clean water for 5,000 villagers'],
+    ['Menutup tambang warisan raksasa dan menjadi buruh harian miskin demi menyelamatkan air bersih 5.000 warga', 'Shut down an inherited mining empire and live as a poor day laborer to protect clean water for 5,000 villagers'],
   ],
   [
     ['extreme'],
@@ -354,7 +354,7 @@ const rows: TaggedGunRow[] = [
     ['extreme', 'politics'],
     5,
     ['Menekan tombol hukum darurat yang memenjarakan 500 aktivis tak bersalah demi mencegah kerusuhan berdarah', 'Sign an emergency decree jailing 500 innocent activists to prevent a bloody civil riot'],
-    ['Membebaskan 500 aktivis itu dan membiarkan kerusuhan berdarah menewaskan ratusan warga sipil', 'Release all 500 activists and let the bloody riot kill hundreds of innocent civilians'],
+    ['Membebaskan 500 aktivis tak bersalah dari tahanan darurat dan membiarkan kerusuhan berdarah menewaskan ratusan sipil', 'Free 500 innocent jailed activists and let a bloody civil riot kill hundreds of unarmed civilians'],
   ],
   [
     ['extreme', 'friends'],

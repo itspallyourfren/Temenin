@@ -54,7 +54,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     4,
     ['Mendekam 1 tahun di penjara meski tidak bersalah demi membersihkan nama baik keluarga', 'Serve 1 year in prison while innocent just to clear your family name'],
-    ['Tetap bebas di luar tapi seluruh kota yakin kamu pelaku kejahatan keji itu', 'Walk free while the entire city believes you committed that heinous crime'],
+    ['Tetap bebas di luar tapi seluruh kota yakin kamu pelaku pembunuhan berantai keji', 'Walk free in public while the entire city falsely believes you committed a brutal serial murder'],
   ],
   [
     ['extreme', 'friends'],
@@ -78,7 +78,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menghapus seluruh ingatan paling bahagia demi menghapus trauma terberatmu', 'Erase every happy memory you own just to delete your single worst trauma'],
-    ['Menyimpan keduanya tapi trauma terberatmu terputar ulang di kepala setiap malam', 'Keep both memories, but your worst trauma replays vividly in your head every night'],
+    ['Menyimpan ingatan bahagia sekaligus trauma terberatmu, tapi traumamu terputar ulang di kepala setiap malam', 'Keep every happy memory and your worst trauma, but the trauma replays vividly in your head every night'],
   ],
   [
     ['extreme'],
@@ -258,7 +258,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Membongkar kejahatan kartel besar tapi seluruh keluargamu diburu dan diasingkan selamanya', 'Expose a massive cartel crime, but your entire family is hunted and exiled forever'],
-    ['Melindungi keluargamu dan menerima suap 5 miliar saat kejahatan itu terus menelan korban', 'Protect your family and take a $350k bribe while the cartel keeps claiming innocent lives'],
+    ['Melindungi keluargamu dan menerima suap Rp5 miliar saat kartel terus menelan korban tak bersalah', 'Protect your family and take a $350k bribe while a violent cartel keeps claiming innocent lives'],
   ],
   [
     ['extreme'],
@@ -392,7 +392,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     3,
     ['Jari manis tangan kirimu harus diamputasi 1 ruas demi mendapat apartemen lunas di pusat kota', 'Amputate the top joint of your left ring finger to get a paid-off downtown apartment'],
-    ['Bekerja 12 jam sehari selama 10 tahun penuh tanpa cuti demi membeli apartemen yang sama', 'Work 12 hours a day for 10 years straight with zero vacations to buy that same apartment'],
+    ['Bekerja 12 jam sehari selama 10 tahun penuh tanpa cuti demi membeli apartemen lunas di pusat kota', 'Work 12 hours a day for 10 years straight with zero vacations just to afford a paid-off downtown apartment'],
   ],
   [
     ['extreme'],
@@ -410,7 +410,7 @@ const rows: TaggedGunRow[] = [
     ['extreme'],
     5,
     ['Menjadi subjek eksperimen isolasi bawah tanah selama 2 tahun demi bayaran 100 miliar rupiah', 'Spend 2 years in an underground isolation bunker experiment for a $7 million payout'],
-    ['Menjadi subjek uji coba obat baru dengan risiko 25% cacat permanen demi bayaran yang sama', 'Enter a clinical drug trial with a 25% risk of permanent disability for that same payout'],
+    ['Menjadi subjek uji coba obat baru dengan risiko 25% cacat permanen demi bayaran Rp100 miliar', 'Enter a clinical drug trial with a 25% risk of permanent disability for a $7 million payout'],
   ],
   [
     ['extreme', 'politics'],

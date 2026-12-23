@@ -224,7 +224,7 @@ export const gunRandomPart3 = packSimple(
     [
       4,
       ['Bisa menghapus 1 hari paling memalukan dari ingatan semua orang yang menyaksikannya, tapi kamu sendiri tetap mengingatnya setiap malam', 'Erase your most humiliating day from everyone else minds, while you alone relive it vividly every night'],
-      ['Kamu melupakan 1 hari paling memalukan itu sepenuhnya, tapi seluruh temanmu mengingatnya dan terus menjadikannya bahan lelucon tahunan', 'Forget that humiliating day completely, while your friends remember it and roast you every year'],
+      ['Kamu melupakan 1 hari paling memalukan dalam hidupmu sepenuhnya, tapi seluruh temanmu mengingatnya dan terus menjadikannya bahan lelucon tahunan', 'Forget the single most embarrassing day of your life completely, while your friends remember it and roast you every year'],
     ],
     [
       4,
@@ -316,7 +316,7 @@ export const gunRandomPart3 = packSimple(
     [
       5,
       ['Mendapat kesempatan mengulang satu keputusan besar di usia 20-an, tapi seluruh anak atau pasanganmu saat ini tidak pernah ada di garis waktu baru', 'Redo one major choice from your twenties, erasing your current partner or children from the new timeline'],
-      ['Mempertahankan keluargamu sekarang utuh, tapi harus terus menanggung konsekuensi finansial dan utang dari kesalahan usia 20-an itu', 'Keep your current family intact, while paying off the crushing debts from your twenties mistakes forever'],
+      ['Mempertahankan keluargamu sekarang utuh, tapi harus terus menanggung konsekuensi finansial dan utang besar dari kesalahan masa mudamu', 'Keep your current family intact, while paying off the crushing debts from your twenties mistakes forever'],
     ],
     [
       5,

@@ -491,8 +491,8 @@ export const gunInsanityPart2: GunCard[] = packInsanity('gtyh-ins', [
       'Discover everyone at this table has a secret group chat without you dedicated to mocking your appearance and failures',
     ],
     [
-      'Kamu diam-diam menjadi admin grup gosip itu dan tertangkap basah malam ini saat HP-mu tersambung ke proyektor',
-      'You are exposed tonight as the secret admin of that toxic gossip chat when your phone mirrors to the TV',
+      'Tertangkap basah malam ini sebagai admin rahasia grup gosip beracun teman-temanmu saat HP tersambung ke proyektor',
+      'Get exposed tonight as the secret admin of a toxic group gossip chat when your phone mirrors to the TV',
     ],
   ],
   [
@@ -502,8 +502,8 @@ export const gunInsanityPart2: GunCard[] = packInsanity('gtyh-ins', [
       'Save your best friend from bankruptcy by putting up your parents’ house as collateral knowing the bank will seize it',
     ],
     [
-      'Menolak membantu dan melihat sahabatmu bunuh karier, kehilangan anak-istrinya, dan hidup di jalanan bulan depan',
-      'Refuse to help and watch your best friend lose their family, job, and home to the streets next month',
+      'Menolak menolong sahabatmu dari kebangkrutan lalu melihatnya kehilangan keluarga, karier, dan hidup di jalanan bulan depan',
+      'Refuse to bail out a bankrupt best friend and watch them lose their family, job, and home to the streets next month',
     ],
   ],
   [
@@ -557,8 +557,8 @@ export const gunInsanityPart2: GunCard[] = packInsanity('gtyh-ins', [
       'Watch your best friend commit a fatal hit-and-run and beg you to wipe the dashcam footage as their alibi',
     ],
     [
-      'Menyerahkan rekaman dashcam itu ke polisi malam ini sehingga sahabatmu dipenjara 15 tahun dan seluruh grup membencimu',
-      'Hand the dashcam footage to police tonight, sending your best friend away for 15 years while the group hates you',
+      'Menyerahkan rekaman dashcam tabrak lari sahabatmu ke polisi malam ini hingga ia dipenjara 15 tahun dan grup membencimu',
+      'Give police dashcam proof of a best friend’s fatal hit-and-run tonight, jailing them for 15 years while everyone hates you',
     ],
   ],
 
